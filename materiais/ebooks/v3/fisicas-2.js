@@ -8,7 +8,7 @@ module.exports = {
   objetivos: ['Manter a força das pernas para levantar e sentar', 'Manter a amplitude dos braços e dos ombros', 'Melhorar o equilíbrio sentado e a coordenação', 'Aumentar a resistência ao esforço, sem cansar demais'],
   atividades: [
     {
-      nome: 'Lança o Dado', ilu: 'dados',
+      nome: 'Lança o Dado', origem: 'video', ilu: 'dados',
       paraQue: 'Um dado grande decide o exercício. Torna a ginástica num jogo, em que todos querem lançar e ninguém sabe o que vem a seguir. Trabalha braços e pernas de forma variada.',
       duracao: '20 min', grupo: '4 a 10 pessoas', custo: '5 a 15 €',
       materiais: ['1 dado grande de espuma (ou caixa de cartão com pintas desenhadas)', 'Cadeiras com braços, em roda', 'Tabuleiro "Lança o Dado" impresso em A3 (ficha à parte)'],
@@ -42,7 +42,7 @@ module.exports = {
       seCorrerMal: 'Se alguém se assustar com o balão, use uma bola de espuma leve e atire-a mais devagar.'
     },
     {
-      nome: 'Bola a Dois', ilu: 'bolaDois',
+      nome: 'Bola a Dois', origem: 'video', ilu: 'bolaDois',
       paraQue: 'Duas pessoas, sentadas frente a frente, seguram uma bola leve entre as palmas e movem-na juntas sem a deixar cair. Trabalha os ombros, os braços e o equilíbrio do tronco, e obriga a combinar a força com o parceiro.',
       duracao: '10 a 15 min', grupo: 'Pares (ou pessoa + animador)', custo: '3 a 15 €',
       materiais: ['Uma bola leve e grande (de praia ou de espuma) ou um balão', '2 cadeiras frente a frente, joelhos a um palmo', 'Cartão "Movimentos" (ficha "Bola a Dois")'],

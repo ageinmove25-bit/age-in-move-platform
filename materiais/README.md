@@ -125,3 +125,14 @@ Ilustrações em `lib/ilustracoes.js`. Gerar: `node ebooks/v3/gerar.js`.
 **Para acrescentar fichas a um volume:** juntar o nome da ficha (ficheiro em `fichas/`, sem `.js`) à lista `fichas`
 da secção certa em `volumes/colecoes.js` e correr `node fichas/gerar.js && node volumes/gerar.js`.
 O índice e os números de página atualizam-se sozinhos. Para criar um volume novo, copiar um bloco em `colecoes.js`.
+
+## 🏷️ Origem e estado (versão de teste)
+
+Todos os materiais indicam a **origem** e que são uma **versão de teste, a validar pela equipa técnica**:
+- **Fichas** (`fichas/`): "Adaptada de vídeo de referência + adaptação Age in Move" (etiqueta na 1.ª página e rodapé).
+- **Ebooks v3**: cada atividade tem a etiqueta "Baseada em vídeo de referência", "Vídeo de referência + adaptação Age in Move"
+  ou "Criação Age in Move" (campo `origem` em cada atividade: `video`, `adaptada` ou `propria`; por omissão `propria`).
+- **Ebooks v1/v2 e PowerPoints**: "Criação Age in Move · versão de teste" no rodapé.
+- **Volumes**: aviso na capa e na introdução.
+
+Quando a equipa validar, basta retirar o texto "versão de teste" dos geradores e voltar a gerar.

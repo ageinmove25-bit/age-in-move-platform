@@ -37,7 +37,7 @@ async function build(t) {
   const holder = t.motivo === 'circle' ? pres.ShapeType.ellipse : pres.ShapeType.roundRect;
   const holderOpts = t.motivo === 'circle' ? {} : { rectRadius: 0.18 };
   const foot = (dark) => [
-    { text: { text: `Age in Move · ${t.titulo}`, options: { x: M, y: H - 0.42, w: 5, h: 0.3, fontFace: F.corpo, fontSize: 10, color: dark ? 'FFFFFF' : '6B7280', margin: 0 } } }];
+    { text: { text: `Age in Move · ${t.titulo} · Criação Age in Move · versão de teste`, options: { x: M, y: H - 0.42, w: 7, h: 0.3, fontFace: F.corpo, fontSize: 10, color: dark ? 'FFFFFF' : '6B7280', margin: 0 } } }];
 
   pres.defineSlideMaster({ title: 'CONTEUDO', background: { color: 'FFFFFF' },
     objects: [...foot(false), { placeholder: { options: { name: 'title', type: 'title', x: M, y: 0.32, w: 6.75, h: 0.8, fontFace: F.titulo, fontSize: 30, bold: true, color: P.escuro, align: 'left', valign: 'middle', margin: 0 }, text: '' } }],

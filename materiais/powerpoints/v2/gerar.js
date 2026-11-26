@@ -35,7 +35,7 @@ async function build(d) {
   pres.theme = { headFontFace: F.titulo, bodyFontFace: F.corpo };
   const VERDE = '15803D', CINZA = '6B7280';
 
-  const footer = (cor) => [{ text: { text: `Age in Move · ${d.titulo}`, options: { x: M, y: H - 0.38, w: 5, h: 0.28, fontFace: F.corpo, fontSize: 10, color: cor, margin: 0 } } }];
+  const footer = (cor) => [{ text: { text: `Age in Move · ${d.titulo} · Criação Age in Move · versão de teste`, options: { x: M, y: H - 0.38, w: 7, h: 0.28, fontFace: F.corpo, fontSize: 10, color: cor, margin: 0 } } }];
   const title = (cor) => ({ placeholder: { options: { name: 'title', type: 'title', x: M, y: 0.25, w: W - 2 * M, h: 0.9, fontFace: F.titulo, fontSize: 36, bold: true, color: cor, align: 'left', valign: 'middle', margin: 0 }, text: '' } });
   pres.defineSlideMaster({ title: 'CLARO', background: { color: 'FFFFFF' }, objects: [...footer(CINZA), title(P.escuro)], slideNumber: { x: W - M - 0.5, y: H - 0.38, w: 0.5, h: 0.28, fontFace: F.corpo, fontSize: 10, color: CINZA, align: 'right' } });
   pres.defineSlideMaster({ title: 'ESCURO', background: { color: P.escuro }, objects: [...footer('FFFFFF'), title('FFFFFF')], slideNumber: { x: W - M - 0.5, y: H - 0.38, w: 0.5, h: 0.28, fontFace: F.corpo, fontSize: 10, color: 'FFFFFF', align: 'right' } });

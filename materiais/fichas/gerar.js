@@ -34,13 +34,13 @@ body{font-family:Nunito,sans-serif;color:var(--ink);font-size:11.5pt;line-height
 .page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;padding:15mm 16mm 20mm}
 .page:last-child{page-break-after:auto}
 h1,h2,h3{font-family:Fraunces,serif;font-weight:700;line-height:1.12;color:var(--ce)}
-h1{font-size:32pt;margin-bottom:2mm}
-h3{font-size:13pt;margin:4mm 0 2mm}
+h1{font-size:28pt;margin-bottom:1.5mm}
+h3{font-size:13pt;margin:3mm 0 1.6mm}
 .kicker{text-transform:uppercase;letter-spacing:.14em;font-size:9pt;font-weight:800;color:var(--c);margin-bottom:1.5mm}
 .lead{font-size:12pt;color:#374151;margin-bottom:3mm}
 .foot{position:absolute;left:16mm;right:16mm;bottom:9mm;display:flex;justify-content:space-between;font-size:8.5pt;color:var(--muted)}
 .foot b{color:${LARANJA}}
-.info{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:3mm;margin-bottom:4mm}
+.info{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:3mm;margin-bottom:3mm}
 .info div{background:#F9FAFB;border:1px solid var(--line);border-radius:3mm;padding:2.2mm 3mm}
 .info small{display:block;font-size:7.5pt;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:800}
 .info b{font-size:10.5pt}
@@ -50,8 +50,8 @@ h3{font-size:13pt;margin:4mm 0 2mm}
 ul.dots{list-style:none}
 ul.dots li{padding-left:5.5mm;position:relative;margin-bottom:1.4mm}
 ul.dots li:before{content:'';position:absolute;left:0;top:2.1mm;width:2.4mm;height:2.4mm;border-radius:50%;background:var(--c)}
-.steps{width:100%;border-collapse:separate;border-spacing:0 1.4mm}
-.steps td{vertical-align:top;padding:2.3mm 3.5mm;font-size:10.8pt}
+.steps{width:100%;border-collapse:separate;border-spacing:0 1.2mm}
+.steps td{vertical-align:top;padding:1.9mm 3.5mm;font-size:10.6pt}
 .steps td.n{width:9mm;padding:2.3mm 0 0}
 .steps td.n span{display:flex;width:7mm;height:7mm;border-radius:50%;background:var(--c);color:#fff;font-weight:800;font-size:10pt;align-items:center;justify-content:center}
 .steps td.faz{width:72mm;background:#F9FAFB;border-radius:3mm 0 0 3mm}
@@ -104,15 +104,16 @@ table.placar th:first-child{width:38%}
 .card.rc .nm{font-size:13pt;color:var(--muted);margin-top:1mm}
 .molde{flex:1;display:flex;align-items:center;justify-content:center}
 .molde svg{width:100%;height:100%}
+.orig{display:flex;gap:2mm;margin:0 0 2.5mm}.orig span{font-size:8.5pt;font-weight:800;border-radius:10mm;padding:.6mm 3mm}.orig .o{background:#E0F2FE;color:#075985}.orig .t{background:#FEF3C7;color:#92400E}
 .board .foot{bottom:6mm;left:14mm;right:14mm}
 `;
 
 function build(f) {
   let pg = 1;
-  const foot = () => `<div class="foot"><span><b>Age in Move</b> · Ficha de atividade · ${esc(f.titulo)}</span><span><b>${pg}</b></span></div>`;
+  const foot = () => `<div class="foot"><span><b>Age in Move</b> · Ficha de atividade · ${esc(f.titulo)} · <i>VERSÃO DE TESTE · a validar pela equipa técnica</i></span><span><b>${pg}</b></span></div>`;
   const pages = [];
   pages.push(`<section class="page">
-    <div class="kicker">${esc(f.kicker || "Ficha de atividade · jogo de grupo · sentados")}</div><h1>${esc(f.titulo)}</h1>
+    <div class="kicker">${esc(f.kicker || "Ficha de atividade · jogo de grupo · sentados")}</div><h1>${esc(f.titulo)}</h1><div class="orig"><span class="o">${esc(f.origem || 'Adaptada de vídeo de referência + adaptação Age in Move')}</span><span class="t">Versão de teste — a validar pela equipa técnica</span></div>
     <p class="lead">${esc(f.paraQue)}</p>
     <div class="info"><div><small>Duração</small><b>${esc(f.duracao)}</b></div><div><small>Grupo</small><b>${esc(f.grupo)}</b></div><div><small>Custo</small><b>${esc(f.custo)}</b></div></div>
     <div class="grid2"><div class="box"><h3>Materiais</h3><ul class="dots">${f.materiais.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>

@@ -17,6 +17,7 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const LARANJA = '#FF6200';
 const LIVROS = fs.readdirSync(__dirname).filter(f => !['gerar.js', 'colecao.js'].includes(f) && f.endsWith('.js')).map(f => require(path.join(__dirname, f)));
 
+const ORIGEM = { video: 'Baseada em vídeo de referência', adaptada: 'Vídeo de referência + adaptação Age in Move', propria: 'Criação Age in Move' };
 const PALETA = {
   fisicas: { c: '#0F766E', cl: '#CCFBF1', ce: '#134E4A' },
   cognitivas: { c: '#7C3AED', cl: '#EDE9FE', ce: '#4C1D95' },
@@ -90,6 +91,7 @@ table.g small{display:block;font-weight:700;color:var(--muted);font-size:9pt}
 .mapa .cel b{display:block;font-family:Fraunces,serif;font-size:12pt}
 .mapa .cel.on{border:2.5px solid var(--c);background:var(--cl)}
 .mapa .cel.on:after{content:'este ebook';display:inline-block;margin-top:1mm;font-size:8pt;font-weight:800;color:var(--c);text-transform:uppercase;letter-spacing:.08em}
+.orig{display:flex;gap:2mm;margin:-1mm 0 2.5mm}.orig span{font-size:8.5pt;font-weight:800;border-radius:10mm;padding:.6mm 3mm}.orig .o{background:#E0F2FE;color:#075985}.orig .o.propria{background:#F3E8FF;color:#6B21A8}.orig .t{background:#FEF3C7;color:#92400E}
 .rules{counter-reset:r;list-style:none;columns:2;column-gap:6mm}
 .rules li{counter-increment:r;position:relative;padding:0 0 1.8mm 9mm;break-inside:avoid;font-size:11pt}
 .rules li:before{content:counter(r);position:absolute;left:0;top:.3mm;width:6.5mm;height:6.5mm;border-radius:50%;background:var(--c);color:#fff;font-weight:800;font-size:9.5pt;display:flex;align-items:center;justify-content:center}
@@ -148,7 +150,7 @@ function build(f) {
   const etiquetaGrupo = f.tipo === 'cognitivas' ? `Grupo ${f.grupo}` : `Grupo ${f.grupo}`;
   let pg = 1;
   const pages = [];
-  const foot = () => `<div class="foot"><span><b>Age in Move</b> · ${esc(T.nome)} · ${esc(etiquetaGrupo)} · ${esc(f.titulo)}</span><span><b>${pg}</b></span></div>`;
+  const foot = () => `<div class="foot"><span><b>Age in Move</b> · ${esc(T.nome)} · ${esc(etiquetaGrupo)} · ${esc(f.titulo)} · <i>VERSÃO DE TESTE · a validar pela equipa técnica</i></span><span><b>${pg}</b></span></div>`;
   const fotosUsadas = new Set();
   const vis = a => {
     if (a.ilu) return `<div class="vis ilu">${ILU[a.ilu]()}</div>`;
@@ -198,6 +200,7 @@ function build(f) {
   f.atividades.forEach((a, i) => {
     pages.push(`<section class="page">
       <div class="kicker">Atividade ${i + 1} de ${f.atividades.length} · ${esc(T.nome)}</div><h2>${esc(a.nome)}</h2>
+      <div class="orig"><span class="o ${a.origem || 'propria'}">${ORIGEM[a.origem || 'propria']}</span><span class="t">Versão de teste</span></div>
       <p class="lead">${esc(a.paraQue)}</p>
       ${vis(a)}
       <div class="info"><div><small>Duração</small><b>${esc(a.duracao)}</b></div><div><small>Grupo</small><b>${esc(a.grupo)}</b></div><div><small>Custo</small><b>${esc(a.custo)}</b></div></div>

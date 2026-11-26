@@ -109,7 +109,7 @@ table.reg td.o{text-align:center;color:#9CA3AF;font-size:13pt}
 function build(f) {
   let pg = 1;
   const pages = [];
-  const foot = () => `<div class="foot"><span><b>Age in Move</b> · ${esc(f.titulo)} — ${esc(f.fator)}</span><span><b>${pg}</b></span></div>`;
+  const foot = () => `<div class="foot"><span><b>Age in Move</b> · ${esc(f.titulo)} — ${esc(f.fator)} · <i>Criação Age in Move · versão de teste</i></span><span><b>${pg}</b></span></div>`;
   const fotosUsadas = [f.capaFoto, ...f.atividades.map(a => a.foto)];
 
   // 1. Capa

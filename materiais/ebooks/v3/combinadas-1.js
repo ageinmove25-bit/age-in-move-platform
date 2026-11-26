@@ -8,7 +8,7 @@ module.exports = {
   objetivos: ['Treinar a atenção dividida (mexer e pensar ao mesmo tempo)', 'Reduzir o risco de queda nas tarefas do dia a dia', 'Manter a força, o equilíbrio e a agilidade', 'Estimular a memória, a linguagem e o raciocínio rápido'],
   atividades: [
     {
-      nome: 'Lança o Dado das Palavras', ilu: 'dados',
+      nome: 'Lança o Dado das Palavras', origem: 'adaptada', ilu: 'dados',
       paraQue: 'Dois dados: um dá o exercício, o outro dá uma categoria de palavras. A cada repetição do exercício, a pessoa diz uma palavra dessa categoria. É o jogo "Lança o Dado" com uma tarefa de linguagem por cima.',
       duracao: '20 a 25 min', grupo: '4 a 10 pessoas', custo: '10 a 20 € (2 dados de espuma)',
       materiais: ['2 dados de espuma de cores diferentes', 'Tabuleiros "Dado dos Exercícios" e "Dado das Palavras" (ficha "Lança o Dado")', 'Cadeiras firmes em roda'],
@@ -24,7 +24,7 @@ module.exports = {
       seCorrerMal: 'Se a tarefa de palavras bloquear o exercício, separe-as: primeiro mexer, depois dizer.'
     },
     {
-      nome: 'Sem Esmagar a Bola a Contar', ilu: 'levantar',
+      nome: 'Sem Esmagar a Bola a Contar', origem: 'adaptada', ilu: 'levantar',
       paraQue: 'Pairar sobre uma bola pequena pousada no assento, sem a esmagar, enquanto se faz uma conta ou se diz uma sequência. Fortalece muito as pernas e treina manter o equilíbrio enquanto a cabeça está ocupada.',
       duracao: '10 a 15 min', grupo: 'Até 8 pessoas', custo: '0 a 10 €',
       materiais: ['Cadeiras firmes com braços, encostadas à parede', 'Uma bola pequena macia por cadeira', 'Cartão "Os 3 passos" (ficha "Sem Esmagar a Bola")'],

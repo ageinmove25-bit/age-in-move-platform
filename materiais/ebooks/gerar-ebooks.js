@@ -108,7 +108,7 @@ const blob = (f) => `<svg class="blob" viewBox="0 0 200 200" xmlns="http://www.w
 <g transform="translate(96 92)" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round">
 <circle cx="0" cy="-34" r="9" fill="#fff" stroke="none"/><path d="M0,-22 L-3,8"/><path d="M-1,-14 L-24,-30"/><path d="M-1,-14 L22,-2"/><path d="M-3,8 L-20,34"/><path d="M-3,8 L14,32"/></g></svg>`;
 
-const footer = (f, n) => `<div class="foot"><span class="brand">Age <span>in</span> Move · Coleção Fatores Psicomotores · Vol. ${f.vol} — ${esc(f.titulo)}</span><span><b>${n}</b></span></div>`;
+const footer = (f, n) => `<div class="foot"><span class="brand">Age <span>in</span> Move · Coleção Fatores Psicomotores · Vol. ${f.vol} — ${esc(f.titulo)} · <i>Criação Age in Move · versão de teste</i></span><span><b>${n}</b></span></div>`;
 
 function build(f) {
   let pg = 1;

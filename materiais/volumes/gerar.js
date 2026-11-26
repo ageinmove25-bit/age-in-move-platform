@@ -34,10 +34,10 @@ h2{font-size:24pt;margin-bottom:4mm}h3{font-size:15pt;margin:5mm 0 2mm}p{margin-
   return `<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><style>${css}</style></head><body>
   <section class="page cover"><div class="ring"></div><div class="logo">Age <span>in</span> Move · idade em movimento</div>
     <h1>${esc(v.titulo)}</h1><div class="s">${esc(v.subtitulo)}</div>
-    <div class="b"><span>Coleção de fichas de atividade</span><span>${entradas.length} fichas · uso com fisioterapeuta</span></div></section>
+    <div class="b"><span>Coleção de fichas de atividade</span><span>${entradas.length} fichas · uso com fisioterapeuta · VERSÃO DE TESTE</span></div></section>
   <section class="page"><div class="k">Antes de começar</div><h2>Sobre este volume</h2>${v.introducao.map(p => `<p>${esc(p)}</p>`).join('')}
     ${v.seccoes.map(sec => `<div class="sec"><h3 style="margin-top:0">${esc(sec.titulo)}</h3><p>${esc(sec.texto)}</p><b>Na prática:</b><ul>${sec.dicas.map(d => `<li>${esc(d)}</li>`).join('')}</ul></div>`).join('')}
-    <div class="warn"><b>Importante:</b> estas fichas não substituem a avaliação e o plano do fisioterapeuta ou do médico. Pare sempre perante dor, tonturas, falta de ar ou desequilíbrio, e registe o que aconteceu.</div></section>
+    <div class="warn"><b>Versão de teste:</b> fichas baseadas em vídeos de referência, com adaptação Age in Move, ainda em validação pela equipa técnica. <b>Importante:</b> estas fichas não substituem a avaliação e o plano do fisioterapeuta ou do médico. Pare sempre perante dor, tonturas, falta de ar ou desequilíbrio, e registe o que aconteceu.</div></section>
   <section class="page"><div class="k">Índice</div><h2>As fichas deste volume</h2><div class="idx">
     ${v.seccoes.map(sec => `<div class="g">${esc(sec.titulo)}</div>${fichasDe(sec).map(e => `<div class="row"><span class="t">${esc(e.titulo)}</span><span>${esc(e.subtitulo)}</span><span class="p">p. ${e.inicio}</span></div>`).join('')}`).join('')}
     </div><p style="margin-top:6mm;font-size:10pt;color:#6B7280">Cada ficha tem o guia do animador, os níveis de adaptação, os grupos de dependência a que se destina, uma folha de registo e o cartão com os exercícios ilustrados. Os números de página no rodapé das fichas referem-se a cada ficha.</p></section>
