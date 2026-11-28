@@ -1,5 +1,48 @@
 # Changelog — Age in Move Platform
 
+## [2.2.0] — 2026-11-28
+
+Dinâmicas inspiradas no dia a dia de um software de gestão de lares, adaptadas ao trabalho de um profissional de movimento e estimulação cognitiva.
+
+### Registo diário
+- **PIN de entrada** (4 algarismos) com bloqueio automático e botão 🔒; "Esqueci-me do PIN" só repõe apagando os dados do aparelho
+- **Ecrã "Hoje"**: clientes em fotografia, separados por local (domicílio, clínica, cada lar), com anel de cor (por fazer, tudo feito, alerta por ver, nada previsto)
+- **Registo rápido**: os exercícios do plano previstos para o dia; fez / não fez (com motivo), participação em 1–3 corações, observação e atividades "não planeadas"
+- **Avisos**: ocorrências, alertas e comunicações com "Tomar conhecimento" / "Lido"; contador no menu e no sino; o painel "Precisa de atenção" mostra só o que está por ver
+- Fotografia e local de acompanhamento na ficha do cliente
+
+### Ficha do cliente
+- Contadores e resumo do mês no topo da Visão Geral
+- **Sinais vitais** em mosaicos (tensão e pulso, dor, glicemia, peso com IMC, saturação, temperatura) com histórico e gráfico
+- **Saúde**: medicação em lista, patologias, alergias, restrições alimentares, próxima consulta e **zonas de dor num esquema do corpo**
+- **Ausências** (internamento, férias…) suspendem alertas e tarefas do dia; **contactos com a família** com gráfico semanal
+- **Ficha do cliente em PDF**
+
+### Plano Individual
+- Plano por período (3 a 12 meses) com **áreas de intervenção**: diagnóstico, objetivos com estado, intervenções e avaliação
+- Proposta gerada a partir das avaliações, da ficha de saúde, do plano de exercícios e dos grupos
+- Rascunho, ativo, revisão e terminado, com histórico e PDF com assinaturas
+- Página **Planos individuais**: ativos, a rever, rascunhos e clientes sem plano; alerta quando a revisão se aproxima
+- O separador "Plano" do perfil passa a chamar-se "Exercícios"
+
+### Gestão
+- **Painel em cartões**: plano do dia (ontem/hoje), avisos por ver, ausências e contactos, consultas dos próximos 7 dias, grupos de hoje e aniversários
+- Página **Escalas** com o catálogo e o número de clientes avaliados; novas escalas **Katz**, **Lawton & Brody** e **Morse**; **"Criar escala"** para escalas próprias
+- **Calendário** com consultas médicas do cliente, contactos/visitas da família e ausências, e filtros por tipo
+
+## [2.1.0] — 2026-11-20
+
+### Clientes
+- "Pacientes" passa a **"Clientes"** em toda a app e nos PDFs
+- Na lista de clientes, clicar no nome (ou em qualquer ponto da linha) abre o perfil, como o botão "Ver"
+
+### Escalas completas, item a item
+- Carregar no nome da escala abre a escala completa: cada item com as opções e a pontuação, total calculado e interpretação imediata
+- 10 escalas: MMSE e MoCA (por domínio, com o ponto extra de escolaridade), GDS-15 (15 perguntas), Barthel (10 AVD), Berg (14 tarefas), Tinetti (equilíbrio + marcha), SPPB (com cálculo pelos tempos), TUG e levantar 30 s (com cronómetro), Zarit (22 perguntas)
+- No perfil → Avaliações: "Avaliar com escala completa" guarda o registo diretamente no perfil
+- Em "+ Avaliação" e na ficha de novo cliente, o total preenchido por itens passa para a avaliação
+- Os itens ficam guardados: no histórico, 📋 reabre e edita a escala e 📄 gera o PDF da escala com cada item, subtotais, total e interpretação
+
 ## [2.0.1] — 2026-11-19
 
 ### Domínio próprio
