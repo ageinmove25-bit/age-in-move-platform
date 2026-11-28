@@ -115,6 +115,14 @@ label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:5
 .health-box{background:#f8fafc;border-radius:10px;padding:10px 12px;min-width:0}
 .med-row{display:grid;grid-template-columns:2fr 1fr 1.5fr auto;gap:6px;margin-bottom:6px}
 @media(max-width:860px){.hub-grid{grid-template-columns:repeat(3,1fr)}.month-grid,.health-grid{grid-template-columns:1fr}.vital-grid{grid-template-columns:1fr 1fr}.med-row{grid-template-columns:1fr 1fr}.med-row input:first-child{grid-column:1/-1}}
+.pi-bar{height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin-top:4px}.pi-bar>div{height:100%;background:repeating-linear-gradient(45deg,#4361EE,#4361EE 8px,#5b74f0 8px,#5b74f0 16px);border-radius:6px}
+.pi-area{background:#fff;border:1px solid #e2e8f0;border-radius:14px;margin-bottom:10px;padding:0 16px}
+.pi-area>summary{display:flex;gap:8px;align-items:center;cursor:pointer;padding:14px 0;font-weight:700;font-size:15px;list-style:none}
+.pi-area>summary::-webkit-details-marker{display:none}.pi-area[open]>summary{border-bottom:1px solid #eef2f7}
+.pi-field{padding:10px 0;font-size:14px;color:#334155;border-bottom:1px solid #f5f7fb;white-space:pre-wrap}.pi-field:last-child{border-bottom:0}
+.pi-lab{font-size:11.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.pi-area-edit{border:1px solid #e0e7ff;background:#f8faff;border-radius:12px;padding:12px;margin-bottom:10px}
+.pi-row{display:flex;gap:14px;align-items:center;cursor:pointer}.pi-row:hover{border-color:#4361EE}
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
 .modal{background:#fff;border-radius:16px;width:100%;max-width:540px;max-height:90vh;overflow-y:auto;padding:28px}
 .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
@@ -3039,7 +3047,7 @@ function ProfileHub({patient,goTab,goNotices}){
   const mr=recs.filter(r=>r.date.startsWith(month));
   const counters=[
     ['sessions','Sessões',ps.filter(s=>sessionStatus(s)==='done').length,'📋'],
-    ['plan','Plano',(patient.plan||[]).length,'🏋️'],
+    ['plan','Exercícios',(patient.plan||[]).length,'🏋️'],
     ['assessments','Avaliações',assessments.filter(a=>a.patientId===patient.id).length,'🩺'],
     ['sessions','Registos',recs.length,'✅'],
     ['notices','Avisos por ver',unread,'🔔'],
@@ -3089,6 +3097,255 @@ function makeClientSheetPDF(patient,{sessions,events,profile}){
   return g.finish();
 }
 
+// ─── PLANO INDIVIDUAL ─────────────────────────────────────────────────────
+// Um plano por período (ex.: 6 meses) com áreas de intervenção: diagnóstico, objetivos, intervenções e avaliação.
+const PI_AREAS=['Cognição','Humor e bem-estar','Equilíbrio e risco de queda','Força e resistência','Mobilidade e marcha','Autonomia nas AVD','Dor','Comunicação e linguagem','Participação social e lazer','Apoio ao cuidador e família','Saúde geral','Objetivos gerais'];
+const PI_STATUS={draft:{label:'Rascunho',badge:'gray'},active:{label:'Ativo',badge:'green'},closed:{label:'Terminado',badge:'blue'}};
+const GOAL_STATUS={doing:{label:'Em curso',badge:'blue'},met:{label:'Atingido',badge:'green'},partial:{label:'Parcial',badge:'yellow'},notmet:{label:'Não atingido',badge:'red'}};
+const addMonthsISO=(iso,m)=>{const d=new Date(iso+'T12:00:00');d.setMonth(d.getMonth()+ +m);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+const piList=p=>(p.pis||[]).slice().sort((a,b)=>(b.start||'').localeCompare(a.start||''));
+const activePI=p=>(p.pis||[]).find(x=>x.status==='active')||null;
+const draftPI=p=>(p.pis||[]).find(x=>x.status==='draft')||null;
+const piGoals=pi=>(pi.areas||[]).flatMap(a=>a.goals||[]);
+function piProgress(pi){
+  const t=todayISO();if(!pi.start||!pi.end)return 0;
+  const tot=daysBetween(pi.start,pi.end)||1,el=Math.max(0,Math.min(tot,daysBetween(pi.start,t)));return Math.round(el/tot*100);
+}
+// Proposta de plano a partir das avaliações, do percurso, do plano de exercícios e da ficha de saúde
+function suggestPI(patient,{sessions,groups}){
+  const areas=[];const v=k=>patient[k]!=null&&patient[k]!==''?+patient[k]:null;const lvl=k=>interpretScale(k,patient[k],patient);
+  const planBy=t=>(patient.plan||[]).map(it=>findExercise(it.exId)).filter(f=>f&&(t==='cog'?f.mod.type!=='fisico':f.mod.type==='fisico')).map(f=>f.ex.name);
+  const A=(area,diagnosis,goals,interventions)=>areas.push({id:areas.length+1,area,diagnosis,goals:goals.map(text=>({text,status:'doing'})),interventions,evaluation:''});
+  const cogK=v('mmse')!=null?'mmse':v('moca')!=null?'moca':null;
+  if(cogK&&lvl(cogK).level!=='g') A('Cognição',`${SCALES[cogK].name} ${patient[cogK]}/30 — ${lvl(cogK).label.toLowerCase()}.`,[`Manter ou melhorar o ${SCALES[cogK].name} na reavaliação (≥ ${patient[cogK]})`,'Participar nas atividades de estimulação cognitiva propostas'],planBy('cog').length?`Estimulação cognitiva: ${planBy('cog').join('; ')}.`:'Estimulação cognitiva 2x por semana (memória, atenção e funções executivas).');
+  if(v('gds')!=null&&v('gds')>5) A('Humor e bem-estar',`GDS-15 ${patient.gds}/15 — ${lvl('gds').label.toLowerCase()}.`,['Reduzir a GDS-15 em pelo menos 2 pontos','Manter uma atividade com significado por semana'],'Atividades de reminiscência e de interesse pessoal; participação em grupo; articulação com o médico assistente se houver agravamento.');
+  const fallBits=[v('tug')!=null&&v('tug')>=13.5&&`TUG ${fmtNum(patient.tug)} s`,v('berg')!=null&&v('berg')<46&&`Berg ${patient.berg}/56`,v('tinetti')!=null&&v('tinetti')<25&&`Tinetti ${patient.tinetti}/28`,v('falls12m')>0&&`${patient.falls12m} queda(s) nos últimos 12 meses`].filter(Boolean);
+  if(fallBits.length) A('Equilíbrio e risco de queda',`Risco de queda: ${fallBits.join(' · ')}.`,[v('tug')!=null&&v('tug')>=13.5?'TUG abaixo de 13,5 s':null,v('berg')!=null&&v('berg')<46?'Berg ≥ 46':null,'Sem quedas durante o período do plano'].filter(Boolean),planBy('phys').length?`Treino de equilíbrio e força: ${planBy('phys').join('; ')}. Revisão dos riscos em casa.`:'Treino de equilíbrio e força 2–3x por semana; revisão dos riscos em casa.');
+  if((v('chair30')!=null&&v('chair30')<12)||(v('sppb')!=null&&v('sppb')<10)) A('Força e resistência',[v('chair30')!=null&&`Levantar 30 s: ${patient.chair30} rep.`,v('sppb')!=null&&`SPPB ${patient.sppb}/12`].filter(Boolean).join(' · ')+'.',[v('chair30')!=null?'Levantar 30 s ≥ 12 repetições':'SPPB ≥ 10','Caminhar 15 minutos seguidos'],'Treino de força dos membros inferiores e marcha progressiva.');
+  if(v('barthel')!=null&&v('barthel')<95) A('Autonomia nas AVD',`Índice de Barthel ${patient.barthel}/100 — ${lvl('barthel').label.toLowerCase()}.`,[`Manter ou melhorar o Barthel (≥ ${Math.min(100,patient.barthel+5)})`],'Treino funcional das atividades em que precisa de ajuda (transferências, vestir, higiene).');
+  const pain=(patient.painAreas||[]).length;
+  if(pain) A('Dor',`Dor referida: ${patient.painAreas.map(zoneLabel).join(', ')}.${patient.painNote?' '+patient.painNote:''}`,['Dor ≤ 3/10 durante as atividades'],'Ajustar a intensidade dos exercícios; registar a dor nos sinais vitais; articular com o médico se persistir.');
+  if(v('zarit')!=null&&v('zarit')>=46) A('Apoio ao cuidador e família',`Zarit ${patient.zarit} — ${lvl('zarit').label.toLowerCase()}.`,['Reduzir a sobrecarga do cuidador (Zarit < 46)','Contacto com a família pelo menos 1x por mês'],'Ensino dos exercícios de casa ao cuidador; partilha da área da família; informação sobre apoios na comunidade.');
+  const myGroups=(groups||[]).filter(g=>g.patientIds.includes(patient.id));
+  if(myGroups.length) A('Participação social e lazer',`Participa em ${myGroups.map(g=>g.name).join(', ')}.`,['Assiduidade nas sessões de grupo ≥ 80%'],`Sessões de grupo: ${myGroups.map(g=>`${g.name} (${groupSchedule(g)})`).join('; ')}.`);
+  if(patient.goals) A('Objetivos gerais','Objetivos definidos com o cliente e a família.',patient.goals.split('\n').map(x=>x.replace(/^[-•\d.\s]+/,'').trim()).filter(Boolean).slice(0,5),'');
+  if(!areas.length) A('Objetivos gerais','Manter a funcionalidade e a qualidade de vida.',['Manter os resultados das escalas na reavaliação'],'Plano de exercícios e sessões regulares.');
+  return areas;
+}
+
+function PIEditor({patient,pi,onClose}){
+  const store=useStore();
+  const {updatePatient,profile}=store;
+  const isNew=!pi;
+  const [f,setF]=useState(()=>pi?{...pi,areas:pi.areas.map(a=>({...a,goalsText:(a.goals||[]).map(g=>g.text).join('\n')}))}:{start:todayISO(),months:6,coordinator:profile.name,responsibles:'',areas:suggestPI(patient,store).map(a=>({...a,goalsText:a.goals.map(g=>g.text).join('\n')}))});
+  const [err,setErr]=useState('');
+  const set=(k,v)=>setF(x=>({...x,[k]:v}));
+  const setArea=(i,k,v)=>setF(x=>({...x,areas:x.areas.map((a,j)=>j===i?{...a,[k]:v}:a)}));
+  const save=activate=>{
+    if(!f.start){setErr('Indique a data de início.');return;}
+    const areas=f.areas.filter(a=>a.area).map((a,i)=>{const old=a.goals||[];return {id:i+1,area:a.area,diagnosis:(a.diagnosis||'').trim(),interventions:(a.interventions||'').trim(),evaluation:(a.evaluation||'').trim(),
+      goals:a.goalsText.split('\n').map(t=>t.trim()).filter(Boolean).map(t=>({text:t,status:(old.find(g=>g.text===t)||{}).status||'doing'}))};});
+    if(!areas.length){setErr('Acrescente pelo menos uma área.');return;}
+    const t=todayISO();
+    const base={...(pi||{}),start:f.start,months:+f.months,end:addMonthsISO(f.start,f.months),coordinator:f.coordinator.trim(),responsibles:(f.responsibles||'').trim(),areas};
+    let pis=[...(patient.pis||[])];
+    if(isNew){base.id=Date.now();base.createdAt=t;base.status='draft';base.history=[{date:t,note:'Plano criado'}];pis.push(base);}
+    else pis=pis.map(x=>x.id===pi.id?{...base,history:[...(pi.history||[]),{date:t,note:'Plano editado'}]}:x);
+    if(activate){
+      pis=pis.map(x=>x.id===base.id?{...x,status:'active',activatedAt:t,history:[...(x.history||[]),{date:t,note:'Plano ativado'}]}:x.status==='active'?{...x,status:'closed',closedAt:t,history:[...(x.history||[]),{date:t,note:'Substituído por um plano novo'}]}:x);
+    }
+    updatePatient(patient.id,{pis});onClose();
+  };
+  return(
+    <Modal title={`${isNew?'Novo':'Editar'} Plano Individual — ${patient.name}`} onClose={onClose} wide>
+      {isNew&&<div className="alert alert-info">Proposta gerada a partir das avaliações, da ficha de saúde, do plano de exercícios e dos grupos. Reveja e ajuste antes de ativar.</div>}
+      {err&&<div className="alert alert-warning">{err}</div>}
+      <div className="grid-2">
+        <div className="form-group"><label>Início *</label><input type="date" value={f.start} onChange={e=>set('start',e.target.value)}/></div>
+        <div className="form-group"><label>Duração</label><select value={String(f.months)} onChange={e=>set('months',+e.target.value)}>{[3,6,9,12].map(m=><option key={m} value={m}>{m} meses{f.start?` (até ${fmtDate(addMonthsISO(f.start,m))})`:''}</option>)}</select></div>
+        <div className="form-group"><label>Coordenação</label><input value={f.coordinator} onChange={e=>set('coordinator',e.target.value)}/></div>
+        <div className="form-group"><label>Responsáveis / equipa</label><input value={f.responsibles} onChange={e=>set('responsibles',e.target.value)} placeholder="Ex.: fisioterapeuta, cuidadora, médico de família"/></div>
+      </div>
+      {f.areas.map((a,i)=>(
+        <div key={i} className="pi-area-edit">
+          <div style={{display:'flex',gap:8,alignItems:'center',marginBottom:8}}>
+            <span style={{fontWeight:800,color:'#4361EE'}}>{i+1}.</span>
+            <select value={PI_AREAS.includes(a.area)?a.area:'__other'} onChange={e=>setArea(i,'area',e.target.value==='__other'?'':e.target.value)} style={{flex:1}} aria-label="Área">
+              {PI_AREAS.map(x=><option key={x}>{x}</option>)}<option value="__other">Outra…</option>
+            </select>
+            <button type="button" className="btn btn-sm btn-secondary" aria-label="Retirar área" onClick={()=>setF(x=>({...x,areas:x.areas.filter((_,j)=>j!==i)}))}>✕</button>
+          </div>
+          {!PI_AREAS.includes(a.area)&&<input value={a.area} onChange={e=>setArea(i,'area',e.target.value)} placeholder="Nome da área" style={{marginBottom:8}}/>}
+          <div className="form-group"><label>Diagnóstico / situação atual</label><textarea rows={2} value={a.diagnosis} onChange={e=>setArea(i,'diagnosis',e.target.value)}/></div>
+          <div className="form-group"><label>Objetivos (um por linha)</label><textarea rows={3} value={a.goalsText} onChange={e=>setArea(i,'goalsText',e.target.value)}/></div>
+          <div className="form-group"><label>Intervenções</label><textarea rows={2} value={a.interventions} onChange={e=>setArea(i,'interventions',e.target.value)}/></div>
+          {!isNew&&<div className="form-group"><label>Avaliação</label><textarea rows={2} value={a.evaluation||''} onChange={e=>setArea(i,'evaluation',e.target.value)} placeholder="Como está a correr / resultado na revisão"/></div>}
+        </div>
+      ))}
+      <button type="button" className="btn btn-sm btn-secondary" onClick={()=>setF(x=>({...x,areas:[...x.areas,{area:PI_AREAS.find(ar=>!x.areas.some(y=>y.area===ar))||'Objetivos gerais',diagnosis:'',goalsText:'',interventions:'',evaluation:''}]}))}>+ Área</button>
+      <div style={{display:'flex',gap:10,justifyContent:'flex-end',marginTop:16,flexWrap:'wrap'}}>
+        <button className="btn btn-secondary" onClick={onClose}>Cancelar</button>
+        <button className="btn btn-secondary" onClick={()=>save(false)}>{isNew||pi.status==='draft'?'Guardar rascunho':'Guardar'}</button>
+        {(isNew||pi.status==='draft')&&<button className="btn btn-primary" onClick={()=>save(true)}>Guardar e ativar</button>}
+      </div>
+    </Modal>
+  );
+}
+function PICloseModal({patient,pi,onClose}){
+  const {updatePatient}=useStore();
+  const [summary,setSummary]=useState('');
+  const save=()=>{const t=todayISO();updatePatient(patient.id,{pis:(patient.pis||[]).map(x=>x.id===pi.id?{...x,status:'closed',closedAt:t,summary:summary.trim(),history:[...(x.history||[]),{date:t,note:'Plano terminado'}]}:x)});onClose();};
+  const g=piGoals(pi);const met=g.filter(x=>x.status==='met').length;
+  return(
+    <Modal title="Terminar Plano Individual" onClose={onClose}>
+      <p style={{fontSize:14,marginBottom:10}}>Objetivos atingidos: <strong>{met} de {g.length}</strong>. Atualize o estado de cada objetivo antes de terminar.</p>
+      <div className="form-group"><label>Balanço final</label><textarea rows={4} value={summary} onChange={e=>setSummary(e.target.value)} placeholder="Resultados, o que mudou, recomendações para o próximo plano"/></div>
+      <div style={{display:'flex',gap:10,justifyContent:'flex-end'}}><button className="btn btn-secondary" onClick={onClose}>Cancelar</button><button className="btn btn-primary" onClick={save}>Terminar plano</button></div>
+    </Modal>
+  );
+}
+function makePIPDF(patient,pi,profile){
+  const g=newBrandedDoc();if(!g) return null;
+  pdfTitle(g,'Plano Individual',[`${PI_STATUS[pi.status].label} · ${fmtDate(pi.start)} a ${fmtDate(pi.end)} (${pi.months} meses)`,pi.coordinator?`Coordenação: ${pi.coordinator}`:'',pi.responsibles?`Responsáveis: ${pi.responsibles}`:'']);
+  pdfSection(g,'Identificação');pdfPatientId(g,patient);
+  (pi.areas||[]).forEach((a,i)=>{
+    pdfSection(g,`${i+1}. ${a.area}`);
+    pdfLabeled(g,'Diagnóstico / situação atual',a.diagnosis);
+    if((a.goals||[]).length)pdfTable(g,['Objetivo','Estado'],a.goals.map(x=>[x.text,GOAL_STATUS[x.status||'doing'].label]),[g.cw-36,36]);
+    pdfLabeled(g,'Intervenções',a.interventions);
+    pdfLabeled(g,'Avaliação',a.evaluation);
+  });
+  if(pi.summary){pdfSection(g,'Balanço final');pdfParagraph(g,pi.summary);}
+  pdfSignature(g,profile);
+  g.check(16);g.doc.setDrawColor(148,163,184);g.doc.setLineWidth(0.3);g.doc.line(g.ML,g.y+6,g.ML+80,g.y+6);g.doc.setFontSize(8.5);g.doc.setTextColor(26,32,44);g.doc.text(pt('Cliente / representante legal'),g.ML,g.y+11);g.y+=16;
+  return g.finish();
+}
+function PITab({patient}){
+  const store=useStore();
+  const {updatePatient,profile}=store;
+  const [modal,setModal]=useState(null);
+  const [showDraft,setShowDraft]=useState(false);
+  const act=activePI(patient),dr=draftPI(patient);
+  const cur=(showDraft&&dr)||act||dr;
+  const old=piList(patient).filter(x=>x!==cur);
+  const active=isActive(patient);
+  const pdf=pi=>deliverPDF(makePIPDF(patient,pi,profile),pdfName('plano-individual',patient.name));
+  const setGoal=(ai,gi,status)=>updatePatient(patient.id,{pis:(patient.pis||[]).map(x=>x.id!==cur.id?x:{...x,areas:x.areas.map((a,i)=>i!==ai?a:{...a,goals:a.goals.map((g,j)=>j!==gi?g:{...g,status})})})});
+  const revise=()=>{const t=todayISO();const copy={...cur,id:Date.now(),status:'draft',start:t,end:addMonthsISO(t,cur.months||6),createdAt:t,summary:'',history:[{date:t,note:'Revisão do plano anterior'}],areas:cur.areas.map(a=>({...a,evaluation:'',goals:(a.goals||[]).filter(g=>g.status!=='met').map(g=>({...g,status:'doing'}))}))};
+    updatePatient(patient.id,{pis:[...(patient.pis||[]),copy]});setShowDraft(true);};
+  if(!cur) return(
+    <div className="card" style={{textAlign:'center',padding:'34px 20px'}}>
+      <div style={{fontSize:40}}>🗂</div>
+      <div style={{fontWeight:700,fontSize:16,margin:'6px 0'}}>Sem Plano Individual</div>
+      <p style={{fontSize:14,color:'#64748b',maxWidth:520,margin:'0 auto 14px'}}>O Plano Individual organiza o acompanhamento por áreas, com objetivos, intervenções e data de revisão. A app propõe um plano a partir das avaliações e da ficha de saúde.</p>
+      {active&&<button className="btn btn-primary" onClick={()=>setModal('new')}>Criar Plano Individual</button>}
+      {old.length>0&&<PIHistory list={old} pdf={pdf}/>}
+      {modal==='new'&&<PIEditor patient={patient} onClose={()=>setModal(null)}/>}
+    </div>
+  );
+  const goals=piGoals(cur),met=goals.filter(g=>g.status==='met').length,prog=piProgress(cur),over=cur.status==='active'&&cur.end<todayISO();
+  return(<div>
+    <div className="card">
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:12,flexWrap:'wrap'}}>
+        <div>
+          <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}><div className="card-title">Plano Individual</div><span className={`badge badge-${PI_STATUS[cur.status].badge}`}>{PI_STATUS[cur.status].label}</span>{over&&<span className="badge badge-red">Revisão em atraso</span>}</div>
+          <div style={{fontSize:13,color:'#64748b',marginTop:4}}>Duração: {cur.months} meses{cur.coordinator?` · Coordenação: ${cur.coordinator}`:''}{cur.responsibles?` · Responsáveis: ${cur.responsibles}`:''}</div>
+        </div>
+        <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+          <button className="btn btn-sm btn-secondary" onClick={()=>pdf(cur)}>📄 PDF</button>
+          {active&&<button className="btn btn-sm btn-secondary" onClick={()=>setModal('edit')}>✏️ Editar</button>}
+          {active&&cur.status==='draft'&&<button className="btn btn-sm btn-primary" onClick={()=>{const t=todayISO();updatePatient(patient.id,{pis:(patient.pis||[]).map(x=>x.id===cur.id?{...x,status:'active',activatedAt:t,history:[...(x.history||[]),{date:t,note:'Plano ativado'}]}:x.status==='active'?{...x,status:'closed',closedAt:t,history:[...(x.history||[]),{date:t,note:'Substituído pela revisão'}]}:x)});setShowDraft(false);}}>Ativar</button>}
+          {active&&cur.status==='active'&&!dr&&<button className="btn btn-sm btn-secondary" onClick={revise}>Rever plano</button>}
+          {active&&cur.status==='active'&&<button className="btn btn-sm btn-secondary" onClick={()=>setModal('close')}>Terminar</button>}
+          {cur.status==='draft'&&<button className="btn btn-sm btn-secondary" aria-label="Apagar rascunho" onClick={()=>{if(confirm('Apagar este rascunho?'))updatePatient(patient.id,{pis:(patient.pis||[]).filter(x=>x.id!==cur.id)});}}>🗑</button>}
+        </div>
+      </div>
+      <div style={{display:'flex',justifyContent:'space-between',fontSize:12.5,color:'#64748b',marginTop:12}}><span>{fmtDate(cur.start)}</span><span>{prog}% do período</span><span>{fmtDate(cur.end)}</span></div>
+      <div className="pi-bar"><div style={{width:`${prog}%`,background:over?'#dc2626':undefined}}/></div>
+      <div style={{display:'flex',gap:16,flexWrap:'wrap',fontSize:13.5,marginTop:10}}>
+        <span><strong>{(cur.areas||[]).length}</strong> áreas</span><span><strong>{goals.length}</strong> objetivos</span><span style={{color:'#16a34a'}}><strong>{met}</strong> atingidos</span><span style={{color:'#d97706'}}><strong>{goals.filter(g=>g.status==='partial').length}</strong> parciais</span>
+      </div>
+      {cur.status==='draft'&&act&&<div className="alert alert-info" style={{marginTop:10,display:'flex',gap:10,alignItems:'center',flexWrap:'wrap'}}><span style={{flex:1}}>Este rascunho é uma revisão. Ao ativar, o plano atual passa a terminado.</span><button className="btn btn-sm btn-secondary" onClick={()=>setShowDraft(false)}>Ver plano ativo</button></div>}
+      {cur.status==='active'&&dr&&<div className="alert alert-info" style={{marginTop:10,display:'flex',gap:10,alignItems:'center',flexWrap:'wrap'}}><span style={{flex:1}}>Há uma revisão em rascunho deste plano.</span><button className="btn btn-sm btn-primary" onClick={()=>setShowDraft(true)}>Ver rascunho</button></div>}
+    </div>
+    {(cur.areas||[]).map((a,ai)=>(
+      <details key={ai} className="pi-area" open={ai<2}>
+        <summary><span style={{color:'#4361EE',fontWeight:800}}>Área {ai+1}:</span> {a.area}<span style={{marginLeft:'auto',fontSize:12.5,color:'#64748b',fontWeight:500}}>{(a.goals||[]).filter(g=>g.status==='met').length}/{(a.goals||[]).length} objetivos</span></summary>
+        {a.diagnosis&&<div className="pi-field"><div className="pi-lab">Diagnóstico</div>{a.diagnosis}</div>}
+        <div className="pi-field"><div className="pi-lab">Objetivos</div>
+          {(a.goals||[]).map((g,gi)=>(
+            <div key={gi} style={{display:'flex',gap:8,alignItems:'center',padding:'5px 0',flexWrap:'wrap'}}>
+              <span style={{flex:1,minWidth:180}}>{g.text}</span>
+              {active?<select value={g.status||'doing'} onChange={e=>setGoal(ai,gi,e.target.value)} style={{width:150}} aria-label={`Estado: ${g.text}`}>{Object.entries(GOAL_STATUS).map(([k,s])=><option key={k} value={k}>{s.label}</option>)}</select>
+                :<span className={`badge badge-${GOAL_STATUS[g.status||'doing'].badge}`}>{GOAL_STATUS[g.status||'doing'].label}</span>}
+            </div>
+          ))}
+        </div>
+        {a.interventions&&<div className="pi-field"><div className="pi-lab">Intervenções</div>{a.interventions}</div>}
+        {a.evaluation&&<div className="pi-field"><div className="pi-lab">Avaliação</div>{a.evaluation}</div>}
+      </details>
+    ))}
+    {(cur.history||[]).length>0&&<div className="card"><div className="card-title" style={{marginBottom:6}}>Histórico deste plano</div>{cur.history.slice().reverse().map((h,i)=><div key={i} style={{fontSize:13.5,padding:'4px 0',borderTop:i?'1px solid #f1f5f9':'none'}}><span style={{color:'#64748b'}}>{fmtDate(h.date)}</span> · {h.note}</div>)}</div>}
+    {old.length>0&&<PIHistory list={old} pdf={pdf}/>}
+    {modal==='edit'&&<PIEditor patient={patient} pi={cur} onClose={()=>setModal(null)}/>}
+    {modal==='close'&&<PICloseModal patient={patient} pi={cur} onClose={()=>setModal(null)}/>}
+  </div>);
+}
+function PIHistory({list,pdf}){
+  return(
+    <div className="card" style={{textAlign:'left',marginTop:14}}>
+      <div className="card-title" style={{marginBottom:6}}>Planos anteriores</div>
+      {list.map(x=>{const g=piGoals(x);return(
+        <div key={x.id} style={{display:'flex',gap:10,alignItems:'center',padding:'8px 0',borderTop:'1px solid #f1f5f9',flexWrap:'wrap'}}>
+          <span className={`badge badge-${PI_STATUS[x.status].badge}`}>{PI_STATUS[x.status].label}</span>
+          <span style={{flex:1,fontSize:13.5}}>{fmtDate(x.start)} → {fmtDate(x.end)} · {(x.areas||[]).length} áreas · {g.filter(y=>y.status==='met').length}/{g.length} objetivos atingidos</span>
+          <button className="btn btn-sm btn-secondary" onClick={()=>pdf(x)}>📄 PDF</button>
+        </div>);})}
+    </div>
+  );
+}
+function PIListPage({openPatient}){
+  const {patients}=useStore();
+  const [tab,setTab]=useState('active');
+  const [area,setArea]=useState('');
+  const [q,setQ]=useState('');
+  const act=patients.filter(isActive);
+  const t=todayISO(),soon=addDaysISO(t,30);
+  const groups={
+    active:act.filter(p=>activePI(p)),
+    review:act.filter(p=>{const x=activePI(p);return x&&x.end<=soon;}),
+    draft:act.filter(p=>draftPI(p)),
+    none:act.filter(p=>!activePI(p)&&!draftPI(p)),
+  };
+  const labels={active:'Ativos',review:'A rever (30 dias)',draft:'Rascunhos',none:'Clientes sem plano'};
+  const list=groups[tab].filter(p=>p.name.toLowerCase().includes(q.toLowerCase())).filter(p=>{if(!area)return true;const x=activePI(p)||draftPI(p);return x&&x.areas.some(a=>a.area===area);});
+  return(
+    <div className="page">
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap',marginBottom:14}}>
+        <div><h2 style={{fontSize:22,fontWeight:800,color:'#0f172a'}}>Planos Individuais</h2><p style={{color:'#64748b',fontSize:14}}>{groups.active.length} ativos · {groups.review.length} a rever · {groups.none.length} clientes sem plano</p></div>
+        <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+          <select value={area} onChange={e=>setArea(e.target.value)} style={{width:220}} aria-label="Filtrar por área"><option value="">Todas as áreas</option>{PI_AREAS.map(a=><option key={a}>{a}</option>)}</select>
+          <input placeholder="🔍 Pesquisar cliente" value={q} onChange={e=>setQ(e.target.value)} style={{width:200}} aria-label="Pesquisar cliente"/>
+        </div>
+      </div>
+      <div className="tab-bar" style={{marginBottom:14,overflowX:'auto'}}>{Object.keys(labels).map(k=><div key={k} className={`tab${tab===k?' active':''}`} onClick={()=>setTab(k)} style={{whiteSpace:'nowrap'}}>{labels[k]} ({groups[k].length})</div>)}</div>
+      {list.length===0&&<div className="card" style={{color:'#64748b',fontSize:14}}>Nada nesta lista.</div>}
+      {list.map(p=>{const x=tab==='draft'?draftPI(p):activePI(p);const g=x?piGoals(x):[];const prog=x?piProgress(x):0;return(
+        <div key={p.id} className="card pi-row" onClick={()=>openPatient(p.id,'pi')}>
+          <Avatar p={p} size={52}/>
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{fontWeight:700,fontSize:15}}>{p.name}</div>
+            {x?(<>
+              <div style={{display:'flex',justifyContent:'space-between',fontSize:12,color:'#64748b',marginTop:4}}><span>{fmtDate(x.start)}</span><span>{fmtDate(x.end)}</span></div>
+              <div className="pi-bar" style={{margin:'3px 0 6px'}}><div style={{width:`${prog}%`,background:x.end<t?'#dc2626':undefined}}/></div>
+              <div style={{fontSize:12.5,color:'#475569'}}>{x.months} meses · {x.areas.length} áreas · {g.filter(y=>y.status==='met').length}/{g.length} objetivos atingidos{x.coordinator?` · ${x.coordinator}`:''}</div>
+            </>):<div style={{fontSize:13,color:'#64748b',marginTop:4}}>{p.diagnosis||'Sem diagnóstico'} · toque para criar o plano</div>}
+          </div>
+        </div>);})}
+    </div>
+  );
+}
+
 function Sidebar({page,setPage,onLogout,open,onClose}){
   const store=useStore();
   const {patients,posts,profile}=store;
@@ -3102,6 +3359,7 @@ function Sidebar({page,setPage,onLogout,open,onClose}){
     {id:'library',label:'Biblioteca',icon:'📖'},
     {id:'patients',label:'Clientes',icon:'👥',badge:patients.length?String(patients.length):null},
     {section:'Gestão'},
+    {id:'pis',label:'Planos individuais',icon:'🗂'},
     {id:'calendar',label:'Calendário',icon:'📅'},
     {id:'groups',label:'Grupos',icon:'🫂'},
     {id:'forum',label:'Fórum Clínico',icon:'💬',badge:posts.length?String(posts.length):null},
@@ -3167,6 +3425,9 @@ function computeAlerts({patients,sessions,assessments,events,prefs}){
         if((t<0&&d<=t)||(t>0&&d>=t)) add('r','declínio',`${SCALES[k].name} ${t<0?'desceu':'subiu'} ${String(Math.abs(d)).replace('.',',')} (${String(prev.value).replace('.',',')} → ${String(last.value).replace('.',',')}) desde ${fmtDate(prev.date)}`);
       });
     }
+    // Plano Individual a terminar ou terminado
+    const pi=(p.pis||[]).find(x=>x.status==='active');
+    if(pi&&pi.end){if(pi.end<today)add('w','plano individual',`Plano Individual terminou a ${fmtDate(pi.end)}: rever`);else if(daysBetween(today,pi.end)<=15)add('w','plano individual',`Revisão do Plano Individual a ${fmtDate(pi.end)}`);}
     // Reavaliação em atraso
     const absent=isAbsentOn(p,today);
     if(+pr.reassessDays>0&&!absent){
@@ -4895,10 +5156,10 @@ function ProgramCard({patient,onAssess}){
   );
 }
 
-function PatientProfile({patient,setPage}){
+function PatientProfile({patient,setPage,initialTab}){
   const {sessions,assessments,events,deletePatient,deleteSession,updatePatient,setPatientStatus,profile,groups}=useStore();
   const myGroups=(groups||[]).filter(g=>g.patientIds.includes(patient.id));
-  const [tab,setTab]=useState('overview');
+  const [tab,setTab]=useState(initialTab||'overview');
   const [modal,setModal]=useState(null);
   const [editNotes,setEditNotes]=useState(null);
   const [confirm,setConfirm]=useState(null);
@@ -4960,7 +5221,7 @@ function PatientProfile({patient,setPage}){
       )}
       {risk.level!=='low'&&active&&<p style={{fontSize:13,color:'#64748b',margin:'0 0 12px'}}><strong>Motivo do risco:</strong> {risk.reasons.join(' · ')}</p>}
       <div className="tab-bar">
-        {[['overview','Visão Geral'],['plan',`Plano (${plan.length})`],['assessments',`Avaliações (${pAssess.length})`],['sessions',`Sessões (${pSessions.length})`],['process','Processo']].map(([id,label])=>(
+        {[['overview','Visão Geral'],['pi','Plano Individual'],['plan',`Exercícios (${plan.length})`],['assessments',`Avaliações (${pAssess.length})`],['sessions',`Sessões (${pSessions.length})`],['process','Processo']].map(([id,label])=>(
           <div key={id} className={`tab${tab===id?' active':''}`} onClick={()=>setTab(id)}>{label}</div>
         ))}
       </div>
@@ -5102,6 +5363,7 @@ function PatientProfile({patient,setPage}){
         </div>
       )}
       {tab==='sessions'&&<DailyLog patient={patient}/>}
+      {tab==='pi'&&<PITab patient={patient}/>}
       {tab==='process'&&(
         <div className="grid-2">
           <div className="card">
@@ -6010,10 +6272,11 @@ function AppInner(){
   const [page,setPage]=useState('dashboard');
   const [selectedModule,setSelectedModule]=useState(null);
   const [selectedPatientId,setSelectedPatientId]=useState(null);
+  const [profileTab,setProfileTab]=useState({tab:'overview',n:0});
   const selectedPatient=patients.find(p=>p.id===selectedPatientId)||null;
-  const openPatient=id=>{setSelectedPatientId(id);setPage('patient-profile');};
+  const openPatient=(id,tab)=>{setSelectedPatientId(id);setProfileTab(t=>({tab:typeof tab==='string'?tab:'overview',n:t.n+1}));setPage('patient-profile');};
   useEffect(()=>{window.scrollTo(0,0);},[page]);
-  const titles={dashboard:'Dashboard',modules:'Módulos','module-detail':selectedModule?.name||'Módulo',patients:'Clientes','patient-profile':selectedPatient?.name||'Cliente','new-patient':'Novo Cliente',calendar:'Calendário',forum:'Fórum Clínico',settings:'Definições',library:'Biblioteca',groups:'Grupos',today:'Hoje',notices:'Avisos'};
+  const titles={dashboard:'Dashboard',modules:'Módulos','module-detail':selectedModule?.name||'Módulo',patients:'Clientes','patient-profile':selectedPatient?.name||'Cliente','new-patient':'Novo Cliente',calendar:'Calendário',forum:'Fórum Clínico',settings:'Definições',library:'Biblioteca',groups:'Grupos',today:'Hoje',notices:'Avisos',pis:'Planos Individuais'};
   if(screen==='landing') return <LandingPage onEnter={()=>setScreen('auth')} onTest={()=>{setScreen('test');window.scrollTo(0,0);}}/>;
   if(screen==='test') return <MovementTest onExit={()=>{if(location.hash==='#teste')history.replaceState(null,'',location.pathname);setScreen('landing');}} onEnter={()=>setScreen('auth')}/>;
   if(screen==='auth') return <AuthPage onLogin={()=>setScreen('dashboard')}/>;
@@ -6024,7 +6287,7 @@ function AppInner(){
       {page==='modules'&&<ModulesPage setPage={setPage} setSelectedModule={setSelectedModule}/>}
       {page==='module-detail'&&selectedModule&&<ModuleDetail mod={selectedModule} setPage={setPage}/>}
       {page==='patients'&&<PatientsPage setPage={setPage} openPatient={openPatient}/>}
-      {page==='patient-profile'&&(selectedPatient?<PatientProfile key={selectedPatient.id} patient={selectedPatient} setPage={setPage}/>:<PatientsPage setPage={setPage} openPatient={openPatient}/>)}
+      {page==='patient-profile'&&(selectedPatient?<PatientProfile key={`${selectedPatient.id}-${profileTab.n}`} patient={selectedPatient} setPage={setPage} initialTab={profileTab.tab}/>:<PatientsPage setPage={setPage} openPatient={openPatient}/>)}
       {page==='new-patient'&&<NewPatientPage setPage={setPage} openPatient={openPatient}/>}
       {page==='calendar'&&<CalendarPage openPatient={openPatient}/>}
       {page==='forum'&&<ForumPage/>}
@@ -6032,6 +6295,7 @@ function AppInner(){
       {page==='groups'&&<GroupsPage openPatient={openPatient}/>}
       {page==='settings'&&<SettingsPage/>}
       {page==='today'&&<TodayPage openPatient={openPatient}/>}
+      {page==='pis'&&<PIListPage openPatient={openPatient}/>}
       {page==='notices'&&<NoticesPage openPatient={openPatient}/>}
     </DashboardLayout>
   );
