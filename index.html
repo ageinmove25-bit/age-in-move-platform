@@ -89,6 +89,20 @@ label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:5
 .sf-footer{position:sticky;bottom:0;background:#fff;border-top:1px solid #e2e8f0;box-shadow:0 -6px 12px -8px rgba(15,23,42,.15);margin-top:12px;padding:12px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .sf-sum{flex:1;min-width:170px}.sf-btns{display:flex;gap:10px}
 @media(max-width:860px){.sf-footer{gap:8px;padding:10px 0}.sf-sum{flex-basis:100%}.sf-btns{width:100%}.sf-btns .btn{flex:1}}
+.today-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:18px 10px;padding:6px 0}
+.today-cell{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;cursor:pointer;padding:8px 4px;border-radius:12px;font:inherit;color:#0f172a}
+.today-cell:hover{background:#f5f7ff}.today-cell:focus-visible{outline:2px solid #4361EE}
+.today-name{font-size:13.5px;font-weight:600;text-align:center;line-height:1.25}
+.today-count{position:absolute;top:-4px;right:-6px;background:#f59e0b;color:#fff;border-radius:999px;font-size:11.5px;font-weight:800;min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.day-ico{width:36px;height:36px;border-radius:10px;background:#eef2ff;display:inline-flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.notice{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1.5px solid #e2e8f0;border-radius:12px;margin-bottom:10px;background:#fff}
+.bell-btn{position:relative}.bell-count{position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:999px;font-size:10.5px;font-weight:800;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.lock-screen{position:fixed;inset:0;z-index:3000;background:linear-gradient(160deg,#eef2ff,#f5f0ff 60%,#fdf2fa);display:flex;align-items:center;justify-content:center;padding:20px}
+.lock-box{background:#fff;border-radius:20px;padding:28px 24px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 50px rgba(22,34,79,.15);display:flex;flex-direction:column;align-items:center}
+.pin-dots{display:flex;gap:16px;justify-content:center}.pin-dots span{width:16px;height:16px;border-radius:50%;border:2px solid #16224f}.pin-dots span.on{background:#4361EE;border-color:#4361EE}
+.pin-pad{display:grid;grid-template-columns:repeat(3,64px);gap:14px;justify-content:center}
+.pin-key{width:64px;height:64px;border-radius:50%;border:0;background:linear-gradient(135deg,#4361EE,#6D4CE0);color:#fff;font-size:24px;font-weight:700;cursor:pointer}
+.pin-key:active{transform:scale(.94)}.pin-key:disabled{opacity:.4}.pin-back{background:#eef2ff;color:#16224f;font-size:20px}
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
 .modal{background:#fff;border-radius:16px;width:100%;max-width:540px;max-height:90vh;overflow-y:auto;padding:28px}
 .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
@@ -429,7 +443,7 @@ const EBOOK_MODULES=EBOOKS.map(v=>({id:100+v.vol,name:`Vol. ${v.vol} — ${v.tit
 // ─── PERSISTÊNCIA LOCAL (localStorage) ─────────────────────────────────────
 // Todos os dados ficam guardados apenas neste browser, neste computador.
 const STORAGE_PREFIX='aim_v1_';
-const STORE_KEYS=['patients','sessions','assessments','events','posts','profile','prefs','groups'];
+const STORE_KEYS=['patients','sessions','assessments','events','posts','profile','prefs','groups','records','notes','acks'];
 const AVATAR_COLORS=['#4f46e5','#0891b2','#059669','#d97706','#7c3aed','#e11d48','#0d9488','#ea580c'];
 const DEFAULT_PROFILE={name:'Dra. Ana Santos',license:'CRP 12345',email:'ana.santos@exemplo.pt',phone:'+351 912 345 678',specialty:'Neuropsicologia Geriátrica',role:'Neuropsicóloga',institution:'Centro de Saúde Lisboa Norte'};
 const DEFAULT_PREFS={duration:'45',scale:'mmse',declineAlerts:true,reassessDays:90,inactiveDays:21,consentAlerts:true};
@@ -585,13 +599,16 @@ function seedAssessments(){
   return out;
 }
 const SEED={
-  patients:()=>{const as=seedAssessments();return SAMPLE_PATIENTS.map(p=>{const n={...p,...currentScores(as,p.id),status:'active',createdAt:p.consentDate||'2026-01-05'};n.statusHistory=[{status:'active',date:n.createdAt,note:'Abertura do processo'}];n.risk=computeRisk(n);return n;});},
+  patients:()=>{const as=seedAssessments();return SAMPLE_PATIENTS.map(p=>{const n={...p,...currentScores(as,p.id),status:'active',createdAt:p.consentDate||'2026-01-05'};n.statusHistory=[{status:'active',date:n.createdAt,note:'Abertura do processo'}];if(!n.location){n.location=['Domicílio','Lar Sol Nascente','Clínica'][p.id%3];if(n.location==='Lar Sol Nascente')n.locationDetail='Quarto '+(10+p.id);}n.risk=computeRisk(n);return n;});},
   sessions:seedSessions,
   assessments:seedAssessments,
   events:()=>SAMPLE_EVENTS,
   posts:()=>INITIAL_POSTS,
   profile:()=>DEFAULT_PROFILE,
   prefs:()=>DEFAULT_PREFS,
+  records:()=>[],
+  notes:()=>[{id:1,patientId:2,type:'Contacto da família',text:'O filho ligou: o Sr. Joaquim dormiu mal esta semana e anda mais cansado.',date:todayISO(),time:'09:15'}],
+  acks:()=>({}),
   groups:()=>[
     {id:1,name:'Equilíbrio em movimento',type:'fisico',capacity:6,patientIds:[1,3,5],weekday:2,time:'10:00',theme:'',notes:'Circuito de equilíbrio e força com cadeira.',createdAt:'2026-03-01'},
     {id:2,name:'Memória em grupo',type:'cognitivo',capacity:6,patientIds:[1,2,4],weekday:4,time:'15:00',theme:'santos-populares',notes:'Sessões temáticas com PowerPoint.',createdAt:'2026-03-01'},
@@ -610,7 +627,10 @@ function StoreProvider({children}){
   const [profile,setProfile]=usePersistentState('profile',SEED.profile);
   const [prefs,setPrefs]=usePersistentState('prefs',SEED.prefs);
   const [groups,setGroups]=usePersistentState('groups',SEED.groups);
-  const setters={patients:setPatients,sessions:setSessions,assessments:setAssessments,events:setEvents,posts:setPosts,profile:setProfile,prefs:setPrefs,groups:setGroups};
+  const [records,setRecords]=usePersistentState('records',SEED.records);
+  const [notes,setNotes]=usePersistentState('notes',SEED.notes);
+  const [acks,setAcks]=usePersistentState('acks',SEED.acks);
+  const setters={patients:setPatients,sessions:setSessions,assessments:setAssessments,events:setEvents,posts:setPosts,profile:setProfile,prefs:setPrefs,groups:setGroups,records:setRecords,notes:setNotes,acks:setAcks};
 
   const withRisk=p=>{const n={...p};n.risk=computeRisk(n);return n;};
   // Recalcula os valores atuais e o risco de um cliente a partir da lista de avaliações
@@ -697,23 +717,31 @@ function StoreProvider({children}){
     if(eventId)setEvents(es=>es.map(e=>e.id===eventId?{...e,done:'done',groupSessionId:gsid}:e));
     return gsid;
   };
+  // ─── Registo diário e avisos ───
+  const addRecord=r=>setRecords(rs=>[...rs,{...r,id:nextId(rs)}]);
+  const deleteRecord=id=>setRecords(rs=>rs.filter(r=>r.id!==id));
+  const addNote=n=>setNotes(ns=>[...ns,{...n,id:nextId(ns)}]);
+  const deleteNote=id=>setNotes(ns=>ns.filter(n=>n.id!==id));
+  const ackNotice=key=>setAcks(a=>({...a,[key]:new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16)}));
+  const unackNotice=key=>setAcks(a=>{const n={...a};delete n[key];return n;});
   const addEvents=list=>{let id=Date.now();setEvents(es=>[...es,...list.map(e=>({...e,id:id++}))]);};
   const updateEvent=(id,patch)=>setEvents(es=>es.map(e=>e.id===id?{...e,...patch}:e));
 
-  const exportData=()=>({app:'age-in-move',version:1,exportedAt:new Date().toISOString(),data:{patients,sessions,assessments,events,posts,profile,prefs,groups}});
+  const exportData=()=>({app:'age-in-move',version:1,exportedAt:new Date().toISOString(),data:{patients,sessions,assessments,events,posts,profile,prefs,groups,records,notes,acks}});
   const importData=json=>{
     const d=json&&json.data;
     if(!d||json.app!=='age-in-move') throw new Error('Ficheiro não reconhecido como backup Age in Move.');
-    ['patients','sessions','assessments','events','posts','groups'].forEach(k=>{if(d[k]!=null&&!Array.isArray(d[k]))throw new Error(`Campo "${k}" inválido.`);});
+    ['patients','sessions','assessments','events','posts','groups','records','notes'].forEach(k=>{if(d[k]!=null&&!Array.isArray(d[k]))throw new Error(`Campo "${k}" inválido.`);});
     STORE_KEYS.forEach(k=>{if(d[k]!=null)setters[k](d[k]);});
   };
   const resetDemo=()=>STORE_KEYS.forEach(k=>setters[k](SEED[k]()));
-  const clearAll=()=>{['patients','sessions','assessments','events','groups'].forEach(k=>setters[k]([]));setPosts(SEED.posts());};
+  const clearAll=()=>{['patients','sessions','assessments','events','groups','records','notes'].forEach(k=>setters[k]([]));setAcks({});setPosts(SEED.posts());};
 
   const value={patients,sessions,assessments,events,posts,profile,prefs,
     setEvents,setPosts,setProfile,setPrefs,
     addPatient,updatePatient,setPatientStatus,deletePatient,addSession,updateSession,deleteSession,addAssessments,updateAssessment,deleteAssessment,addEvents,updateEvent,
     groups,addGroup,updateGroup,deleteGroup,addGroupSession,
+    records,addRecord,deleteRecord,notes,addNote,deleteNote,acks,ackNotice,unackNotice,
     exportData,importData,resetDemo,clearAll};
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
@@ -2262,11 +2290,480 @@ function AuthPage({onLogin}){
   );
 }
 
+// ─── FOTOGRAFIA DO CLIENTE ────────────────────────────────────────────────
+// Reduz a fotografia a 200 px (JPEG) para caber no armazenamento do browser
+function resizePhoto(file,size=200){
+  return new Promise((resolve,reject)=>{
+    const r=new FileReader();
+    r.onerror=()=>reject(new Error('Não foi possível ler a fotografia.'));
+    r.onload=()=>{const img=new Image();img.onerror=()=>reject(new Error('Formato de imagem não suportado.'));img.onload=()=>{
+      const c=document.createElement('canvas');c.width=size;c.height=size;const ctx=c.getContext('2d');
+      const s=Math.min(img.width,img.height);ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,size,size);
+      resolve(c.toDataURL('image/jpeg',0.8));};img.src=r.result;};
+    r.readAsDataURL(file);
+  });
+}
+function Avatar({p,size=36,ring}){
+  const st={width:size,height:size,fontSize:Math.round(size*0.36),flexShrink:0,...(ring?{boxShadow:`0 0 0 3px #fff, 0 0 0 ${size>50?6:5}px ${ring}`}:{})};
+  if(p&&p.photo) return <img src={p.photo} alt="" className="avatar" style={{...st,objectFit:'cover',padding:0}}/>;
+  return <div className="avatar" style={{...st,background:(p&&p.avatar)||'#4361EE'}}>{(p&&p.initials)||'?'}</div>;
+}
+function PhotoField({value,onChange}){
+  const [err,setErr]=useState('');
+  const ref=React.useRef(null);
+  const pick=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;setErr('');try{onChange(await resizePhoto(f));}catch(x){setErr(x.message);}};
+  return(
+    <div style={{display:'flex',gap:14,alignItems:'center',marginBottom:14,flexWrap:'wrap'}}>
+      {value?<img src={value} alt="Fotografia do cliente" style={{width:72,height:72,borderRadius:'50%',objectFit:'cover',border:'3px solid #e0e7ff'}}/>
+        :<div style={{width:72,height:72,borderRadius:'50%',background:'#eef2ff',display:'flex',alignItems:'center',justifyContent:'center',fontSize:28}}>📷</div>}
+      <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
+        <button type="button" className="btn btn-sm btn-secondary" onClick={()=>ref.current&&ref.current.click()}>{value?'Mudar fotografia':'Adicionar fotografia'}</button>
+        {value&&<button type="button" className="btn btn-sm btn-secondary" onClick={()=>onChange('')}>Retirar</button>}
+        <input ref={ref} type="file" accept="image/*" onChange={pick} style={{display:'none'}} aria-label="Escolher fotografia"/>
+        <div style={{fontSize:12,color:'#64748b',width:'100%'}}>Ajuda a reconhecer o cliente no ecrã "Hoje". Fica só neste aparelho.</div>
+        {err&&<div style={{fontSize:12,color:'#dc2626',width:'100%'}}>{err}</div>}
+      </div>
+    </div>
+  );
+}
+const knownLocations=patients=>[...new Set(patients.map(p=>(p.location||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
+
+// ─── REGISTO DIÁRIO ───────────────────────────────────────────────────────
+// Dias da semana em que cada frequência do plano se aplica (0 = domingo)
+const FREQ_DAYS={daily:[0,1,2,3,4,5,6],'5week':[1,2,3,4,5],'3week':[1,3,5],'2week':[2,4],weekly:[1]};
+const dowOf=iso=>new Date(iso+'T12:00:00').getDay();
+const nowHM=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;};
+function planDueOn(patient,iso){
+  if(!isActive(patient)) return [];
+  return (patient.plan||[]).filter(it=>findExercise(it.exId)&&(FREQ_DAYS[it.frequency]||FREQ_DAYS.weekly).includes(dowOf(iso)));
+}
+const exIcon=exId=>{const f=findExercise(exId);if(!f)return '✳️';return f.mod.icon||(f.mod.type==='cognitive'?'🧠':'🏃');};
+const NOT_DONE_REASONS=['Recusou','Ausente','Indisposto / com dor','Sem tempo','Outro'];
+const HEART_LABEL={1:'Pouca participação',2:'Participação razoável',3:'Muita participação'};
+const Hearts=({n,size=15})=><span aria-label={HEART_LABEL[n]||'Sem avaliação'} title={HEART_LABEL[n]||''} style={{fontSize:size,letterSpacing:1,color:'#e11d74'}}>{[1,2,3].map(i=>i<=(n||0)?'♥':'♡').join('')}</span>;
+
+// Estado do dia de um cliente: o que falta, o que está feito e a cor do anel
+function dayStatus(patient,iso,{records,events,openAlerts}){
+  const due=planDueOn(patient,iso);
+  const recs=records.filter(r=>r.patientId===patient.id&&r.date===iso);
+  const doneEx=new Set(recs.filter(r=>r.exId!=null).map(r=>r.exId));
+  const pending=due.filter(it=>!doneEx.has(it.exId));
+  const sessionsDue=events.filter(e=>e.patientId===patient.id&&e.date===iso&&e.type==='session'&&!e.done);
+  const red=(openAlerts||[]).some(a=>a.patientId===patient.id&&a.level==='r');
+  const ring=red?'#dc2626':(pending.length||sessionsDue.length)?'#f59e0b':(due.length||recs.length)?'#16a34a':'#cbd5e1';
+  return {due,recs,pending,sessionsDue,red,ring,todo:pending.length+sessionsDue.length};
+}
+
+function RecordForm({label,onSave,onCancel,initial}){
+  const [status,setStatus]=useState(initial?.status||'done');
+  const [hearts,setHearts]=useState(initial?.hearts||0);
+  const [reason,setReason]=useState(initial?.reason||'');
+  const [note,setNote]=useState(initial?.note||'');
+  return(
+    <div style={{background:'#f8faff',border:'1px solid #e0e7ff',borderRadius:12,padding:12,marginTop:8}}>
+      <div style={{display:'flex',gap:8,marginBottom:10,flexWrap:'wrap'}}>
+        <button type="button" className={`btn btn-sm ${status==='done'?'btn-primary':'btn-secondary'}`} onClick={()=>setStatus('done')}>✓ Fez</button>
+        <button type="button" className={`btn btn-sm ${status==='notdone'?'btn-danger':'btn-secondary'}`} onClick={()=>setStatus('notdone')}>✗ Não fez</button>
+      </div>
+      {status==='done'?(
+        <div style={{display:'flex',gap:6,alignItems:'center',marginBottom:10,flexWrap:'wrap'}}>
+          <span style={{fontSize:13,color:'#475569'}}>Participação:</span>
+          {[1,2,3].map(n=><button type="button" key={n} aria-label={HEART_LABEL[n]} title={HEART_LABEL[n]} onClick={()=>setHearts(h=>h===n?0:n)}
+            style={{border:0,background:'none',cursor:'pointer',fontSize:24,lineHeight:1,color:'#e11d74',padding:'0 2px'}}>{n<=hearts?'♥':'♡'}</button>)}
+          {hearts>0&&<span style={{fontSize:12,color:'#64748b'}}>{HEART_LABEL[hearts]}</span>}
+        </div>
+      ):(
+        <div style={{display:'flex',gap:6,flexWrap:'wrap',marginBottom:10}}>
+          {NOT_DONE_REASONS.map(r=><button type="button" key={r} className={`btn btn-sm ${reason===r?'btn-primary':'btn-secondary'}`} onClick={()=>setReason(r)}>{r}</button>)}
+        </div>
+      )}
+      <input value={note} onChange={e=>setNote(e.target.value)} placeholder="Observação (opcional) — fica nos Avisos para ler" aria-label="Observação"/>
+      <div style={{display:'flex',gap:8,justifyContent:'flex-end',marginTop:10}}>
+        <button type="button" className="btn btn-sm btn-secondary" onClick={onCancel}>Cancelar</button>
+        <button type="button" className="btn btn-sm btn-primary" onClick={()=>onSave({status,hearts:status==='done'?hearts:0,reason:status==='notdone'?reason:'',note:note.trim()})}>Guardar</button>
+      </div>
+    </div>
+  );
+}
+
+function ClientDayModal({patient,onClose,openPatient}){
+  const store=useStore();
+  const {records,events,addRecord,deleteRecord}=store;
+  const today=todayISO();
+  const st=dayStatus(patient,today,{records,events});
+  const [tab,setTab]=useState(st.todo?'todo':'done');
+  const [open,setOpen]=useState(null);
+  const [extra,setExtra]=useState(false);
+  const [exId,setExId]=useState('');
+  const [freeText,setFreeText]=useState('');
+  const [sessFor,setSessFor]=useState(null);
+  const tomorrow=addDaysISO(today,1);
+  const next=planDueOn(patient,tomorrow);
+  const save=(base,data)=>{addRecord({patientId:patient.id,date:today,time:nowHM(),...base,...data});setOpen(null);};
+  const allEx=[...MODULES,...EBOOK_MODULES].filter(m=>(m.exercises_list||[]).length);
+  if(sessFor) return <SessionModal patient={patient} eventId={sessFor.id} defaultDate={sessFor.date} onClose={()=>setSessFor(null)}/>;
+  return(
+    <Modal title={`Hoje — ${patient.name}`} onClose={onClose} wide>
+      <div style={{display:'flex',gap:14,alignItems:'center',marginBottom:12}}>
+        <Avatar p={patient} size={60} ring={st.ring}/>
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{fontWeight:700,fontSize:16}}>{patient.name}</div>
+          <div style={{fontSize:13,color:'#64748b'}}>{[patient.location,patient.locationDetail].filter(Boolean).join(' · ')||'Sem local definido'}</div>
+        </div>
+        <button className="btn btn-sm btn-secondary" onClick={()=>{onClose();openPatient(patient.id);}}>Abrir ficha</button>
+      </div>
+      {st.sessionsDue.map(e=>(
+        <div key={e.id} className="alert alert-info" style={{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap'}}>
+          <span style={{flex:1}}>📅 Sessão marcada {e.time?`às ${e.time}`:'para hoje'}{e.title?` — ${e.title}`:''}</span>
+          <button className="btn btn-sm btn-primary" onClick={()=>setSessFor(e)}>Registar sessão</button>
+        </div>
+      ))}
+      <div className="tab-bar" style={{marginBottom:10}}>
+        {[['todo',`Por fazer (${st.pending.length})`],['done',`Feitas (${st.recs.length})`],['next',`Amanhã (${next.length})`]].map(([id,l])=>(
+          <div key={id} className={`tab${tab===id?' active':''}`} onClick={()=>setTab(id)}>{l}</div>
+        ))}
+      </div>
+      {tab==='todo'&&(<div>
+        {st.pending.length===0&&<p style={{fontSize:14,color:'#64748b',padding:'6px 0'}}>{st.due.length?'Tudo registado para hoje. 🎉':'Nada do plano previsto para hoje.'}</p>}
+        {st.pending.map(it=>{const f=findExercise(it.exId);const k=`${it.uid}-${it.exId}`;return(
+          <div key={k} style={{padding:'10px 0',borderBottom:'1px solid #eef2f7'}}>
+            <div style={{display:'flex',gap:10,alignItems:'center',cursor:'pointer'}} onClick={()=>setOpen(open===k?null:k)}>
+              <span className="day-ico">{exIcon(it.exId)}</span>
+              <div style={{flex:1,minWidth:0}}><div style={{fontWeight:600,fontSize:14}}>{f.ex.name}</div><div style={{fontSize:12,color:'#64748b'}}>{PLAN_FREQ[it.frequency]}{it.dose?` · ${it.dose}`:''}</div></div>
+              <span style={{color:'#94a3b8',fontSize:18}}>{open===k?'▾':'›'}</span>
+            </div>
+            {open===k&&<RecordForm onCancel={()=>setOpen(null)} onSave={d=>save({exId:it.exId,label:f.ex.name,planned:true},d)}/>}
+          </div>);})}
+      </div>)}
+      {tab==='done'&&(<div>
+        {st.recs.length===0&&<p style={{fontSize:14,color:'#64748b',padding:'6px 0'}}>Ainda não há registos hoje.</p>}
+        {[...st.recs].sort((a,b)=>(b.time||'').localeCompare(a.time||'')).map(r=>(
+          <div key={r.id} style={{display:'flex',gap:10,alignItems:'flex-start',padding:'10px 0',borderBottom:'1px solid #eef2f7'}}>
+            <span className="day-ico" style={{background:r.status==='done'?'#dcfce7':'#fee2e2'}}>{r.status==='done'?'✓':'✗'}</span>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{fontWeight:600,fontSize:14}}>{r.label} {!r.planned&&<span className="badge badge-yellow" style={{fontSize:10.5}}>Não planeada</span>}</div>
+              <div style={{fontSize:12.5,color:'#64748b'}}>{r.time} · {r.status==='done'?<Hearts n={r.hearts}/>:(r.reason||'Não fez')}</div>
+              {r.note&&<div style={{fontSize:13,color:'#334155',marginTop:2}}>💬 {r.note}</div>}
+            </div>
+            <button className="btn btn-sm btn-secondary" aria-label={`Anular registo de ${r.label}`} title="Anular" onClick={()=>deleteRecord(r.id)}>↶</button>
+          </div>
+        ))}
+      </div>)}
+      {tab==='next'&&(<div>
+        {next.length===0&&<p style={{fontSize:14,color:'#64748b',padding:'6px 0'}}>Nada do plano previsto para amanhã.</p>}
+        {next.map(it=>{const f=findExercise(it.exId);return <div key={`${it.uid}-${it.exId}`} style={{display:'flex',gap:10,alignItems:'center',padding:'8px 0',borderBottom:'1px solid #eef2f7'}}><span className="day-ico">{exIcon(it.exId)}</span><div style={{fontSize:14}}>{f.ex.name}</div></div>;})}
+      </div>)}
+      {extra?(
+        <div style={{marginTop:12,borderTop:'1px solid #e2e8f0',paddingTop:12}}>
+          <div style={{fontWeight:700,fontSize:14,marginBottom:6}}>Nova atividade (não planeada)</div>
+          <select value={exId} onChange={e=>{setExId(e.target.value);}} aria-label="Escolher exercício">
+            <option value="">Escolher exercício da biblioteca…</option>
+            {allEx.map(m=><optgroup key={m.id} label={m.name}>{m.exercises_list.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</optgroup>)}
+          </select>
+          <input style={{marginTop:8}} value={freeText} onChange={e=>setFreeText(e.target.value)} placeholder="…ou escreva a atividade (ex.: caminhada no jardim)" aria-label="Atividade livre"/>
+          {(exId||freeText.trim())?<RecordForm onCancel={()=>{setExtra(false);setExId('');setFreeText('');}} onSave={d=>{const f=exId&&findExercise(exId);save({exId:f?f.ex.id:null,label:f?f.ex.name:freeText.trim(),planned:false},d);setExtra(false);setExId('');setFreeText('');setTab('done');}}/>
+            :<div style={{display:'flex',justifyContent:'flex-end',marginTop:8}}><button className="btn btn-sm btn-secondary" onClick={()=>setExtra(false)}>Cancelar</button></div>}
+        </div>
+      ):(
+        <div style={{display:'flex',justifyContent:'center',marginTop:14}}><button className="btn btn-primary" onClick={()=>setExtra(true)}>+ Nova atividade</button></div>
+      )}
+    </Modal>
+  );
+}
+
+function TodayPage({openPatient}){
+  const store=useStore();
+  const {patients,records,events,sessions,assessments,prefs,acks}=store;
+  const today=todayISO();
+  const [loc,setLoc]=useState('Todos');
+  const [sel,setSel]=useState(null);
+  const active=patients.filter(isActive);
+  const openAlerts=computeAlerts({patients,sessions,assessments,events,prefs}).filter(a=>!acks[alertKey(a)]);
+  const locs=knownLocations(active);
+  const hasNoLoc=active.some(p=>!(p.location||'').trim());
+  const tabs=['Todos',...locs,...(hasNoLoc&&locs.length?['Sem local']:[])];
+  const list=active.filter(p=>loc==='Todos'||(loc==='Sem local'?!(p.location||'').trim():(p.location||'').trim()===loc));
+  const stats=active.map(p=>({p,st:dayStatus(p,today,{records,events,openAlerts})}));
+  const dueN=stats.reduce((n,x)=>n+x.st.due.length,0),doneN=stats.reduce((n,x)=>n+(x.st.due.length-x.st.pending.length),0);
+  const pct=dueN?Math.round(doneN/dueN*100):null;
+  const byLoc=loc==='Todos'&&locs.length?[...locs,...(hasNoLoc?['Sem local']:[])].map(l=>[l,list.filter(p=>l==='Sem local'?!(p.location||'').trim():(p.location||'').trim()===l)]):[[null,list]];
+  const selP=sel&&patients.find(p=>p.id===sel);
+  const dateStr=new Date().toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'});
+  return(
+    <div className="page">
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-end',gap:12,flexWrap:'wrap',marginBottom:14}}>
+        <div><h2 style={{fontSize:22,fontWeight:800,color:'#0f172a'}}>Hoje</h2><p style={{color:'#64748b',fontSize:14}}>{dateStr.charAt(0).toUpperCase()+dateStr.slice(1)} · toque num cliente para registar</p></div>
+        <div style={{minWidth:220,flex:'0 1 320px'}}>
+          <div style={{display:'flex',justifyContent:'space-between',fontSize:13,color:'#475569',marginBottom:4}}><span>Plano de hoje</span><strong>{pct==null?'Nada previsto':`${doneN} de ${dueN} · ${pct}%`}</strong></div>
+          <div style={{height:10,background:'#e2e8f0',borderRadius:6,overflow:'hidden'}}><div style={{height:'100%',width:`${pct||0}%`,background:'linear-gradient(90deg,#4361EE,#6D4CE0)'}}/></div>
+        </div>
+      </div>
+      {tabs.length>1&&<div className="tab-bar" style={{marginBottom:12,overflowX:'auto'}}>{tabs.map(t=><div key={t} className={`tab${loc===t?' active':''}`} onClick={()=>setLoc(t)} style={{whiteSpace:'nowrap'}}>{t}</div>)}</div>}
+      <div style={{display:'flex',gap:14,flexWrap:'wrap',fontSize:12.5,color:'#475569',marginBottom:12}}>
+        {[['#f59e0b','Por fazer hoje'],['#16a34a','Tudo feito'],['#dc2626','Alerta por ver'],['#cbd5e1','Nada previsto']].map(([c,l])=><span key={l} style={{display:'inline-flex',gap:6,alignItems:'center'}}><span style={{width:11,height:11,borderRadius:'50%',border:`3px solid ${c}`}}/>{l}</span>)}
+      </div>
+      {active.length===0&&<div className="card" style={{textAlign:'center',color:'#64748b'}}>Ainda não há clientes ativos.</div>}
+      {byLoc.map(([l,ps])=>ps.length>0&&(
+        <div key={l||'all'} className="card">
+          {l&&<div className="card-header" style={{marginBottom:6}}><div className="card-title">📍 {l}</div><span style={{fontSize:13,color:'#64748b'}}>{pl(ps.length,'cliente','clientes')}</span></div>}
+          <div className="today-grid">
+            {ps.map(p=>{const s=stats.find(x=>x.p.id===p.id).st;return(
+              <button key={p.id} className="today-cell" onClick={()=>setSel(p.id)} aria-label={`${p.name}: ${s.todo?`${s.todo} por fazer`:'nada pendente'}`}>
+                <span style={{position:'relative',display:'inline-block'}}>
+                  <Avatar p={p} size={68} ring={s.ring}/>
+                  {s.todo>0&&<span className="today-count">{s.todo}</span>}
+                </span>
+                <span className="today-name">{p.name.split(' ').filter((_,i,a)=>i===0||i===a.length-1).join(' ')}</span>
+                {p.locationDetail&&<span style={{fontSize:11.5,color:'#94a3b8'}}>{p.locationDetail}</span>}
+              </button>);})}
+          </div>
+        </div>
+      ))}
+      {selP&&<ClientDayModal patient={selP} onClose={()=>setSel(null)} openPatient={openPatient}/>}
+    </div>
+  );
+}
+
+// ─── AVISOS: ocorrências, alertas e comunicações com "tomar conhecimento" ──
+// A chave ignora a contagem de dias, para o "visto" não se perder no dia seguinte
+const alertKey=a=>`a|${a.patientId}|${a.kind}|${a.text.replace(/\d+ dias/g,'')}`;
+const NOTE_TYPES=['Informação','Passagem de informação','Contacto da família','Equipa','Lembrete'];
+function buildNotices({patients,sessions,assessments,events,prefs,records,notes,acks}){
+  const pById=Object.fromEntries(patients.map(p=>[p.id,p]));
+  const occ=sessions.filter(s=>(s.incidents||[]).length).map(s=>({key:`o|s${s.id}`,tab:'occ',patientId:s.patientId,title:s.incidents.join(', '),text:s.incidentNotes||'',date:s.date,time:''}));
+  const al=computeAlerts({patients,sessions,assessments,events,prefs}).map(a=>({key:alertKey(a),tab:'alert',patientId:a.patientId,title:a.kind.charAt(0).toUpperCase()+a.kind.slice(1),text:a.text,level:a.level,date:'',time:''}));
+  const com=[
+    ...notes.map(n=>({key:`n|${n.id}`,tab:'com',patientId:n.patientId,title:n.type,text:n.text,date:n.date,time:n.time,noteId:n.id})),
+    ...records.filter(r=>r.note).map(r=>({key:`r|${r.id}`,tab:'com',patientId:r.patientId,title:`Observação · ${r.label}`,text:r.note,date:r.date,time:r.time,obs:true,planned:r.planned})),
+  ];
+  return [...occ,...al,...com].filter(n=>n.patientId==null||pById[n.patientId]).map(n=>({...n,patient:n.patientId!=null?pById[n.patientId]:null,ack:acks[n.key]||null}))
+    .sort((a,b)=>((b.date||'9999')+(b.time||'')).localeCompare((a.date||'9999')+(a.time||'')));
+}
+function NewNoteModal({onClose}){
+  const {patients,addNote}=useStore();
+  const [pid,setPid]=useState('');
+  const [type,setType]=useState(NOTE_TYPES[0]);
+  const [text,setText]=useState('');
+  const [err,setErr]=useState('');
+  const save=()=>{if(!text.trim()){setErr('Escreva a comunicação.');return;}addNote({patientId:pid?+pid:null,type,text:text.trim(),date:todayISO(),time:nowHM()});onClose();};
+  return(
+    <Modal title="Nova comunicação" onClose={onClose}>
+      {err&&<div className="alert alert-warning">{err}</div>}
+      <div className="grid-2">
+        <div className="form-group"><label>Cliente</label><select value={pid} onChange={e=>setPid(e.target.value)}><option value="">Geral (sem cliente)</option>{patients.filter(isActive).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
+        <div className="form-group"><label>Tipo</label><select value={type} onChange={e=>setType(e.target.value)}>{NOTE_TYPES.map(t=><option key={t}>{t}</option>)}</select></div>
+      </div>
+      <div className="form-group"><label>Mensagem</label><textarea rows={4} value={text} onChange={e=>setText(e.target.value)} placeholder="Ex.: A filha ligou — a D. Maria está com gripe, não vem esta semana."/></div>
+      <div style={{display:'flex',gap:10,justifyContent:'flex-end'}}><button className="btn btn-secondary" onClick={onClose}>Cancelar</button><button className="btn btn-primary" onClick={save}>Guardar</button></div>
+    </Modal>
+  );
+}
+const NOTICE_TABS={occ:{label:'Ocorrências',color:'#dc2626',icon:'🩹'},alert:{label:'Alertas',color:'#ea580c',icon:'🔔'},com:{label:'Comunicações',color:'#0891b2',icon:'💬'}};
+function NoticesPage({openPatient}){
+  const store=useStore();
+  const {ackNotice,unackNotice,deleteNote}=store;
+  const all=buildNotices(store);
+  const [tab,setTab]=useState(()=>{const t=['occ','alert','com'].find(t=>all.some(n=>n.tab===t&&!n.ack));return t||'alert';});
+  const [showNew,setShowNew]=useState(false);
+  const [more,setMore]=useState(false);
+  const items=all.filter(n=>n.tab===tab);
+  const pending=items.filter(n=>!n.ack),seen=items.filter(n=>n.ack).sort((a,b)=>b.ack.localeCompare(a.ack));
+  const T=NOTICE_TABS[tab];
+  const Row=({n})=>(
+    <div className="notice" style={{borderColor:n.ack?'#e2e8f0':T.color}}>
+      <div style={{cursor:n.patient?'pointer':'default'}} onClick={()=>n.patient&&openPatient(n.patient.id)}>{n.patient?<Avatar p={n.patient} size={44}/>:<span className="day-ico" style={{width:44,height:44,fontSize:20}}>{T.icon}</span>}</div>
+      <div style={{flex:1,minWidth:0}}>
+        <div style={{fontSize:12.5,color:'#64748b'}}>{n.patient?n.patient.name:'Geral'}{n.date?` · ${fmtDate(n.date)}${n.time?' '+n.time:''}`:''}</div>
+        <div style={{fontWeight:700,fontSize:14.5,color:n.ack?'#334155':T.color}}>{n.title}{n.obs&&n.planned===false&&<span className="badge badge-yellow" style={{fontSize:10.5,marginLeft:6}}>Não planeada</span>}</div>
+        {n.text&&<div style={{fontSize:13.5,color:'#334155'}}>{n.text}</div>}
+        {n.ack&&<div style={{fontSize:11.5,color:'#94a3b8',marginTop:2}}>Visto em {fmtDate(n.ack.slice(0,10))} {n.ack.slice(11,16)}</div>}
+      </div>
+      <div style={{display:'flex',flexDirection:'column',gap:6,alignItems:'flex-end'}}>
+        {n.ack?<button className="btn btn-sm btn-secondary" title="Voltar a marcar como por ver" onClick={()=>unackNotice(n.key)}>↶</button>
+          :<button className="btn btn-sm btn-primary" style={{background:T.color,borderColor:T.color}} onClick={()=>ackNotice(n.key)}>{n.obs?'Lido':'Tomar conhecimento'}</button>}
+        {n.noteId&&<button className="btn btn-sm btn-secondary" aria-label="Apagar comunicação" title="Apagar" onClick={()=>{if(confirm('Apagar esta comunicação?'))deleteNote(n.noteId);}}>🗑</button>}
+      </div>
+    </div>
+  );
+  return(
+    <div className="page">
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap',marginBottom:14}}>
+        <div><h2 style={{fontSize:22,fontWeight:800,color:'#0f172a'}}>Avisos</h2><p style={{color:'#64748b',fontSize:14}}>Tome conhecimento de cada aviso para o tirar da lista de pendentes.</p></div>
+        <button className="btn btn-primary" onClick={()=>setShowNew(true)}>+ Nova comunicação</button>
+      </div>
+      <div className="tab-bar" style={{marginBottom:14}}>
+        {Object.entries(NOTICE_TABS).map(([id,t])=>{const c=all.filter(n=>n.tab===id&&!n.ack).length;return(
+          <div key={id} className={`tab${tab===id?' active':''}`} onClick={()=>{setTab(id);setMore(false);}} style={tab===id?{color:t.color,borderColor:t.color}:undefined}>{t.icon} {t.label}{c>0&&<span className="badge badge-red" style={{marginLeft:6,fontSize:11}}>{c}</span>}</div>);})}
+      </div>
+      <div className="card">
+        <div style={{fontWeight:700,color:T.color,marginBottom:8}}>Por tomar conhecimento ({pending.length})</div>
+        {pending.length===0&&<p style={{fontSize:14,color:'#64748b'}}>Nada por ver. ✓</p>}
+        {pending.map(n=><Row key={n.key} n={n}/>)}
+        {pending.length>1&&<div style={{display:'flex',justifyContent:'flex-end',marginTop:8}}><button className="btn btn-sm btn-secondary" onClick={()=>pending.forEach(n=>ackNotice(n.key))}>Tomar conhecimento de todos</button></div>}
+      </div>
+      <div className="card">
+        <div style={{fontWeight:700,color:'#475569',marginBottom:8}}>Com conhecimento ({seen.length})</div>
+        {seen.length===0&&<p style={{fontSize:14,color:'#64748b'}}>Ainda nada.</p>}
+        {(more?seen:seen.slice(0,10)).map(n=><Row key={n.key} n={n}/>)}
+        {seen.length>10&&<button className="btn btn-sm btn-secondary" style={{marginTop:8}} onClick={()=>setMore(m=>!m)}>{more?'Mostrar menos':`Ver todos (${seen.length})`}</button>}
+      </div>
+      {showNew&&<NewNoteModal onClose={()=>{setShowNew(false);setTab('com');}}/>}
+    </div>
+  );
+}
+const unreadNotices=store=>buildNotices(store).filter(n=>!n.ack).length;
+
+// ─── BLOQUEIO POR PIN ─────────────────────────────────────────────────────
+// Protege o acesso à app neste aparelho. Os dados não ficam cifrados: o PIN impede o acesso casual.
+async function hashPin(pin,salt){
+  const data=`aim|${salt}|${pin}`;
+  if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(data));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+  let h=2166136261;for(let r=0;r<2000;r++)for(let i=0;i<data.length;i++){h^=data.charCodeAt(i)+r;h=Math.imul(h,16777619)>>>0;}
+  return 'f'+h.toString(16);
+}
+const newSalt=()=>Array.from(crypto.getRandomValues?crypto.getRandomValues(new Uint8Array(8)):[...Array(8)].map(()=>Math.random()*256|0)).map(x=>x.toString(16).padStart(2,'0')).join('');
+function PinPad({onDigit,onBack,disabled}){
+  return(
+    <div className="pin-pad">
+      {[1,2,3,4,5,6,7,8,9,null,0,'⌫'].map((d,i)=>d===null?<span key={i}/>:
+        <button key={i} type="button" disabled={disabled} className={d==='⌫'?'pin-key pin-back':'pin-key'} aria-label={d==='⌫'?'Apagar':String(d)} onClick={()=>d==='⌫'?onBack():onDigit(String(d))}>{d}</button>)}
+    </div>
+  );
+}
+function LockScreen({onUnlock}){
+  const {prefs,profile,clearAll,setPrefs}=useStore();
+  const [pin,setPin]=useState('');
+  const [err,setErr]=useState('');
+  const [fails,setFails]=useState(0);
+  const [waitUntil,setWaitUntil]=useState(0);
+  const [now,setNow]=useState(Date.now());
+  const [forgot,setForgot]=useState(false);
+  const [word,setWord]=useState('');
+  const waiting=waitUntil>now;
+  useEffect(()=>{if(!waiting)return;const t=setInterval(()=>setNow(Date.now()),500);return()=>clearInterval(t);},[waiting]);
+  useEffect(()=>{
+    if(pin.length<4) return;
+    (async()=>{
+      const h=await hashPin(pin,prefs.pin.salt);
+      if(h===prefs.pin.hash){setFails(0);onUnlock();return;}
+      const f=fails+1;setFails(f);setPin('');
+      if(f>=5){setWaitUntil(Date.now()+30000);setNow(Date.now());setFails(0);setErr('Demasiadas tentativas. Aguarde 30 segundos.');}
+      else setErr(`PIN errado. ${5-f} ${5-f===1?'tentativa':'tentativas'} antes de esperar.`);
+      try{navigator.vibrate&&navigator.vibrate(120);}catch(e){}
+    })();
+  },[pin]);
+  useEffect(()=>{
+    const k=e=>{if(forgot||waiting)return;if(/^[0-9]$/.test(e.key))setPin(p=>p.length<4?p+e.key:p);else if(e.key==='Backspace')setPin(p=>p.slice(0,-1));};
+    window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k);
+  },[forgot,waiting]);
+  return(
+    <div className="lock-screen">
+      <div className="lock-box">
+        <LogoPreview size={64}/>
+        <div style={{fontWeight:800,fontSize:20,color:'#16224f',marginTop:8}}>Age in Move</div>
+        <div style={{fontSize:13,color:'#64748b',marginBottom:18}}>{profile.name} · introduza o PIN</div>
+        {!forgot?(<>
+          <div className="pin-dots" aria-label={`${pin.length} de 4 dígitos`}>{[0,1,2,3].map(i=><span key={i} className={i<pin.length?'on':''}/>)}</div>
+          <div style={{minHeight:20,fontSize:13,color:'#dc2626',margin:'8px 0'}} role="alert">{waiting?`Aguarde ${Math.ceil((waitUntil-now)/1000)} s.`:err}</div>
+          <PinPad disabled={waiting} onDigit={d=>{setErr('');setPin(p=>p.length<4?p+d:p);}} onBack={()=>setPin(p=>p.slice(0,-1))}/>
+          <button className="btn btn-sm btn-secondary" style={{marginTop:18,background:'transparent'}} onClick={()=>setForgot(true)}>Esqueci-me do PIN</button>
+        </>):(
+          <div style={{textAlign:'left',fontSize:14,color:'#334155'}}>
+            <p style={{marginBottom:10}}>Por segurança, o PIN não pode ser recuperado. Para voltar a entrar é preciso <strong>apagar os dados guardados neste aparelho</strong> (clientes, sessões, avaliações…). Depois pode importar o seu último backup.</p>
+            <label style={{fontSize:13}}>Escreva <strong>APAGAR</strong> para confirmar</label>
+            <input value={word} onChange={e=>setWord(e.target.value)} autoCapitalize="characters" style={{margin:'6px 0 12px'}}/>
+            <div style={{display:'flex',gap:8,justifyContent:'flex-end'}}>
+              <button className="btn btn-secondary" onClick={()=>{setForgot(false);setWord('');}}>Voltar</button>
+              <button className="btn btn-danger" disabled={word.trim().toUpperCase()!=='APAGAR'} onClick={()=>{clearAll();setPrefs(p=>{const n={...p};delete n.pin;return n;});onUnlock();}}>Apagar e entrar</button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+function PinSettings(){
+  const {prefs,setPrefs}=useStore();
+  const has=!!prefs.pin;
+  const [mode,setMode]=useState(null);
+  const [cur,setCur]=useState('');const [a,setA]=useState('');const [b,setB]=useState('');
+  const [msg,setMsg]=useState(null);
+  const reset=()=>{setMode(null);setCur('');setA('');setB('');};
+  const ok4=v=>/^[0-9]{4}$/.test(v);
+  const checkCur=async()=>(await hashPin(cur,prefs.pin.salt))===prefs.pin.hash;
+  const submit=async()=>{
+    if(has&&!(await checkCur())){setMsg({t:'w',m:'O PIN atual não está certo.'});return;}
+    if(mode==='remove'){setPrefs(p=>{const n={...p};delete n.pin;return n;});setMsg({t:'g',m:'PIN removido. A app deixa de pedir PIN.'});reset();return;}
+    if(!ok4(a)){setMsg({t:'w',m:'O PIN tem de ter 4 algarismos.'});return;}
+    if(a!==b){setMsg({t:'w',m:'Os dois PIN não coincidem.'});return;}
+    const salt=newSalt();const hash=await hashPin(a,salt);
+    setPrefs(p=>({...p,pin:{salt,hash},lockMinutes:p.lockMinutes??5}));setMsg({t:'g',m:has?'PIN alterado.':'PIN definido. A partir de agora a app abre com PIN.'});reset();
+  };
+  const P=(v,set,label)=><div className="form-group"><label>{label}</label><input type="password" inputMode="numeric" maxLength={4} autoComplete="off" value={v} onChange={e=>set(e.target.value.replace(/\D/g,'').slice(0,4))} style={{maxWidth:140,letterSpacing:6}}/></div>;
+  return(
+    <div className="card">
+      <div className="card-title" style={{marginBottom:8}}>🔒 PIN de entrada</div>
+      <p style={{fontSize:14,color:'#475569',marginBottom:12}}>Com PIN, a app abre num ecrã de 4 algarismos e bloqueia sozinha quando fica parada. Protege os dados de quem pegar no telemóvel ou no computador. Os dados continuam só neste aparelho.</p>
+      {msg&&<div className={`alert alert-${msg.t==='g'?'success':'warning'}`}>{msg.m}</div>}
+      <p style={{fontSize:14,marginBottom:12}}>Estado: <strong>{has?'PIN ativo':'Sem PIN'}</strong></p>
+      {has&&<div className="form-group" style={{maxWidth:280}}><label>Bloquear automaticamente após</label>
+        <select value={String(prefs.lockMinutes??5)} onChange={e=>setPrefs(p=>({...p,lockMinutes:+e.target.value}))}>
+          {[[1,'1 minuto sem uso'],[5,'5 minutos sem uso'],[15,'15 minutos sem uso'],[30,'30 minutos sem uso'],[0,'Só ao abrir a app']].map(([v,l])=><option key={v} value={v}>{l}</option>)}
+        </select></div>}
+      {!mode&&<div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
+        {!has&&<button className="btn btn-primary" onClick={()=>{setMsg(null);setMode('set');}}>Definir PIN</button>}
+        {has&&<button className="btn btn-secondary" onClick={()=>{setMsg(null);setMode('change');}}>Alterar PIN</button>}
+        {has&&<button className="btn btn-secondary" onClick={()=>{setMsg(null);setMode('remove');}}>Remover PIN</button>}
+        {has&&<button className="btn btn-primary" onClick={()=>window.dispatchEvent(new Event('aim-lock'))}>Bloquear agora</button>}
+      </div>}
+      {mode&&<div style={{borderTop:'1px solid #e2e8f0',paddingTop:12}}>
+        <div className="grid-2">
+          {has&&P(cur,setCur,'PIN atual')}
+          {mode!=='remove'&&P(a,setA,has?'Novo PIN (4 algarismos)':'PIN (4 algarismos)')}
+          {mode!=='remove'&&P(b,setB,'Repetir o PIN')}
+        </div>
+        <div style={{display:'flex',gap:10}}><button className="btn btn-secondary" onClick={reset}>Cancelar</button><button className={`btn ${mode==='remove'?'btn-danger':'btn-primary'}`} onClick={submit}>{mode==='remove'?'Remover PIN':'Guardar PIN'}</button></div>
+      </div>}
+    </div>
+  );
+}
+
+function DailyLog({patient}){
+  const {records,deleteRecord}=useStore();
+  const [more,setMore]=useState(false);
+  const list=records.filter(r=>r.patientId===patient.id).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));
+  if(!list.length) return null;
+  const since=addDaysISO(todayISO(),-29);
+  const last30=list.filter(r=>r.date>=since),done=last30.filter(r=>r.status==='done');
+  const hearts=done.filter(r=>r.hearts).map(r=>r.hearts);
+  return(
+    <div className="card">
+      <div className="card-header" style={{marginBottom:8}}><div><div className="card-title">Registo diário</div><div style={{fontSize:13,color:'#64748b'}}>Últimos 30 dias: {pl(done.length,'atividade feita','atividades feitas')} · {pl(last30.length-done.length,'não feita','não feitas')}{hearts.length?` · participação média ${(hearts.reduce((a,b)=>a+b,0)/hearts.length).toFixed(1).replace('.',',')} ♥`:''}</div></div></div>
+      {(more?list:list.slice(0,8)).map(r=>(
+        <div key={r.id} style={{display:'flex',gap:10,alignItems:'flex-start',padding:'8px 0',borderBottom:'1px solid #f1f5f9'}}>
+          <span className="day-ico" style={{background:r.status==='done'?'#dcfce7':'#fee2e2'}}>{r.status==='done'?'✓':'✗'}</span>
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{fontWeight:600,fontSize:14}}>{r.label} {!r.planned&&<span className="badge badge-yellow" style={{fontSize:10.5}}>Não planeada</span>}</div>
+            <div style={{fontSize:12.5,color:'#64748b'}}>{fmtDate(r.date)} {r.time} · {r.status==='done'?<Hearts n={r.hearts}/>:(r.reason||'Não fez')}</div>
+            {r.note&&<div style={{fontSize:13,color:'#334155'}}>💬 {r.note}</div>}
+          </div>
+          <button className="btn btn-sm btn-secondary" aria-label="Apagar registo" title="Apagar" onClick={()=>{if(confirm('Apagar este registo?'))deleteRecord(r.id);}}>🗑</button>
+        </div>
+      ))}
+      {list.length>8&&<button className="btn btn-sm btn-secondary" style={{marginTop:8}} onClick={()=>setMore(m=>!m)}>{more?'Mostrar menos':`Ver todos (${list.length})`}</button>}
+    </div>
+  );
+}
+
 function Sidebar({page,setPage,onLogout,open,onClose}){
-  const {patients,posts,profile}=useStore();
+  const store=useStore();
+  const {patients,posts,profile}=store;
+  const unread=unreadNotices(store);
   const nav=[
     {section:'Principal'},
     {id:'dashboard',label:'Dashboard',icon:'📊'},
+    {id:'today',label:'Hoje',icon:'☀️'},
+    {id:'notices',label:'Avisos',icon:'🔔',badge:unread?String(unread):null},
     {id:'modules',label:'Módulos',icon:'📚'},
     {id:'library',label:'Biblioteca',icon:'📖'},
     {id:'patients',label:'Clientes',icon:'👥',badge:patients.length?String(patients.length):null},
@@ -2383,7 +2880,10 @@ function DashboardHome({setPage,openPatient}){
   const active=patients.filter(isActive);
   const newThisMonth=active.filter(p=>(p.createdAt||'').startsWith(monthKey)).length;
   const atRisk=active.filter(p=>p.risk!=='low').sort((a,b)=>(a.risk==='high'?0:1)-(b.risk==='high'?0:1));
-  const alerts=computeAlerts({patients,sessions,assessments,events,prefs});
+  const {acks}=useStore();
+  const allAlerts=computeAlerts({patients,sessions,assessments,events,prefs});
+  const alerts=allAlerts.filter(a=>!acks[alertKey(a)]);
+  const seenAlerts=allAlerts.length-alerts.length;
   const [showAll,setShowAll]=useState(false);
   const upcoming=events.filter(e=>e.date>=today&&!e.done).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,6);
   const todayCount=events.filter(e=>e.date===today&&e.type==='session'&&!e.done).length;
@@ -2416,7 +2916,7 @@ function DashboardHome({setPage,openPatient}){
         ))}
       </div>
       <div className="card" style={{borderLeft:alerts.length?'4px solid #d97706':'4px solid #16a34a'}}>
-        <div className="card-header"><div className="card-title">Precisa de atenção</div><button className="btn btn-sm btn-secondary" onClick={()=>setPage('settings')}>Configurar alertas</button></div>
+        <div className="card-header"><div className="card-title">Precisa de atenção</div><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button className="btn btn-sm btn-secondary" onClick={()=>setPage('notices')}>Ver avisos{seenAlerts?` (${seenAlerts} vistos)`:''}</button><button className="btn btn-sm btn-secondary" onClick={()=>setPage('settings')}>Configurar alertas</button></div></div>
         {alerts.length===0&&<p style={{fontSize:14,color:'#64748b'}}>Nada pendente: sem declínios, reavaliações em atraso, faltas seguidas ou ocorrências.</p>}
         {shown.map(g=>(
           <div key={g.patientId} style={{display:'flex',alignItems:'flex-start',gap:10,padding:'10px 0',borderBottom:'1px solid #f1f5f9',cursor:'pointer'}} onClick={()=>openPatient(g.patientId)}>
@@ -2449,7 +2949,7 @@ function DashboardHome({setPage,openPatient}){
           {atRisk.length===0&&<p style={{fontSize:14,color:'#64748b',padding:'10px 0'}}>Nenhum cliente ativo em risco médio ou alto.</p>}
           {atRisk.map(p=>{const r=riskDetail(p);return(
             <div key={p.id} style={{display:'flex',alignItems:'center',gap:12,padding:'10px 0',borderBottom:'1px solid #f1f5f9',cursor:'pointer'}} onClick={()=>openPatient(p.id)}>
-              <div className="avatar" style={{background:p.avatar}}>{p.initials}</div>
+              <Avatar p={p}/>
               <div style={{flex:1,minWidth:0}}><div style={{fontWeight:600,fontSize:14}}>{p.name}</div><div style={{fontSize:12,color:'#64748b'}}>{r.reasons.join(' · ')}</div></div>
               {riskBadge(p.risk)}
             </div>);})}
@@ -2695,7 +3195,7 @@ function PatientsPage({setPage,openPatient}){
               const it=interpretScale(cog,p[cog],p);
               return(
                 <tr key={p.id} className="row-link" style={{opacity:isActive(p)?1:.75}} onClick={()=>openPatient(p.id)} title={`Abrir o perfil de ${p.name}`}>
-                  <td><div style={{display:'flex',alignItems:'center',gap:10}}><div className="avatar" style={{background:p.avatar}}>{p.initials}</div><div><button type="button" className="name-link" onClick={e=>{e.stopPropagation();openPatient(p.id);}}>{p.name}</button><div style={{fontSize:12,color:'#64748b'}}>{genderLabel(p.gender)}</div></div></div></td>
+                  <td><div style={{display:'flex',alignItems:'center',gap:10}}><Avatar p={p}/><div><button type="button" className="name-link" onClick={e=>{e.stopPropagation();openPatient(p.id);}}>{p.name}</button><div style={{fontSize:12,color:'#64748b'}}>{genderLabel(p.gender)}</div></div></div></td>
                   <td>{p.age!=null?`${p.age} anos`:'—'}</td>
                   <td style={{maxWidth:180,fontSize:13}}>{p.diagnosis||'—'}</td>
                   <td><span style={{fontWeight:700,fontSize:15,color:it.level?LEVEL_COLOR[it.level]:'#94a3b8'}}>{p[cog]??'—'}</span></td>
@@ -3416,11 +3916,13 @@ function AddPlanModal({patient,onClose,preset}){
 }
 
 // ─── DADOS DO CLIENTE (criação e edição) ──────────────────────────────────
-const EMPTY_PATIENT={name:'',dob:'',gender:'F',phone:'',email:'',address:'',sns:'',education:'',caregiver:'',caregiverPhone:'',emergencyName:'',emergencyPhone:'',
+const EMPTY_PATIENT={name:'',dob:'',gender:'F',phone:'',email:'',address:'',sns:'',education:'',caregiver:'',caregiverPhone:'',emergencyName:'',emergencyPhone:'',photo:'',location:'',locationDetail:'',
   diagnosis:'',module:'1',frequency:'weekly',referral:'',medication:'',history:'',falls12m:'',goals:'',notes:'',consent:false,consentDate:''};
 function PatientFields({form,set,section}){
+  const store=useStore();
   const F=(k,label,props={})=><div className="form-group"><label>{label}</label><input value={form[k]??''} onChange={e=>set(k,e.target.value)} {...props}/></div>;
   if(section==='personal') return(<>
+    <PhotoField value={form.photo} onChange={v=>set('photo',v)}/>
     <div className="grid-2">
       {F('name','Nome completo *',{placeholder:'Nome do cliente'})}
       {F('dob','Data de nascimento *',{type:'date'})}
@@ -3430,6 +3932,9 @@ function PatientFields({form,set,section}){
       {F('email','Email',{type:'email',placeholder:'email@exemplo.pt'})}
       {F('address','Morada',{placeholder:'Rua, nº, cidade'})}
       {F('sns','Nº de utente (SNS)',{inputMode:'numeric',placeholder:'9 dígitos'})}
+      {F('location','Local de acompanhamento',{list:'aim-locations',placeholder:'Ex.: Domicílio, Clínica, Lar Sol Nascente'})}
+      {F('locationDetail','Pormenor do local',{placeholder:'Ex.: Quarto 12, sala 2, morada'})}
+      <datalist id="aim-locations">{[...new Set(['Domicílio','Clínica',...knownLocations(store?store.patients:[])])].map(l=><option key={l} value={l}/>)}</datalist>
     </div>
     <p style={{fontSize:12,color:'#64748b',marginTop:-6}}>A escolaridade ajusta o ponto de corte do MMSE (normas portuguesas).</p>
   </>);
@@ -3475,7 +3980,7 @@ function PatientFields({form,set,section}){
 function patientFromForm(form){
   return {name:form.name.trim(),dob:form.dob,age:ageFromDob(form.dob),gender:form.gender,phone:form.phone.trim(),email:form.email.trim(),address:form.address.trim(),
     sns:String(form.sns||'').trim(),education:numOrNull(form.education),caregiver:form.caregiver.trim(),caregiverPhone:form.caregiverPhone.trim(),
-    emergencyName:form.emergencyName.trim(),emergencyPhone:form.emergencyPhone.trim(),diagnosis:form.diagnosis,module:+form.module,frequency:form.frequency,
+    emergencyName:form.emergencyName.trim(),emergencyPhone:form.emergencyPhone.trim(),photo:form.photo||'',location:(form.location||'').trim(),locationDetail:(form.locationDetail||'').trim(),diagnosis:form.diagnosis,module:+form.module,frequency:form.frequency,
     referral:form.referral.trim(),medication:form.medication.trim(),history:form.history.trim(),falls12m:numOrNull(form.falls12m),
     goals:form.goals.trim(),notes:form.notes.trim(),consent:!!form.consent,consentDate:form.consent?form.consentDate:''};
 }
@@ -4083,7 +4588,7 @@ function PatientProfile({patient,setPage}){
     <div className="page">
       <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:14,flexWrap:'wrap'}}>
         <button className="btn btn-secondary btn-sm" onClick={()=>setPage('patients')}>← Voltar</button>
-        <div className="avatar" style={{background:patient.avatar,width:52,height:52,fontSize:18}}>{patient.initials}</div>
+        <Avatar p={patient} size={52}/>
         <div style={{flex:1,minWidth:200}}>
           <h2 style={{fontSize:20,fontWeight:800,color:'#0f172a'}}>{patient.name}</h2>
           <div style={{display:'flex',gap:8,alignItems:'center',marginTop:4,flexWrap:'wrap'}}>
@@ -4237,6 +4742,7 @@ function PatientProfile({patient,setPage}){
           {confirm&&confirm.startsWith('session-')&&<ConfirmBar text="Eliminar esta sessão?" onNo={()=>setConfirm(null)} onYes={()=>{const s=pSessions.find(x=>x.id===+confirm.slice(8));if(s)deleteSession(s);setConfirm(null);}}/>}
         </div>
       )}
+      {tab==='sessions'&&<DailyLog patient={patient}/>}
       {tab==='process'&&(
         <div className="grid-2">
           <div className="card">
@@ -4802,7 +5308,7 @@ function GroupSessionModal({group,eventId,defaultDate,onClose}){
         {members.map(p=>{const a=att[p.id];return(
           <div key={p.id} style={{border:'1px solid #e2e8f0',borderRadius:10,padding:'10px 12px',background:a.present?'#fff':'#fef2f2'}}>
             <div style={{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap'}}>
-              <div className="avatar" style={{background:p.avatar,width:30,height:30,fontSize:12}}>{p.initials}</div>
+              <Avatar p={p} size={30}/>
               <strong style={{flex:1,minWidth:140}}>{p.name}</strong>
               <div style={{display:'flex',gap:6}}>
                 <button type="button" className={`btn btn-sm ${a.present?'btn-primary':'btn-secondary'}`} onClick={()=>setA(p.id,'present',true)}>Presente</button>
@@ -5088,10 +5594,11 @@ function SettingsPage(){
           </div>
         </div>
       )}
+      {tab==='security'&&<PinSettings/>}
       {tab==='security'&&(
         <div className="card">
           <div className="card-title" style={{marginBottom:16}}>Segurança</div>
-          <div className="alert alert-info">Esta versão funciona sem servidor, por isso ainda não há contas nem passwords reais. A proteção dos dados depende do acesso ao computador.</div>
+          <div className="alert alert-info">Esta versão funciona sem servidor, por isso ainda não há contas na nuvem. Os dados ficam só neste aparelho; o PIN impede que outra pessoa abra a app.</div>
         </div>
       )}
     </div>
@@ -5099,7 +5606,9 @@ function SettingsPage(){
 }
 
 function DashboardLayout({children,page,setPage,onLogout,title}){
-  const {profile}=useStore();
+  const store=useStore();
+  const {profile,prefs}=store;
+  const unread=unreadNotices(store);
   const [menuOpen,setMenuOpen]=useState(false);
   useEffect(()=>{setMenuOpen(false);},[page]);
   return(
@@ -5110,7 +5619,8 @@ function DashboardLayout({children,page,setPage,onLogout,title}){
           <button className="menu-toggle" aria-label="Abrir menu" aria-expanded={menuOpen} onClick={()=>setMenuOpen(o=>!o)}>☰</button>
           <div className="topbar-title">{title}</div>
           <div className="topbar-actions">
-            <button className="btn btn-secondary btn-sm hide-mobile">🔔</button>
+            {prefs.pin&&<button className="btn btn-secondary btn-sm" title="Bloquear" aria-label="Bloquear a app" onClick={()=>window.dispatchEvent(new Event('aim-lock'))}>🔒</button>}
+            <button className="btn btn-secondary btn-sm bell-btn" title="Avisos" aria-label={`Avisos: ${unread} por ver`} onClick={()=>setPage('notices')}>🔔{unread>0&&<span className="bell-count">{unread}</span>}</button>
             <button className="btn btn-secondary btn-sm hide-mobile">❓</button>
             <div className="avatar" style={{background:'#4361EE',cursor:'pointer'}} title="Definições" onClick={()=>setPage('settings')}>{initialsOf(profile.name.replace(/^(Dra?|Enf|Prof)\.?\s+/i,''))}</div>
           </div>
@@ -5122,18 +5632,29 @@ function DashboardLayout({children,page,setPage,onLogout,title}){
 }
 
 function AppInner(){
-  const {patients}=useStore();
-  const [screen,setScreen]=useState(()=>(location.hash==='#teste'?'test':'landing'));
+  const {patients,prefs}=useStore();
+  const [screen,setScreen]=useState(()=>(location.hash==='#teste'?'test':prefs.pin?'dashboard':'landing'));
+  const [locked,setLocked]=useState(()=>!!prefs.pin);
+  const last=React.useRef(Date.now());
+  useEffect(()=>{
+    const lock=()=>{if(prefs.pin)setLocked(true);};
+    const act=()=>{last.current=Date.now();};
+    const vis=()=>{if(document.visibilityState==='visible'&&prefs.pin&&prefs.lockMinutes>0&&Date.now()-last.current>prefs.lockMinutes*60000)setLocked(true);if(document.visibilityState==='hidden')last.current=Math.min(last.current,Date.now());};
+    const t=setInterval(()=>{if(prefs.pin&&prefs.lockMinutes>0&&Date.now()-last.current>prefs.lockMinutes*60000)setLocked(true);},15000);
+    window.addEventListener('aim-lock',lock);['pointerdown','keydown','touchstart','scroll'].forEach(e=>window.addEventListener(e,act,{passive:true}));document.addEventListener('visibilitychange',vis);
+    return()=>{clearInterval(t);window.removeEventListener('aim-lock',lock);['pointerdown','keydown','touchstart','scroll'].forEach(e=>window.removeEventListener(e,act));document.removeEventListener('visibilitychange',vis);};
+  },[prefs.pin,prefs.lockMinutes]);
   const [page,setPage]=useState('dashboard');
   const [selectedModule,setSelectedModule]=useState(null);
   const [selectedPatientId,setSelectedPatientId]=useState(null);
   const selectedPatient=patients.find(p=>p.id===selectedPatientId)||null;
   const openPatient=id=>{setSelectedPatientId(id);setPage('patient-profile');};
   useEffect(()=>{window.scrollTo(0,0);},[page]);
-  const titles={dashboard:'Dashboard',modules:'Módulos','module-detail':selectedModule?.name||'Módulo',patients:'Clientes','patient-profile':selectedPatient?.name||'Cliente','new-patient':'Novo Cliente',calendar:'Calendário',forum:'Fórum Clínico',settings:'Definições',library:'Biblioteca',groups:'Grupos'};
+  const titles={dashboard:'Dashboard',modules:'Módulos','module-detail':selectedModule?.name||'Módulo',patients:'Clientes','patient-profile':selectedPatient?.name||'Cliente','new-patient':'Novo Cliente',calendar:'Calendário',forum:'Fórum Clínico',settings:'Definições',library:'Biblioteca',groups:'Grupos',today:'Hoje',notices:'Avisos'};
   if(screen==='landing') return <LandingPage onEnter={()=>setScreen('auth')} onTest={()=>{setScreen('test');window.scrollTo(0,0);}}/>;
   if(screen==='test') return <MovementTest onExit={()=>{if(location.hash==='#teste')history.replaceState(null,'',location.pathname);setScreen('landing');}} onEnter={()=>setScreen('auth')}/>;
   if(screen==='auth') return <AuthPage onLogin={()=>setScreen('dashboard')}/>;
+  if(locked&&prefs.pin) return <LockScreen onUnlock={()=>{last.current=Date.now();setLocked(false);}}/>;
   return(
     <DashboardLayout page={page} setPage={setPage} onLogout={()=>setScreen('landing')} title={titles[page]||'Age in Move'}>
       {page==='dashboard'&&<DashboardHome setPage={setPage} openPatient={openPatient}/>}
@@ -5147,6 +5668,8 @@ function AppInner(){
       {page==='library'&&<LibraryPage openPatient={openPatient}/>}
       {page==='groups'&&<GroupsPage openPatient={openPatient}/>}
       {page==='settings'&&<SettingsPage/>}
+      {page==='today'&&<TodayPage openPatient={openPatient}/>}
+      {page==='notices'&&<NoticesPage openPatient={openPatient}/>}
     </DashboardLayout>
   );
 }
