@@ -1,8 +1,8 @@
 // Age in Move — service worker: permite abrir a app sem internet depois da primeira visita.
 // Os dados clínicos NÃO passam por aqui: ficam no armazenamento local do dispositivo.
-const VERSION = 'aim-v2.2.0';
+const VERSION = 'aim-v2.3.0';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
-const CDN = ['https://unpkg.com/', 'https://cdnjs.cloudflare.com/'];
+const CDN = ['https://unpkg.com/', 'https://cdnjs.cloudflare.com/', 'https://fonts.googleapis.com/', 'https://fonts.gstatic.com/'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

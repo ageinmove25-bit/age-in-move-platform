@@ -1,5 +1,16 @@
 # Changelog — Age in Move Platform
 
+## [2.3.0] — 2026-11-28
+
+### Design premium
+- Nova tipografia: **Plus Jakarta Sans** na app e **Fraunces** em itálico no slogan
+- Menu lateral em degradé azul-noite com item ativo em degradé azul-violeta e **ícones de linha** desenhados para a marca (em vez de emojis)
+- Barra de topo translúcida, cartões com sombras suaves em camadas e elevação ao passar o rato
+- Botões, campos, listas, separadores (sublinhado em degradé), etiquetas e tabelas redesenhados
+- Modais com fundo desfocado e entrada suave; no telemóvel abrem como folha de baixo para cima
+- Página de entrada e ecrã do PIN com fundos em degradé e vidro fosco
+- Respeita a opção do sistema "reduzir movimento"
+
 ## [2.2.0] — 2026-11-28
 
 Dinâmicas inspiradas no dia a dia de um software de gestão de lares, adaptadas ao trabalho de um profissional de movimento e estimulação cognitiva.
