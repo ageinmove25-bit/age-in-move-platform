@@ -8,8 +8,13 @@ Plataforma clínica integrada de **exercício físico** e **estimulação cognit
 
 - 🧠 **6 módulos cognitivos** — Memória, Linguagem, Executivas, Espacial, Visuo-Espacial, Praxias
 - 🏃 **5 módulos físicos** — Equilíbrio, Força, Mobilidade, Aeróbico, Coordenação
-- 📊 **Dashboard clínico** com painel "Precisa de atenção" (declínio, reavaliação em atraso, faltas, quedas)
-- 🩺 **Escalas validadas** — MMSE (ajustado à escolaridade), MoCA, GDS-15, Barthel, TUG, Berg, Tinetti, SPPB, levantar-sentar 30 s, Zarit — preenchidas item a item com total, interpretação e PDF da escala
+- 📊 **Dashboard em cartões** — plano do dia, avisos, ausências, consultas, grupos de hoje e aniversários
+- ☀️ **Hoje / registo diário** — clientes por local em fotografia, registo rápido com participação e observações
+- 🔔 **Avisos** — ocorrências, alertas e comunicações com "tomar conhecimento"
+- 🔒 **PIN de entrada** com bloqueio automático
+- 🗂 **Plano Individual** — áreas de intervenção, objetivos, revisão e PDF
+- ❤️ **Ficha do cliente** — sinais vitais, medicação, alergias, zonas de dor, ausências e contactos com a família
+- 🩺 **Escalas validadas** — MMSE (ajustado à escolaridade), MoCA, GDS-15, Barthel, TUG, Berg, Tinetti, SPPB, levantar-sentar 30 s, Zarit, Katz, Lawton & Brody, Morse — preenchidas item a item com total, interpretação e PDF da escala; escalas próprias com "Criar escala"
 - 📈 **Gráficos de evolução** das escalas por cliente
 - 📝 **Registo de sessão** — exercícios do plano, sinais vitais, Borg, adesão, nota SOAP, ocorrências, faltas
 - 🏁 **Alta** — estados do processo, nota de alta em PDF com comparação inicial/final, reabertura

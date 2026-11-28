@@ -123,6 +123,21 @@ label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:5
 .pi-lab{font-size:11.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
 .pi-area-edit{border:1px solid #e0e7ff;background:#f8faff;border-radius:12px;padding:12px;margin-bottom:10px}
 .pi-row{display:flex;gap:14px;align-items:center;cursor:pointer}.pi-row:hover{border-color:#4361EE}
+.scale-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.scale-card{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid #c7d2fe;border-radius:14px;padding:14px 16px;cursor:pointer;font:inherit}
+.scale-card:hover{border-color:#4361EE;box-shadow:0 4px 14px rgba(67,97,238,.12)}
+.scale-count{display:flex;flex-direction:column;align-items:center;border-left:1px solid #e2e8f0;padding-left:12px;min-width:92px}
+.scale-count span{width:34px;height:34px;border-radius:50%;background:#e2e8f0;color:#64748b;display:flex;align-items:center;justify-content:center;font-weight:800}
+.scale-count span.on{background:linear-gradient(135deg,#4361EE,#6D4CE0);color:#fff}.scale-count small{font-size:11px;color:#64748b;text-align:center;margin-top:3px}
+.dc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.dc-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:10px;min-width:0}
+.dc-card:hover{border-color:#c7d2fe}.dc-head{display:flex;gap:10px;align-items:center;font-weight:700;font-size:14.5px;color:#16224f}
+.dc-ico{width:36px;height:36px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:18px}
+.dc-bar{height:46px;width:46px;margin:4px auto;border-radius:8px;background:#eef2ff;border:1px solid #c7d2fe;display:flex;align-items:flex-end;overflow:hidden}.dc-bar>div{width:100%;background:linear-gradient(180deg,#5b74f0,#4361EE)}
+.dc-nums{display:flex;gap:8px}.dc-nums>div{flex:1;display:flex;flex-direction:column;align-items:center}.dc-nums b{font-size:24px;line-height:1.1}.dc-nums small{font-size:11.5px;color:#64748b;text-align:center}
+.dc-foot{border-radius:8px;padding:6px 10px;font-size:12.5px;display:flex;justify-content:space-between}
+.bday{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;cursor:pointer;font:inherit}
+@media(max-width:860px){.dc-grid{grid-template-columns:1fr}.scale-grid{grid-template-columns:1fr}}
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
 .modal{background:#fff;border-radius:16px;width:100%;max-width:540px;max-height:90vh;overflow-y:auto;padding:28px}
 .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
@@ -463,7 +478,7 @@ const EBOOK_MODULES=EBOOKS.map(v=>({id:100+v.vol,name:`Vol. ${v.vol} — ${v.tit
 // ─── PERSISTÊNCIA LOCAL (localStorage) ─────────────────────────────────────
 // Todos os dados ficam guardados apenas neste browser, neste computador.
 const STORAGE_PREFIX='aim_v1_';
-const STORE_KEYS=['patients','sessions','assessments','events','posts','profile','prefs','groups','records','notes','acks'];
+const STORE_KEYS=['patients','sessions','assessments','events','posts','profile','prefs','groups','records','notes','acks','customScales'];
 const AVATAR_COLORS=['#4f46e5','#0891b2','#059669','#d97706','#7c3aed','#e11d48','#0d9488','#ea580c'];
 const DEFAULT_PROFILE={name:'Dra. Ana Santos',license:'CRP 12345',email:'ana.santos@exemplo.pt',phone:'+351 912 345 678',specialty:'Neuropsicologia Geriátrica',role:'Neuropsicóloga',institution:'Centro de Saúde Lisboa Norte'};
 const DEFAULT_PREFS={duration:'45',scale:'mmse',declineAlerts:true,reassessDays:90,inactiveDays:21,consentAlerts:true};
@@ -500,6 +515,9 @@ const SCALES={
   sppb:{name:'SPPB',full:'Short Physical Performance Battery',group:'Desempenho físico',min:0,max:12,step:1},
   chair30:{name:'Levantar 30 s',full:'Teste de levantar e sentar em 30 s',group:'Desempenho físico',min:0,max:40,step:1,unit:'rep.',chartMax:30},
   zarit:{name:'Zarit',full:'Escala de Sobrecarga do Cuidador de Zarit (versão portuguesa, 22–110)',group:'Cuidador',min:22,max:110,step:1,inverse:true},
+  katz:{name:'Katz',full:'Índice de Katz (AVD básicas)',group:'Funcionalidade',min:0,max:6,step:1},
+  lawton:{name:'Lawton & Brody',full:'Escala de Lawton & Brody (atividades instrumentais)',group:'Funcionalidade',min:0,max:8,step:1},
+  morse:{name:'Morse',full:'Escala de Quedas de Morse',group:'Equilíbrio e marcha',min:0,max:125,step:5,inverse:true},
 };
 const SCALE_GROUPS=['Cognição','Humor','Funcionalidade','Equilíbrio e marcha','Desempenho físico','Cuidador'];
 const fmtScale=(k,v)=>v==null?'—':`${String(v).replace('.',',')}${SCALES[k]&&SCALES[k].unit?' '+SCALES[k].unit:'/'+(SCALES[k]?SCALES[k].max:'')}`;
@@ -530,7 +548,10 @@ function interpretScale(k,v,patient){
     case 'sppb': return v>=10?L('Bom desempenho','g'):v>=7?L('Desempenho intermédio','w'):L('Baixo desempenho','r');
     case 'chair30': return v>=12?L('Adequado','g'):v>=8?L('Reduzido','w'):L('Muito reduzido','r');
     case 'zarit': return v<46?L('Sem sobrecarga','g'):v<=56?L('Sobrecarga ligeira','w'):L('Sobrecarga intensa','r');
-    default: return L('','g');
+    case 'katz': return v>=6?L('Independente','g'):v>=3?L('Dependência moderada','w'):L('Dependência grave','r');
+    case 'lawton': return v>=8?L('Independente','g'):v>=5?L('Dependência ligeira','w'):L('Dependência moderada a grave','r');
+    case 'morse': return v<25?L('Sem risco de queda','g'):v<=50?L('Risco baixo de queda','w'):L('Risco elevado de queda','r');
+    default: return customInterpret(k,v)||L('','g');
   }
 }
 // Linhas de referência para os gráficos
@@ -547,7 +568,10 @@ function scaleCuts(k,patient){
     case 'sppb': return [c(10,'Bom ≥10'),c(7,'7')];
     case 'chair30': return [c(12,'Adequado ≥12'),c(8,'8')];
     case 'zarit': return [c(46,'Sobrecarga ≥46'),c(56,'Intensa >56')];
-    default: return [];
+    case 'katz': return [c(6,'Independente 6'),c(3,'3')];
+    case 'lawton': return [c(8,'Independente 8'),c(5,'5')];
+    case 'morse': return [c(25,'Risco ≥25'),c(51,'Elevado ≥51')];
+    default: return CUSTOM_SCALES[k]?(CUSTOM_SCALES[k].cuts||[]).filter(x=>x.from>(SCALES[k]?SCALES[k].min:0)).map(x=>c(x.from,`${x.label} ≥${x.from}`)):[];
   }
 }
 
@@ -629,6 +653,7 @@ const SEED={
   records:()=>[],
   notes:()=>[{id:1,patientId:2,type:'Contacto da família',text:'O filho ligou: o Sr. Joaquim dormiu mal esta semana e anda mais cansado.',date:todayISO(),time:'09:15'}],
   acks:()=>({}),
+  customScales:()=>[],
   groups:()=>[
     {id:1,name:'Equilíbrio em movimento',type:'fisico',capacity:6,patientIds:[1,3,5],weekday:2,time:'10:00',theme:'',notes:'Circuito de equilíbrio e força com cadeira.',createdAt:'2026-03-01'},
     {id:2,name:'Memória em grupo',type:'cognitivo',capacity:6,patientIds:[1,2,4],weekday:4,time:'15:00',theme:'santos-populares',notes:'Sessões temáticas com PowerPoint.',createdAt:'2026-03-01'},
@@ -650,7 +675,9 @@ function StoreProvider({children}){
   const [records,setRecords]=usePersistentState('records',SEED.records);
   const [notes,setNotes]=usePersistentState('notes',SEED.notes);
   const [acks,setAcks]=usePersistentState('acks',SEED.acks);
-  const setters={patients:setPatients,sessions:setSessions,assessments:setAssessments,events:setEvents,posts:setPosts,profile:setProfile,prefs:setPrefs,groups:setGroups,records:setRecords,notes:setNotes,acks:setAcks};
+  const [customScales,setCustomScales]=usePersistentState('customScales',SEED.customScales);
+  registerCustomScales(customScales);
+  const setters={patients:setPatients,sessions:setSessions,assessments:setAssessments,events:setEvents,posts:setPosts,profile:setProfile,prefs:setPrefs,groups:setGroups,records:setRecords,notes:setNotes,acks:setAcks,customScales:setCustomScales};
 
   const withRisk=p=>{const n={...p};n.risk=computeRisk(n);return n;};
   // Recalcula os valores atuais e o risco de um cliente a partir da lista de avaliações
@@ -744,14 +771,16 @@ function StoreProvider({children}){
   const deleteNote=id=>setNotes(ns=>ns.filter(n=>n.id!==id));
   const ackNotice=key=>setAcks(a=>({...a,[key]:new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16)}));
   const unackNotice=key=>setAcks(a=>{const n={...a};delete n[key];return n;});
+  const saveCustomScale=cs=>setCustomScales(l=>l.some(x=>x.id===cs.id)?l.map(x=>x.id===cs.id?cs:x):[...l,cs]);
+  const deleteCustomScale=id=>setCustomScales(l=>l.filter(x=>x.id!==id));
   const addEvents=list=>{let id=Date.now();setEvents(es=>[...es,...list.map(e=>({...e,id:id++}))]);};
   const updateEvent=(id,patch)=>setEvents(es=>es.map(e=>e.id===id?{...e,...patch}:e));
 
-  const exportData=()=>({app:'age-in-move',version:1,exportedAt:new Date().toISOString(),data:{patients,sessions,assessments,events,posts,profile,prefs,groups,records,notes,acks}});
+  const exportData=()=>({app:'age-in-move',version:1,exportedAt:new Date().toISOString(),data:{patients,sessions,assessments,events,posts,profile,prefs,groups,records,notes,acks,customScales}});
   const importData=json=>{
     const d=json&&json.data;
     if(!d||json.app!=='age-in-move') throw new Error('Ficheiro não reconhecido como backup Age in Move.');
-    ['patients','sessions','assessments','events','posts','groups','records','notes'].forEach(k=>{if(d[k]!=null&&!Array.isArray(d[k]))throw new Error(`Campo "${k}" inválido.`);});
+    ['patients','sessions','assessments','events','posts','groups','records','notes','customScales'].forEach(k=>{if(d[k]!=null&&!Array.isArray(d[k]))throw new Error(`Campo "${k}" inválido.`);});
     STORE_KEYS.forEach(k=>{if(d[k]!=null)setters[k](d[k]);});
   };
   const resetDemo=()=>STORE_KEYS.forEach(k=>setters[k](SEED[k]()));
@@ -761,7 +790,7 @@ function StoreProvider({children}){
     setEvents,setPosts,setProfile,setPrefs,
     addPatient,updatePatient,setPatientStatus,deletePatient,addSession,updateSession,deleteSession,addAssessments,updateAssessment,deleteAssessment,addEvents,updateEvent,
     groups,addGroup,updateGroup,deleteGroup,addGroupSession,
-    records,addRecord,deleteRecord,notes,addNote,deleteNote,acks,ackNotice,unackNotice,
+    records,addRecord,deleteRecord,notes,addNote,deleteNote,acks,ackNotice,unackNotice,customScales,saveCustomScale,deleteCustomScale,
     exportData,importData,resetDemo,clearAll};
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
@@ -3346,6 +3375,209 @@ function PIListPage({openPatient}){
   );
 }
 
+// ─── ESCALAS PERSONALIZADAS ───────────────────────────────────────────────
+// Cada escala criada pelo profissional entra no catálogo como as outras: itens, total, interpretação e gráfico.
+const CUSTOM_SCALES={};
+const LEVEL_NAME={g:'verde',w:'amarelo',r:'vermelho'};
+function registerCustomScales(list){
+  Object.keys(CUSTOM_SCALES).forEach(k=>{delete SCALES[k];delete SCALE_FORMS[k];delete CUSTOM_SCALES[k];});
+  (list||[]).forEach(cs=>{
+    const k='c_'+cs.id;
+    const min=cs.items.reduce((n,i)=>n+Math.min(...i.options.map(o=>o.v)),0),max=cs.items.reduce((n,i)=>n+Math.max(...i.options.map(o=>o.v)),0);
+    SCALES[k]={name:cs.short||cs.name,full:cs.name,group:'Personalizadas',min,max,step:1,inverse:!!cs.inverse,custom:true};
+    SCALE_FORMS[k]={note:cs.note||'Escala criada na Age in Move.',sections:[{title:'Itens',items:cs.items.map((it,i)=>({id:'q'+(i+1),label:it.label,options:it.options}))}]};
+    markByIndex(SCALE_FORMS[k]);CUSTOM_SCALES[k]=cs;
+  });
+  const i=SCALE_GROUPS.indexOf('Personalizadas');
+  if((list||[]).length&&i<0)SCALE_GROUPS.push('Personalizadas');
+  if(!(list||[]).length&&i>=0)SCALE_GROUPS.splice(i,1);
+}
+function customInterpret(k,v){
+  const cs=CUSTOM_SCALES[k];if(!cs||!(cs.cuts||[]).length)return null;
+  const c=cs.cuts.slice().sort((a,b)=>a.from-b.from).filter(c=>v>=c.from).pop();
+  return c?{label:c.label,level:c.level}:{label:'',level:'g'};
+}
+// Formato de texto do construtor: "Texto da opção = pontos" e "a partir de 10 = Rótulo (verde)"
+const parseOptions=txt=>txt.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)[=:]\s*(-?\d+(?:[.,]\d+)?)\s*$/);return m?{l:m[1].trim(),v:+m[2].replace(',','.')}:null;});
+const parseCuts=txt=>txt.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/(-?\d+(?:[.,]\d+)?)\s*[=:]\s*(.*?)\s*(?:\((verde|amarelo|vermelho)\))?$/i);return m?{from:+m[1].replace(',','.'),label:m[2].trim(),level:{verde:'g',amarelo:'w',vermelho:'r'}[(m[3]||'verde').toLowerCase()]}:null;});
+function ScaleBuilder({scale,onClose}){
+  const {customScales,saveCustomScale}=useStore();
+  const [name,setName]=useState(scale?scale.name:'');
+  const [short,setShort]=useState(scale?scale.short||'':'');
+  const [note,setNote]=useState(scale?scale.note||'':'');
+  const [inverse,setInverse]=useState(scale?!!scale.inverse:false);
+  const [items,setItems]=useState(()=>scale?scale.items.map(i=>({label:i.label,opts:i.options.map(o=>`${o.l} = ${o.v}`).join('\n')})):[{label:'',opts:'Nunca = 0\nÀs vezes = 1\nSempre = 2'}]);
+  const [cuts,setCuts]=useState(scale?(scale.cuts||[]).map(c=>`${c.from} = ${c.label} (${LEVEL_NAME[c.level]})`).join('\n'):'');
+  const [err,setErr]=useState('');
+  const save=()=>{
+    if(!name.trim()){setErr('Indique o nome da escala.');return;}
+    const its=[];for(const [i,it] of items.entries()){
+      if(!it.label.trim()){setErr(`Item ${i+1}: escreva a pergunta.`);return;}
+      const o=parseOptions(it.opts);if(o.length<2||o.some(x=>!x)){setErr(`Item ${i+1}: cada opção numa linha, no formato "Texto = pontos" (pelo menos 2).`);return;}
+      its.push({label:it.label.trim(),options:o});
+    }
+    if(!its.length){setErr('Acrescente pelo menos um item.');return;}
+    const c=parseCuts(cuts);if(c.some(x=>!x)){setErr('Interpretação: uma linha por faixa, no formato "a partir de = Rótulo (verde/amarelo/vermelho)", ex.: "10 = Risco (vermelho)".');return;}
+    saveCustomScale({id:scale?scale.id:Date.now(),name:name.trim(),short:short.trim()||name.trim().slice(0,18),note:note.trim(),inverse,items:its,cuts:c});onClose();
+  };
+  const total=items.reduce((a,it)=>{const o=parseOptions(it.opts).filter(Boolean);return o.length?[a[0]+Math.min(...o.map(x=>x.v)),a[1]+Math.max(...o.map(x=>x.v))]:a;},[0,0]);
+  return(
+    <Modal title={scale?'Editar escala':'Criar escala'} onClose={onClose} wide>
+      {err&&<div className="alert alert-warning">{err}</div>}
+      <div className="grid-2">
+        <div className="form-group"><label>Nome completo *</label><input value={name} onChange={e=>setName(e.target.value)} placeholder="Ex.: Escala de satisfação com as sessões"/></div>
+        <div className="form-group"><label>Nome curto</label><input value={short} onChange={e=>setShort(e.target.value)} placeholder="Ex.: Satisfação" maxLength={18}/></div>
+      </div>
+      <div className="form-group"><label>Instruções de aplicação</label><input value={note} onChange={e=>setNote(e.target.value)} placeholder="Ex.: perguntar ao cliente no fim do mês"/></div>
+      <label style={{display:'flex',gap:8,alignItems:'center',fontWeight:400,fontSize:14,marginBottom:12}}><input type="checkbox" checked={inverse} onChange={e=>setInverse(e.target.checked)}/> Valores mais altos significam pior (ex.: risco, dor)</label>
+      {items.map((it,i)=>(
+        <div key={i} className="pi-area-edit">
+          <div style={{display:'flex',gap:8,alignItems:'center',marginBottom:6}}><strong style={{color:'#4361EE'}}>{i+1}.</strong><input value={it.label} onChange={e=>setItems(x=>x.map((y,j)=>j===i?{...y,label:e.target.value}:y))} placeholder="Pergunta ou item" aria-label={`Item ${i+1}`}/>
+            <button type="button" className="btn btn-sm btn-secondary" aria-label="Retirar item" onClick={()=>setItems(x=>x.filter((_,j)=>j!==i))}>✕</button></div>
+          <textarea rows={3} value={it.opts} onChange={e=>setItems(x=>x.map((y,j)=>j===i?{...y,opts:e.target.value}:y))} aria-label={`Opções do item ${i+1}`} placeholder={'Nunca = 0\nÀs vezes = 1\nSempre = 2'}/>
+        </div>
+      ))}
+      <button type="button" className="btn btn-sm btn-secondary" onClick={()=>setItems(x=>[...x,{label:'',opts:x.length?x[x.length-1].opts:'Não = 0\nSim = 1'}])}>+ Item</button>
+      <p style={{fontSize:13,color:'#64748b',margin:'10px 0 4px'}}>Total possível: {total[0]} a {total[1]} pontos.</p>
+      <div className="form-group"><label>Interpretação (opcional) — uma faixa por linha</label><textarea rows={3} value={cuts} onChange={e=>setCuts(e.target.value)} placeholder={'0 = Baixo (verde)\n5 = Moderado (amarelo)\n10 = Elevado (vermelho)'}/></div>
+      <div style={{display:'flex',gap:10,justifyContent:'flex-end'}}><button className="btn btn-secondary" onClick={onClose}>Cancelar</button><button className="btn btn-primary" onClick={save}>Guardar escala</button></div>
+    </Modal>
+  );
+}
+function ScaleApplyModal({scale,onClose}){
+  const {patients}=useStore();
+  const [pid,setPid]=useState('');
+  const p=pid&&patients.find(x=>x.id===+pid);
+  if(p) return <ScaleFormModal scale={scale} patient={p} onClose={onClose}/>;
+  return(
+    <Modal title={`Aplicar ${SCALES[scale].name}`} onClose={onClose}>
+      <div className="form-group"><label>Cliente</label><select value={pid} onChange={e=>setPid(e.target.value)} autoFocus><option value="">Escolher cliente…</option>{patients.filter(isActive).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
+    </Modal>
+  );
+}
+function ScaleDetailModal({scale,onClose,openPatient,onApply,onEdit}){
+  const {patients,assessments,customScales,deleteCustomScale}=useStore();
+  const sc=SCALES[scale];
+  const rows=patients.map(p=>{const list=assessments.filter(a=>a.patientId===p.id&&a.scale===scale).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);return list.length?{p,last:list[0],n:list.length}:null;}).filter(Boolean);
+  const cs=CUSTOM_SCALES[scale];
+  return(
+    <Modal title={sc.full} onClose={onClose} wide>
+      <p style={{fontSize:13.5,color:'#475569',marginBottom:10}}>{sc.group} · {sc.min}–{sc.max}{sc.unit?' '+sc.unit:''}{SCALE_FORMS[scale]?' · preenchimento item a item':''}{sc.inverse?' · valores altos = pior':''}</p>
+      <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:12}}>
+        <button className="btn btn-primary btn-sm" onClick={onApply}>📋 Aplicar a um cliente</button>
+        {cs&&<button className="btn btn-secondary btn-sm" onClick={onEdit}>✏️ Editar escala</button>}
+        {cs&&<button className="btn btn-secondary btn-sm" onClick={()=>{if(rows.length){alert(`Esta escala já tem avaliações de ${pl(rows.length,'cliente','clientes')} e não pode ser apagada.`);return;}if(confirm('Apagar esta escala?')){deleteCustomScale(cs.id);onClose();}}}>🗑 Apagar</button>}
+      </div>
+      {rows.length===0?<p style={{fontSize:14,color:'#64748b'}}>Ainda nenhum cliente avaliado com esta escala.</p>:(
+      <div className="table-scroll"><table className="table"><thead><tr><th>Cliente</th><th>Último resultado</th><th>Interpretação</th><th>Data</th><th>Avaliações</th></tr></thead><tbody>
+        {rows.sort((a,b)=>b.last.date.localeCompare(a.last.date)).map(({p,last,n})=>{const it=interpretScale(scale,last.value,p);return(
+          <tr key={p.id} className="row-link" onClick={()=>{onClose();openPatient(p.id,'assessments');}}><td style={{fontWeight:600}}>{p.name}</td><td style={{fontWeight:700,color:LEVEL_COLOR[it.level]}}>{fmtScale(scale,last.value)}</td><td>{it.label&&<span className={`badge badge-${LEVEL_BADGE[it.level]}`}>{it.label}</span>}</td><td>{fmtDate(last.date)}</td><td>{n}</td></tr>);})}
+      </tbody></table></div>)}
+    </Modal>
+  );
+}
+function ScalesPage({openPatient}){
+  const {patients,assessments,customScales}=useStore();
+  const [detail,setDetail]=useState(null);
+  const [apply,setApply]=useState(null);
+  const [builder,setBuilder]=useState(null);
+  const count=k=>new Set(assessments.filter(a=>a.scale===k&&patients.some(p=>p.id===a.patientId)).map(a=>a.patientId)).size;
+  return(
+    <div className="page">
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap',marginBottom:14}}>
+        <div><h2 style={{fontSize:22,fontWeight:800,color:'#0f172a'}}>Escalas de avaliação</h2><p style={{color:'#64748b',fontSize:14}}>{Object.keys(SCALES).length} escalas · toque numa escala para ver os clientes avaliados ou aplicá-la</p></div>
+        <button className="btn btn-primary" onClick={()=>setBuilder('new')}>+ Criar escala</button>
+      </div>
+      {SCALE_GROUPS.map(g=>{const keys=Object.keys(SCALES).filter(k=>SCALES[k].group===g);if(!keys.length)return null;return(
+        <div key={g} style={{marginBottom:16}}>
+          <div style={{fontWeight:700,fontSize:12.5,color:'#475569',textTransform:'uppercase',letterSpacing:'.05em',marginBottom:8}}>{g}</div>
+          <div className="scale-grid">
+            {keys.map(k=>{const n=count(k);return(
+              <button key={k} type="button" className="scale-card" onClick={()=>setDetail(k)}>
+                <div style={{flex:1,minWidth:0,textAlign:'left'}}>
+                  <div style={{fontWeight:800,fontSize:15.5,color:'#16224f'}}>{SCALES[k].name}{SCALES[k].custom&&<span className="badge badge-blue" style={{marginLeft:6,fontSize:10.5}}>Sua</span>}</div>
+                  <div style={{fontSize:12.5,color:'#64748b'}}>{SCALES[k].full}</div>
+                </div>
+                <div className="scale-count"><span className={n?'on':''}>{n}</span><small>{n===1?'cliente avaliado':'clientes avaliados'}</small></div>
+              </button>);})}
+          </div>
+        </div>);})}
+      {detail&&<ScaleDetailModal scale={detail} openPatient={openPatient} onClose={()=>setDetail(null)} onApply={()=>{setApply(detail);setDetail(null);}} onEdit={()=>{setBuilder(CUSTOM_SCALES[detail]);setDetail(null);}}/>}
+      {apply&&<ScaleApplyModal scale={apply} onClose={()=>setApply(null)}/>}
+      {builder&&<ScaleBuilder scale={builder==='new'?null:builder} onClose={()=>setBuilder(null)}/>}
+    </div>
+  );
+}
+
+// ─── PAINEL EM CARTÕES (início) ───────────────────────────────────────────
+function birthdaysSoon(patients,days=30){
+  const t=todayISO(),y=+t.slice(0,4);
+  return patients.filter(p=>isActive(p)&&p.dob).map(p=>{let d=`${y}${p.dob.slice(4)}`;if(d<t)d=`${y+1}${p.dob.slice(4)}`;return {p,date:d,age:+d.slice(0,4)-+p.dob.slice(0,4),inDays:daysBetween(t,d)};}).filter(x=>x.inDays<=days).sort((a,b)=>a.inDays-b.inDays);
+}
+function DashboardCards({setPage,openPatient}){
+  const store=useStore();
+  const {patients,records,events,groups}=store;
+  const t=todayISO(),y=addDaysISO(t,-1),wk=addDaysISO(t,7),month=t.slice(0,7);
+  const active=patients.filter(isActive);
+  const pct=iso=>{let due=0,done=0;active.forEach(p=>{if(isAbsentOn(p,iso))return;const d=planDueOn(p,iso);due+=d.length;const ex=new Set(records.filter(r=>r.patientId===p.id&&r.date===iso&&r.exId!=null).map(r=>r.exId));done+=d.filter(it=>ex.has(it.exId)).length;});return due?Math.round(done/due*100):null;};
+  const pT=pct(t),pY=pct(y);
+  const notices=buildNotices(store).filter(n=>!n.ack);
+  const obs=notices.filter(n=>n.obs).length;
+  const occ7=buildNotices(store).filter(n=>n.tab==='occ'&&n.date>=addDaysISO(t,-7)).length;
+  const absNow=active.filter(p=>isAbsentOn(p,t)).length;
+  const absSoon=active.filter(p=>(p.absences||[]).some(a=>a.from>t&&a.from<=addDaysISO(t,30))).length;
+  const contactsMonth=active.reduce((n,p)=>n+(p.contacts||[]).filter(c=>c.date.startsWith(month)).length,0);
+  const consults=events.filter(e=>e.type==='consulta'&&e.date>=t&&e.date<=wk).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+  const bdays=birthdaysSoon(patients);
+  const dow=dowOf(t);
+  const groupsToday=[...(groups||[]).filter(g=>+g.weekday===dow).map(g=>({k:'g'+g.id,name:g.name,time:g.time,n:g.patientIds.length})),
+    ...events.filter(e=>e.type==='group'&&e.date===t&&!(groups||[]).some(g=>g.id===e.groupId&&+g.weekday===dow)).map(e=>{const g=(groups||[]).find(x=>x.id===e.groupId);return {k:'e'+e.id,name:g?g.name:e.title,time:e.time,n:g?g.patientIds.length:''};})].sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  const Bar=({v,label})=><div style={{flex:1,textAlign:'center'}}><div style={{fontSize:11.5,color:'#4361EE',fontWeight:600}}>{label}</div><div className="dc-bar"><div style={{height:`${v||0}%`}}/></div><div style={{fontSize:13,fontWeight:700}}>{v==null?'—':v+'%'}</div></div>;
+  return(
+    <div className="dc-grid">
+      <div className="dc-card" onClick={()=>setPage('today')}>
+        <div className="dc-head"><span className="dc-ico" style={{background:'#e0e7ff'}}>✅</span><span>Plano do dia</span></div>
+        <div style={{display:'flex',gap:12}}><Bar v={pY} label="Ontem"/><Bar v={pT} label="Hoje"/></div>
+        {obs>0&&<div className="dc-foot" style={{background:'#eef2ff',color:'#3448c5'}}>Observações por ler <strong>{obs}</strong></div>}
+      </div>
+      <div className="dc-card" onClick={()=>setPage('notices')}>
+        <div className="dc-head"><span className="dc-ico" style={{background:'#fee2e2'}}>🔔</span><span>Avisos por ver</span></div>
+        <div className="dc-nums">
+          <div><b style={{color:'#dc2626'}}>{notices.filter(n=>n.tab==='occ').length}</b><small>ocorrências</small></div>
+          <div><b style={{color:'#ea580c'}}>{notices.filter(n=>n.tab==='alert').length}</b><small>alertas</small></div>
+          <div><b style={{color:'#0891b2'}}>{notices.filter(n=>n.tab==='com').length}</b><small>comunicações</small></div>
+        </div>
+        <div className="dc-foot" style={{background:'#fef2f2',color:'#b91c1c'}}>Ocorrências nos últimos 7 dias <strong>{occ7}</strong></div>
+      </div>
+      <div className="dc-card" onClick={()=>setPage('calendar')}>
+        <div className="dc-head"><span className="dc-ico" style={{background:'#f1f5f9'}}>✈️</span><span>Ausências e família</span></div>
+        <div className="dc-nums">
+          <div><b>{absNow}</b><small>ausentes</small></div>
+          <div><b>{absSoon}</b><small>próximas</small></div>
+          <div><b style={{color:'#4361EE'}}>{contactsMonth}</b><small>contactos este mês</small></div>
+        </div>
+      </div>
+      <div className="dc-card" onClick={()=>setPage('calendar')}>
+        <div className="dc-head"><span className="dc-ico" style={{background:'#fce7f3'}}>🩺</span><span>Consultas · 7 dias</span><b style={{marginLeft:'auto',fontSize:20}}>{consults.length}</b></div>
+        {consults.length===0&&<div style={{fontSize:13,color:'#94a3b8'}}>Nenhuma consulta marcada.</div>}
+        {consults.slice(0,3).map(e=>{const p=patients.find(x=>x.id===e.patientId);return <div key={e.id} style={{fontSize:13,padding:'3px 0'}}><strong>{fmtDate(e.date).slice(0,5)}</strong>{e.time?` ${e.time}`:''} · {p?p.name.split(' ')[0]+' '+p.name.split(' ').slice(-1):''} — {e.title}</div>;})}
+      </div>
+      <div className="dc-card" onClick={()=>setPage('groups')}>
+        <div className="dc-head"><span className="dc-ico" style={{background:'#ede9fe'}}>🫂</span><span>Grupos hoje</span></div>
+        {groupsToday.length===0&&<div style={{fontSize:13,color:'#94a3b8'}}>Sem sessões de grupo hoje.</div>}
+        {groupsToday.slice(0,3).map(g=><div key={g.k} style={{display:'flex',gap:8,fontSize:13,padding:'3px 0'}}><strong style={{width:44}}>{g.time||'—'}</strong><span style={{flex:1}}>{g.name}</span><span style={{color:'#64748b'}}>👤 {g.n}</span></div>)}
+      </div>
+      <div className="dc-card" style={{cursor:'default'}}>
+        <div className="dc-head"><span className="dc-ico" style={{background:'#dcfce7'}}>🎂</span><span>Aniversários · 30 dias</span></div>
+        {bdays.length===0&&<div style={{fontSize:13,color:'#94a3b8'}}>Nenhum nos próximos 30 dias.</div>}
+        <div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
+          {bdays.slice(0,4).map(b=><button key={b.p.id} type="button" className="bday" onClick={()=>openPatient(b.p.id)}><Avatar p={b.p} size={40}/><span style={{fontSize:12,fontWeight:700}}>{b.inDays===0?'Hoje!':fmtDate(b.date).slice(0,5)}</span><span style={{fontSize:11.5,color:'#64748b'}}>{b.p.name.split(' ')[0]} · {b.age}</span></button>)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Sidebar({page,setPage,onLogout,open,onClose}){
   const store=useStore();
   const {patients,posts,profile}=store;
@@ -3360,6 +3592,7 @@ function Sidebar({page,setPage,onLogout,open,onClose}){
     {id:'patients',label:'Clientes',icon:'👥',badge:patients.length?String(patients.length):null},
     {section:'Gestão'},
     {id:'pis',label:'Planos individuais',icon:'🗂'},
+    {id:'scales',label:'Escalas',icon:'🩺'},
     {id:'calendar',label:'Calendário',icon:'📅'},
     {id:'groups',label:'Grupos',icon:'🫂'},
     {id:'forum',label:'Fórum Clínico',icon:'💬',badge:posts.length?String(posts.length):null},
@@ -3406,7 +3639,7 @@ function Sidebar({page,setPage,onLogout,open,onClose}){
 
 // ─── ALERTAS DE ACOMPANHAMENTO ─────────────────────────────────────────────
 // Variação considerada relevante entre as duas últimas avaliações (sinal: sentido do agravamento)
-const DECLINE_THRESHOLD={mmse:-3,moca:-2,gds:3,barthel:-10,tug:3,berg:-5,tinetti:-3,sppb:-2,chair30:-3,zarit:10};
+const DECLINE_THRESHOLD={mmse:-3,moca:-2,gds:3,barthel:-10,tug:3,berg:-5,tinetti:-3,sppb:-2,chair30:-3,zarit:10,katz:-1,lawton:-1,morse:15};
 const daysBetween=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
 function computeAlerts({patients,sessions,assessments,events,prefs}){
   const pr={...DEFAULT_PREFS,...prefs};
@@ -3503,6 +3736,7 @@ function DashboardHome({setPage,openPatient}){
         <h2 style={{fontSize:22,fontWeight:800,color:'#0f172a'}}>{greet}, {profile.name.split(' ').slice(0,2).join(' ')}! 👋</h2>
         <p style={{color:'#64748b',fontSize:14}}>{dateStr.charAt(0).toUpperCase()+dateStr.slice(1)} · {todayCount} {todayCount===1?'sessão':'sessões'} por registar hoje</p>
       </div>
+      <DashboardCards setPage={setPage} openPatient={openPatient}/>
       <div className="grid-4" style={{marginBottom:20}}>
         {stats.map(s=>(
           <div className="stat-card" key={s.label}>
@@ -4018,10 +4252,14 @@ const sfRange=(a,b)=>Array.from({length:b-a+1},(_,i)=>({v:a+i,l:String(a+i)}));
 const SIM1=sfOpts([1,'Sim'],[0,'Não']), NAO1=sfOpts([0,'Sim'],[1,'Não']);
 const BERG_OPTS=sfRange(0,4).reverse();
 const sfItem=(id,label,options,hint)=>({id,label,options,hint});
-const sumItems=(form,ans)=>form.sections.reduce((t,s)=>t+s.items.filter(i=>i.options&&!i.info).reduce((a,i)=>a+(ans[i.id]!=null?+ans[i.id]:0),0),0);
+// Itens com opções de pontuação repetida guardam a posição da opção escolhida (byIndex)
+const markByIndex=f=>{f.sections.forEach(s=>s.items.forEach(i=>{if(i.options&&new Set(i.options.map(o=>String(o.v))).size<i.options.length)i.byIndex=true;}));return f;};
+const optOf=(i,v)=>v==null||v===''?null:i.byIndex?i.options[+v]:i.options.find(o=>String(o.v)===String(v));
+const optScore=(i,v)=>{const o=optOf(i,v);return o?+o.v:0;};
+const sumItems=(form,ans)=>form.sections.reduce((t,s)=>t+s.items.filter(i=>i.options&&!i.info).reduce((a,i)=>a+optScore(i,ans[i.id]),0),0);
 const sectionSubs=(form,ans)=>form.sections.filter(s=>s.items.some(i=>i.options&&!i.info)).map(s=>{
   const its=s.items.filter(i=>i.options&&!i.info);
-  return [s.title,its.reduce((a,i)=>a+(ans[i.id]!=null?+ans[i.id]:0),0),its.reduce((a,i)=>a+Math.max(...i.options.map(o=>o.v)),0)];
+  return [s.title,its.reduce((a,i)=>a+optScore(i,ans[i.id]),0),its.reduce((a,i)=>a+Math.max(...i.options.map(o=>o.v)),0)];
 });
 const timeVal=v=>v==null||v===''?null:v==='x'?'x':+String(v).replace(',','.');
 const SCALE_FORMS={
@@ -4172,13 +4410,48 @@ const SCALE_FORMS={
     info:['arms'],
     compute:(f,a)=>{if(+a.arms===1)return {total:0};const r=a.reps==null||a.reps===''?null:Math.round(+a.reps);return {total:r};},
   },
+  katz:{
+    note:'Registe o que a pessoa faz habitualmente. Cada atividade feita sem ajuda vale 1 ponto (6 = independente).',
+    sections:[{title:'Atividades básicas',items:[
+      sfItem('k1','Banho',sfOpts([1,'Independente'],[0,'Dependente']),'Independente: lava-se sozinho(a) ou só precisa de ajuda numa parte do corpo'),
+      sfItem('k2','Vestir',sfOpts([1,'Independente'],[0,'Dependente']),'Independente: tira a roupa do armário e veste-se (atar sapatos à parte)'),
+      sfItem('k3','Utilização da sanita',sfOpts([1,'Independente'],[0,'Dependente']),'Independente: vai à casa de banho, limpa-se e arranja a roupa'),
+      sfItem('k4','Transferências',sfOpts([1,'Independente'],[0,'Dependente']),'Independente: deita-se e levanta-se da cama e da cadeira sem ajuda'),
+      sfItem('k5','Continência',sfOpts([1,'Independente'],[0,'Dependente']),'Independente: controla totalmente a urina e as fezes'),
+      sfItem('k6','Alimentação',sfOpts([1,'Independente'],[0,'Dependente']),'Independente: leva a comida do prato à boca (cortar a carne à parte)'),
+    ]}],
+  },
+  lawton:{
+    note:'Atividades instrumentais de vida diária, versão original de 8 itens (0 a 8). Registe o que a pessoa faz habitualmente.',
+    sections:[{title:'Atividades instrumentais',items:[
+      sfItem('l1','Usar o telefone',sfOpts([1,'Usa por iniciativa própria'],[1,'Marca alguns números conhecidos'],[1,'Atende mas não marca'],[0,'Não usa'])),
+      sfItem('l2','Fazer compras',sfOpts([1,'Faz todas as compras sozinho(a)'],[0,'Faz só pequenas compras'],[0,'Precisa de companhia'],[0,'Incapaz'])),
+      sfItem('l3','Preparar refeições',sfOpts([1,'Planeia, prepara e serve sozinho(a)'],[0,'Prepara se lhe derem os ingredientes'],[0,'Aquece refeições já feitas'],[0,'Precisa que lhe preparem'])),
+      sfItem('l4','Lida da casa',sfOpts([1,'Mantém a casa (ajuda nas tarefas pesadas)'],[1,'Faz tarefas leves'],[1,'Faz tarefas leves sem manter a limpeza'],[1,'Precisa de ajuda em todas'],[0,'Não participa'])),
+      sfItem('l5','Lavar a roupa',sfOpts([1,'Lava toda a sua roupa'],[1,'Lava só peças pequenas'],[0,'Precisa que lhe lavem a roupa'])),
+      sfItem('l6','Transportes',sfOpts([1,'Viaja sozinho(a) ou conduz'],[1,'Usa táxi, não transportes públicos'],[1,'Usa transportes acompanhado(a)'],[0,'Só de táxi ou carro, acompanhado(a)'],[0,'Não viaja'])),
+      sfItem('l7','Medicação',sfOpts([1,'Toma sozinho(a), na dose e hora certas'],[0,'Toma se lhe prepararem as doses'],[0,'Incapaz'])),
+      sfItem('l8','Gerir o dinheiro',sfOpts([1,'Gere sozinho(a)'],[1,'Gere o dia a dia, precisa de ajuda no banco'],[0,'Incapaz'])),
+    ]}],
+  },
+  morse:{
+    note:'Risco de queda: 0–24 sem risco · 25–50 risco baixo · 51 ou mais risco elevado.',
+    sections:[{title:'Itens',items:[
+      sfItem('m1','Antecedentes de queda (últimos 3 meses)',sfOpts([0,'Não'],[25,'Sim'])),
+      sfItem('m2','Diagnóstico secundário (mais de um diagnóstico)',sfOpts([0,'Não'],[15,'Sim'])),
+      sfItem('m3','Apoio na deambulação',sfOpts([0,'Nenhum, acamado ou com ajuda de profissional'],[15,'Canadianas, bengala ou andarilho'],[30,'Apoia-se no mobiliário'])),
+      sfItem('m4','Terapia endovenosa / cateter',sfOpts([0,'Não'],[20,'Sim'])),
+      sfItem('m5','Marcha',sfOpts([0,'Normal, acamado ou em cadeira de rodas'],[10,'Fraca'],[20,'Comprometida'])),
+      sfItem('m6','Estado mental',sfOpts([0,'Consciente das suas capacidades'],[15,'Esquece-se das suas limitações'])),
+    ]}],
+  },
   zarit:{
     note:'Responde o cuidador principal. Leia cada pergunta do formulário oficial da versão portuguesa (Sequeira, 2010) e marque a frequência: 1 Nunca · 2 Quase nunca · 3 Às vezes · 4 Muitas vezes · 5 Quase sempre.',
     sections:[{title:'Perguntas 1 a 22',items:Array.from({length:22},(_,i)=>sfItem('z'+(i+1),`Pergunta ${i+1}`,sfOpts([1,'1 Nunca'],[2,'2 Quase nunca'],[3,'3 Às vezes'],[4,'4 Muitas vezes'],[5,'5 Quase sempre'])))}],
   },
 };
 // Marca os itens que não pontuam (ex.: auxiliar de marcha)
-Object.values(SCALE_FORMS).forEach(f=>(f.info||[]).forEach(id=>f.sections.forEach(s=>s.items.forEach(i=>{if(i.id===id)i.info=true;}))));
+Object.values(SCALE_FORMS).forEach(f=>{(f.info||[]).forEach(id=>f.sections.forEach(s=>s.items.forEach(i=>{if(i.id===id)i.info=true;})));markByIndex(f);});
 const sfAllItems=f=>f.sections.flatMap(s=>s.items);
 // Resultado do formulário: total, subtotais e itens em falta
 function scaleFormResult(k,ans,patient){
@@ -4193,7 +4466,7 @@ function scaleFormLines(k,ans){
   const f=SCALE_FORMS[k];if(!f||!ans) return [];
   return f.sections.flatMap(s=>s.items.map(i=>{
     const v=ans[i.id];if(v==null||v==='') return [s.title,i.label,'—'];
-    if(i.options){const o=i.options.find(o=>String(o.v)===String(v));return [s.title,i.label,i.info?(o?o.l:v):`${o?o.l:v}${o&&o.l!==String(o.v)?` (${o.v})`:''}`];}
+    if(i.options){const o=optOf(i,v);return [s.title,i.label,i.info?(o?o.l:v):`${o?o.l:v}${o&&o.l!==String(o.v)?` (${o.v})`:''}`];}
     return [s.title,i.label,v==='x'?'Não conseguiu':`${String(v).replace('.',',')}${i.type==='time'?' s':''}`];
   }));
 }
@@ -4224,8 +4497,8 @@ function ScaleFormItem({item,value,onChange}){
       {item.hint&&<div style={{fontSize:12,color:'#64748b',marginBottom:6}}>{item.hint}</div>}
       {item.options?(
         <div style={{display:'flex',gap:6,flexWrap:'wrap'}} role="radiogroup" aria-label={item.label}>
-          {item.options.map(o=>{const on=value!=null&&String(value)===String(o.v);return(
-            <button type="button" key={String(o.v)} role="radio" aria-checked={on} className="sf-opt" onClick={()=>onChange(o.v)}
+          {item.options.map((o,oi)=>{const key=item.byIndex?oi:o.v;const on=value!=null&&value!==''&&String(value)===String(key);return(
+            <button type="button" key={oi} role="radio" aria-checked={on} className="sf-opt" onClick={()=>onChange(key)}
               style={{padding:'6px 11px',borderRadius:8,fontSize:13,cursor:'pointer',border:`1.5px solid ${on?'#4361EE':'#dbe2ef'}`,background:on?'#4361EE':'#fff',color:on?'#fff':'#334155',fontWeight:on?700:500}}>
               {o.l}{!item.info&&o.l!==String(o.v)&&<span style={{opacity:.7,marginLeft:5,fontSize:11.5}}>{o.v}</span>}
             </button>);})}
@@ -5522,7 +5795,7 @@ const EVENT_DONE={done:{icon:'✓',label:'Realizada',badge:'green'},missed:{icon
 const REPEAT={none:{label:'Não repetir',days:0},weekly:{label:'Todas as semanas',days:7},biweekly:{label:'De 15 em 15 dias',days:14},twice:{label:'2x por semana (+3 dias)',days:0}};
 function addDaysISO(iso,n){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 function CalendarPage({openPatient}){
-  const {events,setEvents,addEvents,patients,groups}=useStore();
+  const {events,setEvents,addEvents,updateEvent,updatePatient,patients,groups}=useStore();
   const [groupFor,setGroupFor]=useState(null);
   const NOW=new Date();
   const [cur,setCur]=useState({y:NOW.getFullYear(),m:NOW.getMonth()});
@@ -5544,15 +5817,21 @@ function CalendarPage({openPatient}){
   for(let i=0;i<offset;i++) cells.push({day:prevDays-offset+1+i,cur:false});
   for(let d=1;d<=totalDays;d++) cells.push({day:d,cur:true});
   while(cells.length%7!==0) cells.push({day:cells.length-offset-totalDays+1,cur:false});
-  const eventsOnDay=d=>events.filter(e=>{const[ey,em,ed]=e.date.split('-').map(Number);return ey===cur.y&&em-1===cur.m&&ed===d;}).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
-  const typeColors={session:'#eff6ff',meeting:'#f0fdf4',training:'#fffbeb',group:'#f5f3ff'};
-  const typeText={session:'#1d4ed8',meeting:'#15803d',training:'#b45309',group:'#6d28d9'};
+  const FILTER_TYPES={all:null,session:['session'],group:['group'],consulta:['consulta'],contacto:['contacto'],absence:[]};
+  const eventsOnDay=d=>{const iso=`${cur.y}-${String(cur.m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const f=FILTER_TYPES[filter];
+    const evs=events.filter(e=>e.date===iso&&(!f||f.includes(e.type))).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+    return (filter==='all'||filter==='absence')?[...evs,...absencesOn(iso)]:evs;};
+  const typeColors={session:'#eff6ff',meeting:'#f0fdf4',training:'#fffbeb',group:'#f5f3ff',consulta:'#fdf2f8',contacto:'#ecfeff',absence:'#f1f5f9'};
+  const typeText={session:'#1d4ed8',meeting:'#15803d',training:'#b45309',group:'#6d28d9',consulta:'#be185d',contacto:'#0e7490',absence:'#475569'};
+  const [filter,setFilter]=useState('all');
+  const absencesOn=iso=>patients.filter(isActive).map(p=>{const a=isAbsentOn(p,iso);return a?{id:`ab-${p.id}-${a.id}-${iso}`,title:`✈️ ${p.name.split(' ')[0]} ${p.name.split(' ').slice(-1)[0]} (${a.reason})`,type:'absence',patientId:p.id,date:iso}:null;}).filter(Boolean);
   const evLabel=e=>`${e.done?EVENT_DONE[e.done].icon+' ':''}${e.time?e.time+' ':''}${e.title}`;
   const addEvent=()=>{
-    const pat=newEv.type==='session'&&newEv.patientId?patients.find(p=>p.id===+newEv.patientId):null;
+    const pat=['session','consulta','contacto'].includes(newEv.type)&&newEv.patientId?patients.find(p=>p.id===+newEv.patientId):null;
+    if(['consulta','contacto'].includes(newEv.type)&&!pat){setEvErr('Escolha o cliente.');return;}
     const grp=newEv.type==='group'&&newEv.groupId?groups.find(g=>g.id===+newEv.groupId):null;
     if(newEv.type==='group'&&!grp){setEvErr('Escolha o grupo.');return;}
-    const title=newEv.title.trim()||(pat?`${pat.name.split(' ')[0]} ${pat.name.split(' ').slice(-1)[0]} - Sessão`:grp?`Grupo: ${grp.name}`:'');
+    const title=newEv.title.trim()||(pat?`${pat.name.split(' ')[0]} ${pat.name.split(' ').slice(-1)[0]} - ${newEv.type==='consulta'?'Consulta':newEv.type==='contacto'?'Contacto com a família':'Sessão'}`:grp?`Grupo: ${grp.name}`:'');
     if(!selDate){setEvErr('Escolha a data.');return;}
     if(!title){setEvErr('Indique um título ou selecione um cliente.');return;}
     const weeks=Math.max(1,Math.min(52,+newEv.weeks||1));
@@ -5586,6 +5865,14 @@ function CalendarPage({openPatient}){
           <button className="btn btn-primary btn-sm" onClick={()=>{const sameMonth=cur.y===NOW.getFullYear()&&cur.m===NOW.getMonth();setSelDate(sameMonth?todayISO():`${cur.y}-${String(cur.m+1).padStart(2,'0')}-01`);setShowModal(true);}}>+ Evento</button>
         </div>
       </div>
+      <div className="tab-bar" style={{marginBottom:12,overflowX:'auto'}}>
+        {[['all','Todos'],['session','Sessões'],['group','Grupos'],['consulta','Consultas'],['contacto','Contactos'],['absence','Ausências']].map(([k,l])=><div key={k} className={`tab${filter===k?' active':''}`} onClick={()=>setFilter(k)} style={{whiteSpace:'nowrap'}}>{l}</div>)}
+      </div>
+      {filter==='absence'&&(()=>{const list=patients.filter(isActive).flatMap(p=>(p.absences||[]).filter(a=>{const ms=`${cur.y}-${String(cur.m+1).padStart(2,'0')}`;return a.from.slice(0,7)<=ms&&(!a.to||a.to.slice(0,7)>=ms);}).map(a=>({p,a})));return(
+        <div className="card"><div className="card-title" style={{marginBottom:8}}>Ausências em {monthName}</div>
+          {list.length===0&&<p style={{fontSize:14,color:'#64748b'}}>Nenhuma ausência neste mês. Registe-as na ficha do cliente.</p>}
+          {list.map(({p,a})=><div key={a.id} className="row-link" onClick={()=>openPatient(p.id)} style={{display:'flex',gap:10,alignItems:'center',padding:'8px 0',borderTop:'1px solid #f1f5f9'}}><Avatar p={p} size={34}/><span style={{flex:1,fontSize:14}}><strong>{p.name}</strong> · {a.reason}{a.note?` (${a.note})`:''}</span><span style={{fontSize:13,color:'#64748b'}}>{fmtDate(a.from)} → {a.to?fmtDate(a.to):'sem data'}</span></div>)}
+        </div>);})()}
       <div className="card">
         <div className="cal-header">{['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(d=><div key={d} className="cal-dow">{d}</div>)}</div>
         <div className="cal-grid">
@@ -5596,7 +5883,7 @@ function CalendarPage({openPatient}){
               <div key={i} className={`cal-day${isToday?' today':''}${!c.cur?' other-month':''}`}
                 onClick={()=>{if(c.cur){setSelDate(`${cur.y}-${String(cur.m+1).padStart(2,'0')}-${String(c.day).padStart(2,'0')}`);setShowModal(true);}}}>
                 <div className="day-num" style={{color:isToday?'#4361EE':'#475569',fontWeight:isToday?800:700}}>{c.day}</div>
-                {evs.map(e=><div key={e.id} className="cal-event" title={e.title} onClick={ev=>{ev.stopPropagation();setSelEvent(e);setConfirmDel(false);}}
+                {evs.map(e=><div key={e.id} className="cal-event" title={e.title} onClick={ev=>{ev.stopPropagation();if(e.type==='absence'){openPatient(e.patientId);return;}setSelEvent(e);setConfirmDel(false);}}
                   style={{cursor:'pointer',background:e.done==='missed'?'#fef2f2':e.done==='cancelled'?'#f1f5f9':typeColors[e.type]||'#f1f5f9',color:e.done==='missed'?'#b91c1c':e.done==='cancelled'?'#94a3b8':typeText[e.type]||'#475569',textDecoration:e.done==='cancelled'?'line-through':'none',opacity:e.done==='done'?.75:1}}>{evLabel(e)}</div>)}
               </div>
             );
@@ -5617,7 +5904,7 @@ function CalendarPage({openPatient}){
           ))}
         </div>);})()}
       <div style={{display:'flex',gap:16,marginTop:8,flexWrap:'wrap'}}>
-        {[['session','Sessão','#eff6ff','#1d4ed8'],['group','Grupo','#f5f3ff','#6d28d9'],['meeting','Reunião','#f0fdf4','#15803d'],['training','Formação','#fffbeb','#b45309']].map(([t,l,bg,col])=>(
+        {[['session','Sessão','#eff6ff','#1d4ed8'],['group','Grupo','#f5f3ff','#6d28d9'],['consulta','Consulta','#fdf2f8','#be185d'],['contacto','Família','#ecfeff','#0e7490'],['absence','Ausência','#f1f5f9','#475569'],['meeting','Reunião','#f0fdf4','#15803d'],['training','Formação','#fffbeb','#b45309']].map(([t,l,bg,col])=>(
           <div key={t} style={{display:'flex',alignItems:'center',gap:6,fontSize:13}}><div style={{width:12,height:12,borderRadius:3,background:bg,border:`1px solid ${col}`}}/><span style={{color:'#64748b'}}>{l}</span></div>
         ))}
         <span style={{fontSize:13,color:'#64748b'}}>✓ realizada · ✗ falta</span>
@@ -5631,12 +5918,12 @@ function CalendarPage({openPatient}){
           </div>
           <div className="form-group"><label>Tipo</label>
             <select value={newEv.type} onChange={e=>setNewEv(v=>({...v,type:e.target.value}))}>
-              <option value="session">Sessão com cliente</option><option value="group">Sessão de grupo</option><option value="meeting">Reunião</option><option value="training">Formação</option>
+              <option value="session">Sessão com cliente</option><option value="group">Sessão de grupo</option><option value="consulta">Consulta médica do cliente</option><option value="contacto">Contacto / visita da família</option><option value="meeting">Reunião</option><option value="training">Formação</option>
             </select>
           </div>
           {newEv.type==='group'&&<div className="form-group"><label>Grupo</label><select value={newEv.groupId||''} onChange={e=>{const g=groups.find(x=>x.id===+e.target.value);setNewEv(v=>({...v,groupId:e.target.value,time:v.time||(g&&g.time)||''}));}}><option value="">Selecionar...</option>{groups.map(g=><option key={g.id} value={g.id}>{g.name} ({g.patientIds.length}/{g.capacity})</option>)}</select></div>}
-          {newEv.type==='session'&&<div className="form-group"><label>Cliente</label><select value={newEv.patientId} onChange={e=>{const p=patients.find(x=>x.id===+e.target.value);setNewEv(v=>({...v,patientId:e.target.value,repeat:p&&v.repeat==='none'&&p.frequency==='weekly'?'weekly':p&&v.repeat==='none'&&p.frequency==='biweekly'?'biweekly':p&&v.repeat==='none'&&p.frequency==='3week'?'twice':v.repeat}));}}><option value="">Selecionar...</option>{activePatients.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></div>}
-          <div className="form-group"><label>Título{newEv.type==='session'?' (opcional se escolher cliente)':' *'}</label><input value={newEv.title} onChange={e=>setNewEv(v=>({...v,title:e.target.value}))} placeholder="Descrição do evento"/></div>
+          {['session','consulta','contacto'].includes(newEv.type)&&<div className="form-group"><label>Cliente{newEv.type!=='session'?' *':''}</label><select value={newEv.patientId} onChange={e=>{const p=patients.find(x=>x.id===+e.target.value);setNewEv(v=>({...v,patientId:e.target.value,repeat:p&&v.repeat==='none'&&p.frequency==='weekly'?'weekly':p&&v.repeat==='none'&&p.frequency==='biweekly'?'biweekly':p&&v.repeat==='none'&&p.frequency==='3week'?'twice':v.repeat}));}}><option value="">Selecionar...</option>{activePatients.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></div>}
+          <div className="form-group"><label>Título{['session','consulta','contacto'].includes(newEv.type)?' (opcional se escolher cliente)':' *'}</label><input value={newEv.title} onChange={e=>setNewEv(v=>({...v,title:e.target.value}))} placeholder={newEv.type==='consulta'?'Ex.: Neurologia — Hospital de Santa Maria':newEv.type==='contacto'?'Ex.: Visita da filha':'Descrição do evento'}/></div>
           <div className="grid-2">
             <div className="form-group"><label>Repetir</label><select value={newEv.repeat} onChange={e=>setNewEv(v=>({...v,repeat:e.target.value}))}>{Object.entries(REPEAT).map(([k,r])=><option key={k} value={k}>{r.label}</option>)}</select></div>
             {newEv.repeat!=='none'&&<div className="form-group"><label>Durante (semanas)</label><input type="number" min={1} max={52} value={newEv.weeks} onChange={e=>setNewEv(v=>({...v,weeks:e.target.value}))}/></div>}
@@ -5652,13 +5939,15 @@ function CalendarPage({openPatient}){
         <Modal title={selEvent.title} onClose={()=>setSelEvent(null)}>
           <div style={{fontSize:14,color:'#334155',lineHeight:1.8}}>
             <div><strong>Data:</strong> {fmtDate(selEvent.date)}{selEvent.time?` às ${selEvent.time}`:''}</div>
-            <div><strong>Tipo:</strong> {selEvent.type==='session'?'Sessão com cliente':selEvent.type==='group'?'Sessão de grupo':selEvent.type==='meeting'?'Reunião':'Formação'}</div>
+            <div><strong>Tipo:</strong> {{session:'Sessão com cliente',group:'Sessão de grupo',consulta:'Consulta médica do cliente',contacto:'Contacto / visita da família',meeting:'Reunião',training:'Formação'}[selEvent.type]||'Evento'}</div>
             {selEvent.groupId&&(()=>{const g=groups.find(x=>x.id===selEvent.groupId);return g?<div><strong>Grupo:</strong> {g.name} · {g.patientIds.length}/{g.capacity} participantes</div>:null;})()}
             {selPatient&&<div><strong>Cliente:</strong> {selPatient.name} {!isActive(selPatient)&&statusBadge(selPatient)}</div>}
             {selEvent.seriesId&&<div><strong>Série:</strong> {seriesLeft} eventos por realizar a partir deste</div>}
             {selEvent.done&&<div><strong>Estado:</strong> <span className={`badge badge-${EVENT_DONE[selEvent.done].badge}`}>{EVENT_DONE[selEvent.done].label}</span></div>}
           </div>
-          {selPatient&&!selEvent.done&&isActive(selPatient)&&(
+          {selPatient&&!selEvent.done&&selEvent.type==='consulta'&&<div style={{display:'flex',gap:8,marginTop:14}}><button className="btn btn-primary" onClick={()=>{updateEvent(selEvent.id,{done:'done'});setSelEvent(null);}}>✓ Consulta realizada</button></div>}
+          {selPatient&&!selEvent.done&&selEvent.type==='contacto'&&<div style={{display:'flex',gap:8,marginTop:14}}><button className="btn btn-primary" onClick={()=>{updateEvent(selEvent.id,{done:'done'});updatePatient(selPatient.id,{contacts:[...(selPatient.contacts||[]),{id:Date.now(),date:selEvent.date,type:/telef/i.test(selEvent.title)?'Telefonema':'Visita',who:selPatient.caregiver||'',note:selEvent.title}]});setSelEvent(null);}}>✓ Registar contacto</button></div>}
+          {selPatient&&!selEvent.done&&isActive(selPatient)&&(selEvent.type||'session')==='session'&&(
             <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:14}}>
               <button className="btn btn-primary" onClick={()=>setSessionFor({status:'done'})}>✓ Registar sessão</button>
               <button className="btn btn-secondary" onClick={()=>setSessionFor({status:'missed'})}>Marcar falta</button>
@@ -6276,7 +6565,7 @@ function AppInner(){
   const selectedPatient=patients.find(p=>p.id===selectedPatientId)||null;
   const openPatient=(id,tab)=>{setSelectedPatientId(id);setProfileTab(t=>({tab:typeof tab==='string'?tab:'overview',n:t.n+1}));setPage('patient-profile');};
   useEffect(()=>{window.scrollTo(0,0);},[page]);
-  const titles={dashboard:'Dashboard',modules:'Módulos','module-detail':selectedModule?.name||'Módulo',patients:'Clientes','patient-profile':selectedPatient?.name||'Cliente','new-patient':'Novo Cliente',calendar:'Calendário',forum:'Fórum Clínico',settings:'Definições',library:'Biblioteca',groups:'Grupos',today:'Hoje',notices:'Avisos',pis:'Planos Individuais'};
+  const titles={dashboard:'Dashboard',modules:'Módulos','module-detail':selectedModule?.name||'Módulo',patients:'Clientes','patient-profile':selectedPatient?.name||'Cliente','new-patient':'Novo Cliente',calendar:'Calendário',forum:'Fórum Clínico',settings:'Definições',library:'Biblioteca',groups:'Grupos',today:'Hoje',notices:'Avisos',pis:'Planos Individuais',scales:'Escalas'};
   if(screen==='landing') return <LandingPage onEnter={()=>setScreen('auth')} onTest={()=>{setScreen('test');window.scrollTo(0,0);}}/>;
   if(screen==='test') return <MovementTest onExit={()=>{if(location.hash==='#teste')history.replaceState(null,'',location.pathname);setScreen('landing');}} onEnter={()=>setScreen('auth')}/>;
   if(screen==='auth') return <AuthPage onLogin={()=>setScreen('dashboard')}/>;
@@ -6296,6 +6585,7 @@ function AppInner(){
       {page==='settings'&&<SettingsPage/>}
       {page==='today'&&<TodayPage openPatient={openPatient}/>}
       {page==='pis'&&<PIListPage openPatient={openPatient}/>}
+      {page==='scales'&&<ScalesPage openPatient={openPatient}/>}
       {page==='notices'&&<NoticesPage openPatient={openPatient}/>}
     </DashboardLayout>
   );
