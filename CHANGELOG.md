@@ -10,6 +10,10 @@
 - Modais com fundo desfocado e entrada suave; no telemóvel abrem como folha de baixo para cima
 - Página de entrada e ecrã do PIN com fundos em degradé e vidro fosco
 - Respeita a opção do sistema "reduzir movimento"
+- **Painel de boas-vindas** no Dashboard em azul-noite com aurora, saudação com o nome em itálico e 4 indicadores (clientes, sessões, plano de hoje, avisos)
+- **Cabeçalho com capa** na ficha do cliente: fotografia grande, diagnóstico e local
+- **Entrada em dois painéis**: mensagem da marca à esquerda e formulário à direita
+- Ícones de linha em pastilhas com degradé nos cartões, contadores e sinais vitais; números tabulares
 
 ## [2.2.0] — 2026-11-28
 
