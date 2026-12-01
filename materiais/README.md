@@ -98,6 +98,7 @@ Para trocar uma fotografia: `node fotos/procurar.js <pasta> "chave|pesquisa"`, e
 - `coordenacao-parkinson.pdf` — **Coordenação em Parkinson** (física): em pares — passar a bola, duas bolas, rodar e pôr no poste, bola nos pés, a estrela de obstáculos.
 - `demencia-em-acao.pdf` — **Demência em Ação** (combinada): 4 estações — cartas partidas, bola ao cone numerado, sopa de letras de pé, pedalar pelo alfabeto — cada uma com versão mais fácil e mais difícil. Inclui sopa de letras para imprimir.
 - `nao-cair-para-tras.pdf` — **Não Cair para Trás** (retropulsão, só com fisioterapeuta): alcançar sentado, rolar a bola e levantar, descolar da parede, levantar contra o elástico, anca à frente ajoelhado.
+- `equilibrio-apos-avc.pdf` — **Equilíbrio Depois do AVC** (só com fisioterapeuta; baseada em van Duijnhoven et al., Stroke 2016): parede ao lado e atrás, balança, alcance para o lado afetado, passos (chão, bloco, copo) + cartão "Como progredir".
 
 Todas as fichas indicam **para que grupos de dependência** se adequam (físico e cognitivo) e em que ebook da coleção encaixam. O registo está numa página própria.
 
@@ -120,7 +121,7 @@ Ilustrações em `lib/ilustracoes.js`. Gerar: `node ebooks/v3/gerar.js`.
 ## 📕 Volumes (ebooks que juntam fichas) — `volumes/pdf/`
 
 - `parkinson-e-avc.pdf` — **Parkinson e AVC**: capa, introdução (dicas práticas para cada condição), índice e as fichas
-  5 Exercícios com Post-its · Coordenação em Parkinson · Não Cair para Trás · A Bola no Sapato · O Pé que Não Arrasta.
+  5 Exercícios com Post-its · Coordenação em Parkinson · Não Cair para Trás · Equilíbrio Depois do AVC · A Bola no Sapato · O Pé que Não Arrasta.
 
 **Para acrescentar fichas a um volume:** juntar o nome da ficha (ficheiro em `fichas/`, sem `.js`) à lista `fichas`
 da secção certa em `volumes/colecoes.js` e correr `node fichas/gerar.js && node volumes/gerar.js`.

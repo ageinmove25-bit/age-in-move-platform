@@ -17,7 +17,7 @@ module.exports = [
         fichas: ['postits-parkinson', 'coordenacao-parkinson', 'nao-cair-para-tras'] },
       { titulo: 'Depois de um AVC', texto: 'Um dos lados do corpo fica mais fraco. É frequente o pé "cair" e arrastar ao andar, e a pessoa pode esquecer-se do lado afetado.',
         dicas: ['Ficar sempre do lado afetado', 'Estimular o lado afetado sem forçar nem causar dor', 'Usar a ortótese e o calçado indicados', 'Repetir muitas vezes, com pausas: a repetição ajuda o cérebro a reaprender'],
-        fichas: ['bola-no-sapato', 'pe-que-nao-arrasta'] }
+        fichas: ['equilibrio-apos-avc', 'bola-no-sapato', 'pe-que-nao-arrasta'] }
     ]
   }
 ];
