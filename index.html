@@ -1338,6 +1338,8 @@ function getVariants(ex, mod){
 }
 
 // ─── BLOCO HTML DE UM EXERCÍCIO ──────────────────────────────────────────────
+// Ícone de linha para os documentos de impressão (HTML em texto, não JSX)
+const svgIcon=(name,size=14,color='currentColor')=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px">${(typeof ICONS!=='undefined'&&ICONS[name])||''}</svg>`;
 function buildExBlock(ex, mod, num, c, cbg){
   const v=getVariants(ex,mod);
   const bClass=ex.difficulty==='Fácil'?'b-easy':ex.difficulty==='Moderado'?'b-med':'b-hard';
@@ -1349,32 +1351,32 @@ function buildExBlock(ex, mod, num, c, cbg){
       <div class="ex-title">${ex.name}</div>
       <div class="ex-badges">
         <span class="badge ${bClass}">${ex.difficulty}</span>
-        <span class="badge b-dur">⏱ ${ex.duration}</span>
-        <span class="badge b-dur">📦 ${ex.materials}</span>
+        <span class="badge b-dur">${svgIcon('clock',12)}${ex.duration}</span>
+        <span class="badge b-dur">Material: ${ex.materials}</span>
       </div>
     </div>
   </div>
   <div class="grid2">
     <div class="info-box">
-      <div class="info-label">🎯 Objetivo Clínico</div>
+      <div class="info-label">${svgIcon('target',12)}Objetivo clínico</div>
       <div class="info-text">${ex.objective}</div>
     </div>
     <div class="info-box">
-      <div class="info-label">🧩 ${stimLabel}</div>
+      <div class="info-label">${svgIcon('puzzle',12)}${stimLabel}</div>
       <div class="info-text">${ex.cognitive}</div>
     </div>
   </div>
   ${ex.instructions?`<div class="instr-box"><div class="instr-label">Instruções de aplicação</div><div class="instr-text">${ex.instructions}</div></div>`:''}
   <div class="simple-box">
-    <div class="simple-label">🟢 VERSÃO SIMPLES (clientes com menor capacidade funcional)</div>
+    <div class="simple-label">Versão simples · clientes com menor capacidade funcional</div>
     <div class="simple-text">${v.s}</div>
   </div>
   <div class="creative-box">
-    <div class="creative-label">✨ VARIANTE CRIATIVA (maximizar engagement e transferência)</div>
+    <div class="creative-label">Variante criativa · maximizar o envolvimento e a transferência</div>
     <div class="creative-text">${v.c}</div>
   </div>
   <div class="record-box">
-    <div class="record-label">📝 Registo de Sessão</div>
+    <div class="record-label">${svgIcon('pencil',12)}Registo de sessão</div>
     <div class="record-grid">
       <div class="record-cell">Data: ___/___/______</div>
       <div class="record-cell">Duração real: _____ min</div>
@@ -1485,15 +1487,15 @@ body{font-family:Arial,sans-serif;color:#1a202c;font-size:10pt;line-height:1.5;b
 @media print{.no-print{display:none}.pb{page-break-before:always}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style></head><body>
 <div class="no-print">
-  <span style="flex:1">📄 <strong>Age in Move</strong> — ${mod.name} &nbsp;·&nbsp; Prima <strong>Ctrl+P</strong> ou o botão para guardar como PDF</span>
-  <button onclick="window.print()" style="background:#4361EE;color:#fff;border:none;padding:7px 18px;border-radius:6px;cursor:pointer;font-weight:700;font-size:13px">🖨 Imprimir / Guardar PDF</button>
-  <button onclick="window.close()" style="background:#475569;color:#fff;border:none;padding:7px 12px;border-radius:6px;cursor:pointer"><Icon name="x" size={15}/></button>
+  <span style="flex:1">${svgIcon('file',15)}<strong>Age in Move</strong> — ${mod.name} &nbsp;·&nbsp; Prima <strong>Ctrl+P</strong> ou o botão para guardar como PDF</span>
+  <button onclick="window.print()" style="background:#4361EE;color:#fff;border:none;padding:7px 18px;border-radius:6px;cursor:pointer;font-weight:700;font-size:13px">Imprimir / Guardar PDF</button>
+  <button onclick="window.close()" style="background:#475569;color:#fff;border:none;padding:7px 12px;border-radius:6px;cursor:pointer">✕ Fechar</button>
 </div>
 <div class="page-wrap">
 <div class="cover">
   <div class="cover-logo">Age in Move &nbsp;·&nbsp; Protocolo Clínico Oficial</div>
-  <div class="cover-icon">${mod.icon}</div>
-  <div class="cover-type">${mod.type==='fisico'?'🏃 Módulo Físico':'🧠 Módulo Cognitivo'}</div>
+  <div class="cover-icon" style="color:${c}">${svgIcon(modIconName(mod),46,c)}</div>
+  <div class="cover-type">${mod.type==='fisico'?'Módulo físico':'Módulo cognitivo'}</div>
   <h1 class="cover-title">${mod.name}</h1>
   <div class="cover-desc">${mod.description}</div>
   <div class="cover-stats">
@@ -1508,14 +1510,14 @@ body{font-family:Arial,sans-serif;color:#1a202c;font-size:10pt;line-height:1.5;b
   <div class="cover-foot">Age in Move © 2026 · idade em movimento · @age_in_move · Documento de uso clínico confidencial · ${new Date().toLocaleDateString('pt-PT')}</div>
 </div>
 <div class="pb">
-  <div class="section-hdr"><span style="font-size:16px">${mod.icon}</span><h2>Exercícios — Progressão: Simples → Criativo</h2></div>
+  <div class="section-hdr"><span style="display:inline-flex">${svgIcon(modIconName(mod),18,c)}</span><h2>Exercícios — Progressão: Simples → Criativo</h2></div>
   ${sorted.map((ex,i)=>buildExBlock(ex,mod,i+1,c,cbg)).join('')}
 </div>
 <div class="pb">
-  <div class="section-hdr"><span>📅</span><h2>Plano de Progressão — 8 Semanas</h2></div>
+  <div class="section-hdr"><span style="display:inline-flex">${svgIcon('calendar',18,c)}</span><h2>Plano de Progressão — 8 Semanas</h2></div>
   ${buildProgressHTML(mod,c)}
   <div class="refs-box" style="margin-top:20px">
-    <h3>📚 Referências e Evidência Científica</h3>
+    <h3>${svgIcon('library',15)}Referências e evidência científica</h3>
     ${refs.map(r=>`<div style="padding:3px 0;border-bottom:1px solid #e2e8f0">· ${r}</div>`).join('')}
   </div>
 </div>
@@ -2311,14 +2313,14 @@ body{font-family:Arial,sans-serif;color:#1a202c;font-size:10.5pt;line-height:1.5
 @media print{.no-print{display:none}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style></head><body>
 <div class="no-print">
-  <span style="flex:1">📄 Ficha: <strong>${ex.name}</strong></span>
-  <button onclick="window.print()" style="background:#4361EE;color:#fff;border:none;padding:7px 18px;border-radius:6px;cursor:pointer;font-weight:700">🖨 Imprimir / PDF</button>
-  <button onclick="window.close()" style="background:#475569;color:#fff;border:none;padding:7px 12px;border-radius:6px;cursor:pointer"><Icon name="x" size={15}/></button>
+  <span style="flex:1">${svgIcon('file',15)}Ficha: <strong>${ex.name}</strong></span>
+  <button onclick="window.print()" style="background:#4361EE;color:#fff;border:none;padding:7px 18px;border-radius:6px;cursor:pointer;font-weight:700">Imprimir / PDF</button>
+  <button onclick="window.close()" style="background:#475569;color:#fff;border:none;padding:7px 12px;border-radius:6px;cursor:pointer">✕ Fechar</button>
 </div>
 <div class="wrap">
   <div class="hdr">
     <div class="hdr-logo">Age in Move · Ficha de Exercício</div>
-    <div class="hdr-mod">${mod.icon} ${mod.name}</div>
+    <div class="hdr-mod">${mod.name}</div>
     <div class="hdr-title">${ex.name}</div>
   </div>
   ${buildExBlock(ex,mod,'',c,cbg)}
@@ -4890,7 +4892,7 @@ function SessionCard({s,patient,onEdit,onDelete,onPDF}){
             {(s.exercisesDone||[]).length>0&&<div><strong>Exercícios:</strong><ul style={{margin:'4px 0 0 18px'}}>{s.exercisesDone.map((e,i)=>{const f=findExercise(e.exId);return <li key={i}>{f?f.ex.name:'—'} ({PLAN_VERSION[e.version]||'Standard'}){[e.sets&&`${e.sets} séries`,e.reps,e.load].filter(Boolean).length?' — '+[e.sets&&`${e.sets} séries`,e.reps,e.load].filter(Boolean).join(' · '):''}</li>;})}</ul></div>}
             {s.otherExercises&&<div><strong>Outros:</strong> {s.otherExercises.replace(/\n/g,' · ')}</div>}
             {!(s.exercisesDone||[]).length&&!s.otherExercises&&m&&<div style={{display:'flex',gap:8,alignItems:'center'}}><strong>Módulo:</strong> <ModIcon mod={m} size={24} icon={13}/> {m.name}</div>}
-            {s.vitals&&Object.values(s.vitals).some(Boolean)&&<div><strong>Sinais vitais:</strong> antes {[s.vitals.bpPre&&`TA ${s.vitals.bpPre}`,s.vitals.hrPre&&`FC ${s.vitals.hrPre}`,s.vitals.spo2Pre&&`SpO₂ ${s.vitals.spo2Pre}%`].filter(Boolean).join(', ')||'—'} · depois {[s.vitals.bpPost&&`TA ${s.vitals.bpPost}`,s.vitals.hrPost&&`FC ${s.vitals.hrPost}`,s.vitals.spo2Post&&`SpO₂ ${s.vitals.spo2Post}%`].filter(Boolean).join(', ')||'—'}{warns.length>0&&<span style={{color:'#b45309'}}> · ⚠ {warns.join('; ')}</span>}</div>}
+            {s.vitals&&Object.values(s.vitals).some(Boolean)&&<div><strong>Sinais vitais:</strong> antes {[s.vitals.bpPre&&`TA ${s.vitals.bpPre}`,s.vitals.hrPre&&`FC ${s.vitals.hrPre}`,s.vitals.spo2Pre&&`SpO₂ ${s.vitals.spo2Pre}%`].filter(Boolean).join(', ')||'—'} · depois {[s.vitals.bpPost&&`TA ${s.vitals.bpPost}`,s.vitals.hrPost&&`FC ${s.vitals.hrPost}`,s.vitals.spo2Post&&`SpO₂ ${s.vitals.spo2Post}%`].filter(Boolean).join(', ')||'—'}{warns.length>0&&<span style={{color:'#b45309'}}> · <Icon name="alert" size={12} style={{verticalAlign:'-2px'}}/> {warns.join('; ')}</span>}</div>}
             {s.adherence&&<div><strong>Plano de casa:</strong> {ADHERENCE[s.adherence]}</div>}
             {soapAny&&<div style={{display:'grid',gap:4}}>{[['S',s.soap.s],['O',s.soap.o],['A',s.soap.a],['P',s.soap.p]].filter(x=>x[1]).map(([k,v])=><div key={k}><strong>{k}:</strong> {v}</div>)}</div>}
             {s.notes&&<div><strong>Notas:</strong> {s.notes}</div>}
@@ -6529,7 +6531,7 @@ function CalendarPage({openPatient}){
   const typeColors={session:'#eff6ff',meeting:'#f0fdf4',training:'#fffbeb',group:'#f5f3ff',consulta:'#fdf2f8',contacto:'#ecfeff',absence:'#f1f5f9'};
   const typeText={session:'#1d4ed8',meeting:'#15803d',training:'#b45309',group:'#6d28d9',consulta:'#be185d',contacto:'#0e7490',absence:'#475569'};
   const [filter,setFilter]=useState('all');
-  const absencesOn=iso=>patients.filter(isActive).map(p=>{const a=isAbsentOn(p,iso);return a?{id:`ab-${p.id}-${a.id}-${iso}`,title:`✈️ ${p.name.split(' ')[0]} ${p.name.split(' ').slice(-1)[0]} (${a.reason})`,type:'absence',patientId:p.id,date:iso}:null;}).filter(Boolean);
+  const absencesOn=iso=>patients.filter(isActive).map(p=>{const a=isAbsentOn(p,iso);return a?{id:`ab-${p.id}-${a.id}-${iso}`,title:`Ausente: ${p.name.split(' ')[0]} ${p.name.split(' ').slice(-1)[0]} (${a.reason})`,type:'absence',patientId:p.id,date:iso}:null;}).filter(Boolean);
   const evLabel=e=>`${e.done?EVENT_DONE[e.done].icon+' ':''}${e.time?e.time+' ':''}${e.title}`;
   const addEvent=()=>{
     const pat=['session','consulta','contacto'].includes(newEv.type)&&newEv.patientId?patients.find(p=>p.id===+newEv.patientId):null;
