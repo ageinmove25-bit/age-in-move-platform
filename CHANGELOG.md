@@ -15,6 +15,20 @@
 - **Entrada em dois painéis**: mensagem da marca à esquerda e formulário à direita
 - Ícones de linha em pastilhas com degradé nos cartões, contadores e sinais vitais; números tabulares
 
+### Acabamento ao pormenor e dinâmica
+- **Pesquisa rápida** (Ctrl/⌘ K ou a tecla /): clientes, módulos, exercícios, páginas e ações num só sítio, navegável com o teclado
+- **Menu da conta** no avatar (Definições, pesquisa, bloquear, sair)
+- **No iPhone:** barra de navegação em baixo (Início, Hoje, Clientes, Avisos, Mais) e lista de clientes em cartões
+- **Confirmações** discretas sempre que se guarda (sessão, avaliação, sinais vitais, plano, comunicação…)
+- **Números que contam até ao valor**, entrada das páginas em cascata, barras que crescem e anel de progresso do plano de hoje
+- **Gráfico de evolução** com curva suave, área em degradé e linha que se desenha; último registo destacado
+- **Ecrã de arranque** com a marca em vez da página em branco enquanto a app carrega
+- **PIN** com relógio e data, vibração ao tocar e abanar quando o PIN está errado
+- **Interruptores** nas Definições e caixas de seleção desenhadas
+- **Estados vazios** desenhados (sem clientes, sem avaliações, sem plano, avisos todos vistos…)
+- **Sem emojis na interface:** ícones de linha próprios em botões, módulos, percursos, avisos, página pública e preçário
+- Contador de atividades por fazer no "Hoje" do menu
+
 ## [2.2.0] — 2026-11-28
 
 Dinâmicas inspiradas no dia a dia de um software de gestão de lares, adaptadas ao trabalho de um profissional de movimento e estimulação cognitiva.

@@ -18,10 +18,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"/>
 <link rel="preconnect" href="https://unpkg.com"/>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com"/>
-<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script defer src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script defer src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script defer src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI',sans-serif;background:#f0f4f8;color:#1a202c}
@@ -521,10 +521,193 @@ label{font-weight:650;color:var(--ink-2);font-size:12.8px;letter-spacing:.005em}
   .auth-points,.auth-brand>div:last-child{display:none}
   .auth-split .auth-card{width:calc(100% - 32px);margin:12px auto 28px}
 }
+
+/* ═══ Acabamento ao pormenor e dinâmica ═══ */
+/* Arranque */
+.boot{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;position:relative;overflow:hidden;font-family:var(--font);
+  background:radial-gradient(700px 500px at 80% 0%,rgba(229,139,211,.25),transparent 60%),radial-gradient(800px 600px at 0% 100%,rgba(67,97,238,.35),transparent 60%),linear-gradient(140deg,#0f1638,#1b2560 50%,#3d2f86)}
+.boot-logo{width:84px;height:84px;border-radius:50%;box-shadow:0 18px 50px -12px rgba(109,76,224,.8);animation:boot-breathe 2.2s ease-in-out infinite;margin-bottom:14px}
+.boot-name{font-size:24px;font-weight:800;letter-spacing:-.03em}
+.boot-slogan{font-family:var(--font-serif);font-style:italic;color:#f0b8e6;font-size:15px}
+.boot-bar{width:160px;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:26px}
+.boot-bar span{display:block;width:40%;height:100%;border-radius:4px;background:linear-gradient(90deg,#9fb4ff,#f0b8e6);animation:boot-slide 1.3s ease-in-out infinite}
+.boot-hint{font-size:12.5px;color:rgba(255,255,255,.55);margin-top:12px}
+@keyframes boot-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes boot-slide{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+
+/* Entrada em cascata e crescimento das barras */
+.page{animation:aim-fadein .3s ease backwards}
+@keyframes aim-fadein{from{opacity:0}to{opacity:1}}
+.page>*:not(.modal-overlay):not(.cmdk-overlay),.dc-grid>*,.hub-grid>*,.dash-kpis>*,.scale-grid>*,.vital-grid>*,.today-grid>*,.client-list>*,.grid-3>*,.grid-4>*{animation:aim-rise .55s var(--ease) backwards}
+.page>*:nth-child(2),.dc-grid>*:nth-child(2),.hub-grid>*:nth-child(2),.dash-kpis>*:nth-child(2),.scale-grid>*:nth-child(2),.vital-grid>*:nth-child(2),.today-grid>*:nth-child(2),.client-list>*:nth-child(2),.grid-3>*:nth-child(2),.grid-4>*:nth-child(2){animation-delay:.05s}
+.page>*:nth-child(3),.dc-grid>*:nth-child(3),.hub-grid>*:nth-child(3),.dash-kpis>*:nth-child(3),.scale-grid>*:nth-child(3),.vital-grid>*:nth-child(3),.today-grid>*:nth-child(3),.client-list>*:nth-child(3),.grid-3>*:nth-child(3),.grid-4>*:nth-child(3){animation-delay:.1s}
+.page>*:nth-child(4),.dc-grid>*:nth-child(4),.hub-grid>*:nth-child(4),.dash-kpis>*:nth-child(4),.scale-grid>*:nth-child(4),.vital-grid>*:nth-child(4),.today-grid>*:nth-child(4),.client-list>*:nth-child(4),.grid-3>*:nth-child(4),.grid-4>*:nth-child(4){animation-delay:.15s}
+.page>*:nth-child(5),.dc-grid>*:nth-child(5),.hub-grid>*:nth-child(5),.scale-grid>*:nth-child(5),.vital-grid>*:nth-child(5),.today-grid>*:nth-child(5),.client-list>*:nth-child(5),.grid-3>*:nth-child(5){animation-delay:.2s}
+.page>*:nth-child(6),.dc-grid>*:nth-child(6),.scale-grid>*:nth-child(6),.vital-grid>*:nth-child(6),.today-grid>*:nth-child(6),.client-list>*:nth-child(6),.grid-3>*:nth-child(6){animation-delay:.25s}
+.page>*:nth-child(n+7),.scale-grid>*:nth-child(n+7),.today-grid>*:nth-child(n+7),.client-list>*:nth-child(n+7),.grid-3>*:nth-child(n+7){animation-delay:.3s}
+@keyframes aim-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.progress-fill,.pi-bar>div{transform-origin:left center;animation:aim-grow 1s var(--ease) .15s backwards}
+.dc-bar>div{transform-origin:bottom center;animation:aim-grow-y 1s var(--ease) .2s backwards}
+@keyframes aim-grow{from{transform:scaleX(0)}to{transform:none}}
+@keyframes aim-grow-y{from{transform:scaleY(0)}to{transform:none}}
+.tab.active::after{animation:aim-tab .35s var(--ease) backwards}
+@keyframes aim-tab{from{transform:scaleX(.2);opacity:0}to{transform:none;opacity:1}}
+.today-count{animation:aim-pulse 2.6s ease-in-out infinite}
+@keyframes aim-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.ring{position:absolute;top:14px;right:14px}
+.ring-v{animation:aim-ring 1.2s var(--ease) .2s backwards}
+@keyframes aim-ring{from{stroke-dasharray:0 100}}
+.dash-kpi{position:relative}
+
+/* Confirmações */
+.toast-host{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:4000;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:calc(100vw - 32px)}
+.toast{display:flex;gap:10px;align-items:center;background:rgba(18,26,58,.94);color:#fff;padding:9px 16px 9px 9px;border-radius:14px;font-size:14px;font-weight:600;box-shadow:0 18px 40px -14px rgba(14,20,48,.6),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:aim-toast .4s var(--ease) backwards,aim-toast-out .35s ease 2.95s forwards}
+.toast-ico{width:26px;height:26px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#34d399,#059669);flex-shrink:0}
+.toast-info .toast-ico{background:linear-gradient(135deg,#94a3b8,#475569)}.toast-err .toast-ico{background:linear-gradient(135deg,#fb7185,#be123c)}
+@keyframes aim-toast{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes aim-toast-out{to{opacity:0;transform:translateY(8px)}}
+
+/* Pesquisa rápida */
+.search-btn{gap:8px;color:var(--muted);padding:7px 10px 7px 12px;height:38px}
+.search-btn kbd,.cmdk kbd,.acct-menu kbd{font-family:var(--font);font-size:11px;font-weight:700;color:#5b6691;background:#f1f3fa;border:1px solid #e1e5f1;border-bottom-width:2px;border-radius:6px;padding:1px 6px;line-height:1.5}
+.search-label{font-weight:600;color:var(--ink-2)}
+.cmdk-overlay{position:fixed;inset:0;z-index:2500;background:rgba(14,20,48,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;animation:aim-fade .18s ease backwards}
+.cmdk{width:100%;max-width:620px;background:#fff;border-radius:22px;box-shadow:0 40px 90px -24px rgba(14,20,48,.55),0 0 0 1px rgba(18,26,58,.06);overflow:hidden;animation:aim-pop .26s var(--ease) backwards;display:flex;flex-direction:column;max-height:70vh}
+.cmdk-input{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);color:var(--muted)}
+.cmdk-input input{border:0!important;box-shadow:none!important;background:transparent!important;padding:6px 0!important;font-size:16.5px;font-weight:500;color:var(--ink)}
+.cmdk-input input:focus,.cmdk-input input:focus-visible{outline:none!important;box-shadow:none!important}
+.cmdk-list{overflow-y:auto;padding:8px}
+.cmdk-group{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8a93b3;padding:10px 10px 4px}
+.cmdk-item{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;padding:9px 10px;border-radius:12px;cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
+.cmdk-item.on{background:var(--grad-soft);box-shadow:inset 0 0 0 1px rgba(67,97,238,.16)}
+.cmdk-ico{width:30px;height:30px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:#f2f4fb;color:var(--brand);flex-shrink:0}
+.cmdk-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.cmdk-l{font-weight:650;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmdk-h{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmdk-go{color:var(--brand);opacity:0;transition:opacity .15s,transform .15s}
+.cmdk-item.on .cmdk-go{opacity:1;transform:translateX(2px)}
+.cmdk-foot{display:flex;gap:16px;padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);background:#fafbfe;flex-wrap:wrap}
+.cmdk-foot kbd{margin-right:3px}
+
+/* Menu da conta */
+.acct{position:relative}
+.acct-btn{border:0;cursor:pointer;font-family:var(--font)}
+.acct-menu{position:absolute;right:0;top:calc(100% + 10px);width:270px;background:#fff;border-radius:18px;box-shadow:0 30px 70px -20px rgba(14,20,48,.45),0 0 0 1px rgba(18,26,58,.06);padding:8px;z-index:300;animation:aim-pop .22s var(--ease) backwards;transform-origin:top right}
+.acct-head{display:flex;gap:10px;align-items:center;padding:10px 10px 12px;border-bottom:1px solid var(--line-2);margin-bottom:6px}
+.acct-name{font-weight:750;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct-role{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct-menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:10px;border-radius:11px;font:inherit;font-size:14px;font-weight:600;color:var(--ink-2);cursor:pointer;text-align:left}
+.acct-menu button:hover{background:#f4f6fc;color:var(--ink)}
+.acct-menu button kbd{margin-left:auto}
+.acct-menu button.danger{color:#be123c}.acct-menu button.danger:hover{background:#fff1f2}
+.acct-sep{height:1px;background:var(--line-2);margin:6px 4px}
+
+/* Barra inferior (telemóvel) */
+.bottom-nav{display:none}
+.nav-item .badge.amber{background:linear-gradient(135deg,#fbbf24,#f59e0b);box-shadow:0 2px 8px -2px rgba(245,158,11,.6)}
+
+/* Estados vazios */
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:34px 16px}
+.empty-sm{padding:18px 10px}
+.empty-ico{width:58px;height:58px;border-radius:18px;display:inline-flex;align-items:center;justify-content:center;color:var(--brand);background:var(--grad-soft);box-shadow:inset 0 0 0 1px rgba(67,97,238,.14),0 12px 24px -14px rgba(67,97,238,.5);margin-bottom:12px}
+.empty-sm .empty-ico{width:44px;height:44px;border-radius:14px;margin-bottom:8px}
+.empty-t{font-weight:750;font-size:15.5px;color:var(--ink);letter-spacing:-.01em}
+.empty-x{font-size:13.5px;color:var(--muted);margin-top:4px;max-width:420px;line-height:1.5}
+
+/* Ícones de módulo, registos e página pública */
+.mod-ico{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:14px;color:var(--mc);background:var(--mc);background:color-mix(in srgb,var(--mc) 13%,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mc) 20%,transparent)}
+.day-ico{color:var(--brand)}
+.feature-card .fi{width:52px;height:52px;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;font-size:0;color:#fff;background:linear-gradient(135deg,rgba(111,163,242,.35),rgba(227,138,214,.35));border:1px solid rgba(255,255,255,.18)}
+.land-ico{width:52px;height:52px;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;background:linear-gradient(135deg,#4361EE,#E38AD6);box-shadow:0 12px 26px -12px rgba(227,138,214,.8)}
+.landing{position:relative;overflow:hidden;isolation:isolate}
+.landing::before{content:'';position:absolute;inset:-10% -20% auto -20%;height:1100px;z-index:-1;pointer-events:none;
+  background:radial-gradient(420px 320px at 25% 30%,rgba(67,97,238,.45),transparent 70%),radial-gradient(380px 300px at 75% 20%,rgba(229,139,211,.38),transparent 70%),radial-gradient(360px 280px at 55% 65%,rgba(109,76,224,.35),transparent 70%);
+  filter:blur(20px);animation:aim-drift 22s ease-in-out infinite alternate}
+@keyframes aim-drift{0%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(4%,3%,0) rotate(6deg)}100%{transform:translate3d(-4%,-2%,0) rotate(-5deg)}}
+
+/* Pesquisa com lupa */
+.search-input{padding-left:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a93b3' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7.5'/%3E%3Cpath d='m20.5 20.5-4.2-4.2'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:13px center!important}
+
+/* Caixas de seleção e opções próprias */
+input[type=checkbox],input[type=radio]{appearance:none;-webkit-appearance:none;width:20px;height:20px;border:1.6px solid #c5cce2;background:#fff;border-radius:6px;display:inline-block;vertical-align:middle;cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s;flex:0 0 auto;padding:0;margin:0}
+input[type=radio]{border-radius:50%}
+input[type=checkbox]:hover,input[type=radio]:hover{border-color:#8f9ef0}
+input[type=checkbox]:checked{border-color:transparent;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.2 4.2L19 7'/%3E%3C/svg%3E") center/13px no-repeat,linear-gradient(135deg,#4361EE,#6D4CE0);box-shadow:0 4px 10px -4px rgba(67,97,238,.7)}
+input[type=radio]:checked{border:6px solid var(--brand);background:#fff}
+input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:2.5px solid rgba(67,97,238,.45);outline-offset:2px}
+
+/* Gráfico de evolução */
+.chart-line{stroke-dasharray:1;stroke-dashoffset:0;animation:aim-draw 1.3s var(--ease) .1s backwards}
+@keyframes aim-draw{from{stroke-dashoffset:1}}
+.chart-area{animation:aim-fadein .9s ease .5s backwards}
+.chart-pt{transform-box:fill-box;transform-origin:center;animation:aim-pop-pt .4s var(--ease) backwards}
+@keyframes aim-pop-pt{from{transform:scale(0)}to{transform:none}}
+.chart-halo{transform-box:fill-box;transform-origin:center;animation:aim-halo 2.4s ease-in-out infinite}
+@keyframes aim-halo{0%,100%{transform:scale(1);opacity:.16}50%{transform:scale(1.35);opacity:.06}}
+.chart-tip{position:absolute;transform:translate(-50%,calc(-100% - 16px));background:rgba(18,26,58,.95);color:#fff;font-size:12px;padding:8px 12px;border-radius:11px;white-space:nowrap;pointer-events:none;box-shadow:0 16px 36px -14px rgba(14,20,48,.6);backdrop-filter:blur(8px)}
+
+/* PIN */
+.lock-time{font-size:58px;font-weight:800;letter-spacing:-.05em;line-height:1;background:linear-gradient(135deg,#16224f,#4361EE 60%,#6D4CE0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-variant-numeric:tabular-nums}
+.lock-date{font-size:14px;font-weight:600;color:var(--muted);margin-top:6px}
+.pin-dots.shake{animation:aim-shake .45s cubic-bezier(.36,.07,.19,.97) both}
+.pin-dots span{transition:background .15s,transform .15s}.pin-dots span.on{transform:scale(1.12)}
+@keyframes aim-shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}
+
+/* Calendário, avisos, avatares, tipografia */
+.cal-event{border-left:3px solid currentColor;padding-left:6px!important}
+.notice{border-left-width:4px!important}
+.avatar:not(img){background-image:linear-gradient(145deg,rgba(255,255,255,.24),rgba(255,255,255,0) 48%,rgba(0,0,0,.12))!important}
+.page h2{font-size:25px!important}
+.profile-hero h2{font-size:25px!important}
+.close-btn svg{display:block}
+.btn svg{flex-shrink:0}
+
+@media(max-width:860px){
+  .page h2{font-size:21px!important}
+  .profile-hero h2{font-size:21px!important}
+  .search-label,.search-btn kbd{display:none}
+  .search-btn{width:38px;padding:0;justify-content:center}
+  .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:90;background:rgba(255,255,255,.88);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid rgba(18,26,58,.07);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px -18px rgba(18,26,58,.35)}
+  .bn-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;font:inherit;font-size:11px;font-weight:650;color:#7c86a8;padding:6px 0 4px;border-radius:14px;cursor:pointer;transition:color .15s}
+  .bn-item.on{color:var(--brand)}
+  .bn-ico{position:relative;width:46px;height:30px;border-radius:15px;display:inline-flex;align-items:center;justify-content:center;transition:background .2s}
+  .bn-item.on .bn-ico{background:var(--grad-soft);box-shadow:inset 0 0 0 1px rgba(67,97,238,.14)}
+  .bn-badge{position:absolute;top:-3px;right:2px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:linear-gradient(135deg,#f472b6,#e11d48);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+  .main{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  .toast-host{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .modal::before{content:'';display:block;width:42px;height:5px;border-radius:5px;background:#dfe3ef;margin:-8px auto 12px}
+  .cmdk-overlay{padding:10px 10px 10px;align-items:flex-start}
+  .cmdk{max-height:80vh;border-radius:20px}
+  .cmdk-foot{display:none}
+  .client-list{display:flex;flex-direction:column;gap:2px}
+  .lock-time{font-size:52px}
+}
+.client-card{display:flex;align-items:center;gap:12px;padding:12px 6px;border-bottom:1px solid var(--line-2);cursor:pointer;border-radius:12px;transition:background .15s}
+.client-card:last-child{border-bottom:0}
+.client-card:active{background:#f4f6fd}
+.client-card .name-link{font-size:15px;font-weight:700}
+.client-sub{font-size:12.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.client-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.client-tags .badge{font-size:11px;padding:2px 8px;display:inline-flex;align-items:center}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.btn{justify-content:center}
+input[type=checkbox]:not(.switch),input[type=radio]{width:20px!important;height:20px!important}
+input.switch{width:46px!important;height:28px!important;border-radius:999px!important;border:0!important;cursor:pointer;
+  background:radial-gradient(circle at 14px 50%,#fff 9.5px,transparent 10.5px),#d5dbea!important;box-shadow:inset 0 1px 3px rgba(18,26,58,.18)!important;transition:background .2s!important}
+input.switch:checked{background:radial-gradient(circle at calc(100% - 14px) 50%,#fff 9.5px,transparent 10.5px),linear-gradient(135deg,#4361EE,#6D4CE0)!important;box-shadow:0 6px 14px -6px rgba(67,97,238,.75)!important}
+.pricing-features li .check,.pricing-features li .cross{display:inline-flex}
+@media(max-width:860px){
+  .ring{width:34px;height:34px;top:12px;right:12px}
+  .notice{flex-wrap:wrap}
+  .notice-act{flex-direction:row!important;width:100%;justify-content:flex-end;padding-left:56px}
+}
+
+.btn{white-space:nowrap}
 </style>
 </head>
 <body>
-<div id="root"><div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#16224f,#4f3c94);color:#fff;font-family:'Segoe UI',sans-serif"><div style="font-size:26px;font-weight:800">Age in Move</div><div style="color:#E9A6D6;font-style:italic;margin-top:4px">idade em movimento</div><div style="margin-top:18px;font-size:13px;color:#b8c6f5">A carregar a plataforma…</div></div></div>
+<div id="root"><div class="boot"><div class="boot-glow"></div><img class="boot-logo" src="icons/icon-192.png" alt="" width="84" height="84"/><div class="boot-name">Age in Move</div><div class="boot-slogan">idade em movimento</div><div class="boot-bar"><span></span></div><div class="boot-hint">A preparar a sua plataforma…</div></div></div>
 <script type="text/babel">
 const {useState,useEffect,useContext,createContext,useCallback}=React;
 
@@ -940,7 +1123,7 @@ function StoreProvider({children}){
     const id=nextId(patients);
     const t=todayISO();
     const created=withRisk({...data,id,initials:initialsOf(data.name),avatar:AVATAR_COLORS[id%AVATAR_COLORS.length],createdAt:t,status:'active',statusHistory:[{status:'active',date:t,note:'Abertura do processo'}]});
-    setPatients(ps=>[...ps,created]);
+    setPatients(ps=>[...ps,created]);toast('Cliente criado');
     return created;
   };
   const updatePatient=(id,patch)=>{
@@ -954,6 +1137,7 @@ function StoreProvider({children}){
   };
   const setPatientStatus=(id,status,{date,note,discharge}={})=>{
     const d=date||todayISO();
+    toast(status==='active'?'Processo reaberto':status==='discharged'?'Alta registada':'Estado do processo atualizado');
     setPatients(ps=>ps.map(p=>{
       if(p.id!==id)return p;
       const n={...p,status,statusDate:d,statusHistory:[...(p.statusHistory||[{status:'active',date:p.createdAt||d,note:'Abertura do processo'}]),{status,date:d,note:note||''}]};
@@ -962,6 +1146,7 @@ function StoreProvider({children}){
     }));
   };
   const deletePatient=id=>{
+    toast('Processo apagado','info');
     setPatients(ps=>ps.filter(p=>p.id!==id));
     setGroups(gs=>gs.map(g=>({...g,patientIds:g.patientIds.filter(x=>x!==id)})));
     setSessions(ss=>ss.filter(s=>s.patientId!==id));
@@ -970,7 +1155,7 @@ function StoreProvider({children}){
   };
   const addSession=s=>{
     const id=nextId(sessions);
-    setSessions(ss=>[...ss,{...s,id}]);
+    setSessions(ss=>[...ss,{...s,id}]);toast(sessionStatus(s)==='missed'?'Falta registada':sessionStatus(s)==='cancelled'?'Cancelamento registado':'Sessão registada');
     if(s.eventId)setEvents(es=>es.map(e=>e.id===s.eventId?{...e,done:sessionStatus(s),sessionId:id}:e));
     return id;
   };
@@ -989,6 +1174,7 @@ function StoreProvider({children}){
     const created=entries.map(([scale,value])=>({id:id++,patientId,date,scale,value,notes,...(details&&details[scale]?details[scale]:{})}));
     const next=[...assessments,...created];
     setAssessments(next);syncScores(patientId,next);
+    toast(created.length>1?'Avaliação guardada':`${SCALES[created[0].scale]?SCALES[created[0].scale].name:'Escala'} guardada`);
     return created;
   };
   const updateAssessment=(id,patch)=>{
@@ -1013,20 +1199,20 @@ function StoreProvider({children}){
       status:a.present?'done':'missed',reason:a.present?'':(a.reason||'Falta à sessão de grupo'),moduleId:group.type==='fisico'?7:1,duration:a.present?+duration||0:0,
       exercises:a.present?1:0,otherExercises:a.present?`Sessão de grupo: ${group.name}${theme?' — '+theme:''}`:'',performance:a.performance||'Bom',
       soap:{s:'',o:a.note||'',a:'',p:''},notes:notes||'',incidents:a.incident?[a.incident]:[],incidentNotes:a.incident?(a.note||''):''}));
-    setSessions(ss=>[...ss,...list]);
+    setSessions(ss=>[...ss,...list]);toast('Sessão de grupo registada');
     if(eventId)setEvents(es=>es.map(e=>e.id===eventId?{...e,done:'done',groupSessionId:gsid}:e));
     return gsid;
   };
   // ─── Registo diário e avisos ───
-  const addRecord=r=>setRecords(rs=>[...rs,{...r,id:nextId(rs)}]);
-  const deleteRecord=id=>setRecords(rs=>rs.filter(r=>r.id!==id));
-  const addNote=n=>setNotes(ns=>[...ns,{...n,id:nextId(ns)}]);
+  const addRecord=r=>{setRecords(rs=>[...rs,{...r,id:nextId(rs)}]);toast(r.status==='done'?'Atividade registada':'Registado como não feita');};
+  const deleteRecord=id=>{setRecords(rs=>rs.filter(r=>r.id!==id));toast('Registo anulado','info');};
+  const addNote=n=>{setNotes(ns=>[...ns,{...n,id:nextId(ns)}]);toast('Comunicação guardada');};
   const deleteNote=id=>setNotes(ns=>ns.filter(n=>n.id!==id));
   const ackNotice=key=>setAcks(a=>({...a,[key]:new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16)}));
   const unackNotice=key=>setAcks(a=>{const n={...a};delete n[key];return n;});
-  const saveCustomScale=cs=>setCustomScales(l=>l.some(x=>x.id===cs.id)?l.map(x=>x.id===cs.id?cs:x):[...l,cs]);
+  const saveCustomScale=cs=>(toast('Escala guardada'),setCustomScales)(l=>l.some(x=>x.id===cs.id)?l.map(x=>x.id===cs.id?cs:x):[...l,cs]);
   const deleteCustomScale=id=>setCustomScales(l=>l.filter(x=>x.id!==id));
-  const addEvents=list=>{let id=Date.now();setEvents(es=>[...es,...list.map(e=>({...e,id:id++}))]);};
+  const addEvents=list=>{let id=Date.now();setEvents(es=>[...es,...list.map(e=>({...e,id:id++}))]);toast(list.length>1?`${list.length} eventos criados`:'Evento criado');};
   const updateEvent=(id,patch)=>setEvents(es=>es.map(e=>e.id===id?{...e,...patch}:e));
 
   const exportData=()=>({app:'age-in-move',version:1,exportedAt:new Date().toISOString(),data:{patients,sessions,assessments,events,posts,profile,prefs,groups,records,notes,acks,customScales}});
@@ -1035,6 +1221,7 @@ function StoreProvider({children}){
     if(!d||json.app!=='age-in-move') throw new Error('Ficheiro não reconhecido como backup Age in Move.');
     ['patients','sessions','assessments','events','posts','groups','records','notes','customScales'].forEach(k=>{if(d[k]!=null&&!Array.isArray(d[k]))throw new Error(`Campo "${k}" inválido.`);});
     STORE_KEYS.forEach(k=>{if(d[k]!=null)setters[k](d[k]);});
+    toast('Backup importado');
   };
   const resetDemo=()=>STORE_KEYS.forEach(k=>setters[k](SEED[k]()));
   const clearAll=()=>{['patients','sessions','assessments','events','groups','records','notes'].forEach(k=>setters[k]([]));setAcks({});setPosts(SEED.posts());};
@@ -1177,7 +1364,7 @@ function buildExBlock(ex, mod, num, c, cbg){
       <div class="info-text">${ex.cognitive}</div>
     </div>
   </div>
-  ${ex.instructions?`<div class="instr-box"><div class="instr-label">📋 Instruções de Aplicação</div><div class="instr-text">${ex.instructions}</div></div>`:''}
+  ${ex.instructions?`<div class="instr-box"><div class="instr-label">Instruções de aplicação</div><div class="instr-text">${ex.instructions}</div></div>`:''}
   <div class="simple-box">
     <div class="simple-label">🟢 VERSÃO SIMPLES (clientes com menor capacidade funcional)</div>
     <div class="simple-text">${v.s}</div>
@@ -1300,7 +1487,7 @@ body{font-family:Arial,sans-serif;color:#1a202c;font-size:10pt;line-height:1.5;b
 <div class="no-print">
   <span style="flex:1">📄 <strong>Age in Move</strong> — ${mod.name} &nbsp;·&nbsp; Prima <strong>Ctrl+P</strong> ou o botão para guardar como PDF</span>
   <button onclick="window.print()" style="background:#4361EE;color:#fff;border:none;padding:7px 18px;border-radius:6px;cursor:pointer;font-weight:700;font-size:13px">🖨 Imprimir / Guardar PDF</button>
-  <button onclick="window.close()" style="background:#475569;color:#fff;border:none;padding:7px 12px;border-radius:6px;cursor:pointer">✕</button>
+  <button onclick="window.close()" style="background:#475569;color:#fff;border:none;padding:7px 12px;border-radius:6px;cursor:pointer"><Icon name="x" size={15}/></button>
 </div>
 <div class="page-wrap">
 <div class="cover">
@@ -2126,7 +2313,7 @@ body{font-family:Arial,sans-serif;color:#1a202c;font-size:10.5pt;line-height:1.5
 <div class="no-print">
   <span style="flex:1">📄 Ficha: <strong>${ex.name}</strong></span>
   <button onclick="window.print()" style="background:#4361EE;color:#fff;border:none;padding:7px 18px;border-radius:6px;cursor:pointer;font-weight:700">🖨 Imprimir / PDF</button>
-  <button onclick="window.close()" style="background:#475569;color:#fff;border:none;padding:7px 12px;border-radius:6px;cursor:pointer">✕</button>
+  <button onclick="window.close()" style="background:#475569;color:#fff;border:none;padding:7px 12px;border-radius:6px;cursor:pointer"><Icon name="x" size={15}/></button>
 </div>
 <div class="wrap">
   <div class="hdr">
@@ -2362,14 +2549,14 @@ function MovementTest({onExit,onEnter}){
             <div style={{fontWeight:800,fontSize:16,marginBottom:6}}>E agora?</div>
             <p style={{fontSize:14.5,color:'#334155',lineHeight:1.6,marginBottom:12}}>Força, equilíbrio, marcha e memória treinam-se em qualquer idade. Um profissional pode fazer uma avaliação completa e preparar um plano de exercício físico e estimulação cognitiva à sua medida.</p>
             <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-              <button className="btn btn-primary" onClick={pdf}>📄 Guardar resultado (PDF)</button>
+              <button className="btn btn-primary" onClick={pdf}><Icon name="file" size={15}/> Guardar resultado (PDF)</button>
               <button className="btn btn-secondary" onClick={()=>{setSt(s=>({...s,chair:'',balance:'',bal1:'',bal2:'',gait:'',recallText:'',recall:[],falls:'',fear:'',words:[...MT_WORDS].sort(()=>Math.random()-.5).slice(0,5)}));setStep(1);}}>Repetir o teste</button>
               <button className="btn btn-secondary" onClick={onEnter}>Sou profissional — entrar na plataforma</button>
             </div>
           </div>
           <p style={{fontSize:12,color:'#94a3b8',lineHeight:1.6}}>Este teste é indicativo e não substitui uma avaliação por um profissional de saúde. Referências: Rikli & Jones, Senior Fitness Test (2013); Springer et al., J Geriatr Phys Ther (2007); Bohannon & Andrews, Physiotherapy (2011); Vellas et al., J Am Geriatr Soc (1997). Valores de referência aproximados.</p>
         </>)}
-        {step>0&&step<8&&<button className="btn btn-secondary btn-sm" style={{marginTop:12}} onClick={back}>← Voltar</button>}
+        {step>0&&step<8&&<button className="btn btn-secondary btn-sm" style={{marginTop:12}} onClick={back}><Icon name="back" size={15}/> Voltar</button>}
       </div>
     </div>
   );
@@ -2416,7 +2603,7 @@ function LandingPage({onEnter,onTest}){
         {/* CTAs */}
         <div style={{display:'flex',gap:12,justifyContent:'center',flexWrap:'wrap'}}>
           <button className="btn btn-primary" style={{fontSize:16,padding:'13px 32px',borderRadius:12,fontWeight:700,boxShadow:'0 4px 20px rgba(37,99,235,.4)'}} onClick={onEnter}>
-            Começar Gratuitamente →
+            Começar gratuitamente <Icon name="arrow" size={17}/>
           </button>
           <button className="btn btn-secondary" style={{fontSize:16,padding:'13px 28px',borderRadius:12,background:'rgba(255,255,255,.08)',color:'#e2e8f0',border:'1px solid rgba(255,255,255,.15)'}} onClick={onTest}>
             Fazer o teste grátis
@@ -2424,21 +2611,21 @@ function LandingPage({onEnter,onTest}){
         </div>
         {/* Teste público */}
         <div onClick={onTest} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter')onTest();}} style={{margin:'32px auto 0',maxWidth:560,display:'flex',gap:14,alignItems:'center',textAlign:'left',background:'rgba(255,255,255,.08)',border:'1px solid rgba(233,166,214,.45)',borderRadius:16,padding:'14px 18px',cursor:'pointer'}}>
-          <div style={{fontSize:34}}>⏱️</div>
+          <span className="land-ico"><Icon name="clock" size={24}/></span>
           <div style={{flex:1}}><div style={{fontWeight:800,fontSize:17,color:'#fff'}}>Qual é a sua idade em movimento?</div><div style={{fontSize:14,color:'#cfd6f7'}}>Teste grátis de 5 minutos: força, equilíbrio, marcha e memória, comparados com a sua idade.</div></div>
-          <div style={{color:'#E9A6D6',fontWeight:800,fontSize:22}}>→</div>
+          <span style={{color:'#E9A6D6',display:'inline-flex'}}><Icon name="arrow" size={22}/></span>
         </div>
 
         {/* Trust badges */}
         <div style={{marginTop:44,display:'flex',gap:0,justifyContent:'center',flexWrap:'wrap'}}>
           {[
-            {icon:'🏃',label:'40+ Protocolos Físicos'},
-            {icon:'🧠',label:'40+ Exercícios Cognitivos'},
-            {icon:'📊',label:'MMSE · MoCA · Barthel'},
-            {icon:'🏆',label:'Evidência Nível I'},
+            {icon:'footprints',label:'40+ Protocolos Físicos'},
+            {icon:'brain',label:'40+ Exercícios Cognitivos'},
+            {icon:'scales',label:'MMSE · MoCA · Barthel'},
+            {icon:'shield',label:'Evidência Nível I'},
           ].map((b,i)=>(
             <div key={b.label} style={{display:'flex',alignItems:'center',gap:6,padding:'8px 18px',borderLeft:i>0?'1px solid rgba(255,255,255,.1)':'none',color:'#94a3b8',fontSize:13}}>
-              <span style={{fontSize:15}}>{b.icon}</span>
+              <Icon name={b.icon} size={15}/>
               <span>{b.label}</span>
             </div>
           ))}
@@ -2446,12 +2633,12 @@ function LandingPage({onEnter,onTest}){
       </div>
       <div className="landing-features">
         {[
-          {icon:'🏃',title:'Movimento é Vida',desc:'11 módulos de exercício físico e estimulação cognitiva — equilíbrio, força, aeróbico, memória, linguagem e funções executivas. Tudo num só lugar.'},
-          {icon:'📊',title:'Clínica com Números',desc:'Avaliações MMSE, MoCA, GDS e Barthel integradas. Dashboards de evolução, alertas de declínio e relatórios automáticos em PDF.'},
-          {icon:'👥',title:'O Cliente no Centro',desc:'Historial clínico completo, cuidadores registados, plano terapêutico personalizado e fichas de exercício para cada sessão.'},
+          {icon:'footprints',title:'Movimento é Vida',desc:'11 módulos de exercício físico e estimulação cognitiva — equilíbrio, força, aeróbico, memória, linguagem e funções executivas. Tudo num só lugar.'},
+          {icon:'activity',title:'Clínica com Números',desc:'Avaliações MMSE, MoCA, GDS e Barthel integradas. Dashboards de evolução, alertas de declínio e relatórios automáticos em PDF.'},
+          {icon:'patients',title:'O Cliente no Centro',desc:'Historial clínico completo, cuidadores registados, plano terapêutico personalizado e fichas de exercício para cada sessão.'},
         ].map(f=>(
           <div className="feature-card" key={f.title}>
-            <div className="fi">{f.icon}</div>
+            <div className="fi"><Icon name={f.icon} size={24}/></div>
             <h3>{f.title}</h3>
             <p>{f.desc}</p>
           </div>
@@ -2465,7 +2652,7 @@ function LandingPage({onEnter,onTest}){
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:14}}>
           {PATHWAYS.map(pw=>{const slug={avc:'avc',parkinson:'parkinson',dcl:'demencia',quedas:'quedas',depressao:'depressao'}[pw.id];return(
             <a key={pw.id} href={`condicoes/${slug}.html`} style={{display:'block',background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.12)',borderRadius:16,padding:'18px 18px',color:'#fff',textDecoration:'none'}}>
-              <div style={{fontSize:28,marginBottom:6}}>{pw.icon}</div>
+              <span className="land-ico" style={{width:44,height:44,borderRadius:14,marginBottom:12}}><Icon name={PW_ICON[pw.id]||'sparkles'} size={20}/></span>
               <div style={{fontWeight:800,fontSize:17,marginBottom:4}}>{pw.name}</div>
               <div style={{fontSize:13.5,color:'#b8c6f5',lineHeight:1.5}}>{pw.about}</div>
               <div style={{fontSize:13,color:'#E9A6D6',marginTop:8,fontWeight:700}}>Saber mais →</div>
@@ -2487,15 +2674,15 @@ function LandingPage({onEnter,onTest}){
             </div>
             <p className="pricing-desc">Ideal para explorar a plataforma ou para uso ocasional em contexto académico.</p>
             <ul className="pricing-features">
-              <li><span className="check">✓</span> Até 3 clientes ativos</li>
-              <li><span className="check">✓</span> 2 módulos de estimulação</li>
-              <li><span className="check">✓</span> Avaliações MMSE e GDS</li>
-              <li><span className="check">✓</span> Fichas de exercício (PDF)</li>
-              <li><span className="check">✓</span> Acesso ao Fórum Clínico</li>
-              <li><span className="cross">✗</span> Relatórios clínicos automáticos</li>
-              <li><span className="cross">✗</span> Calendário e agendamento</li>
-              <li><span className="cross">✗</span> Exportação de dados</li>
-              <li><span className="cross">✗</span> Suporte prioritário</li>
+              <li><span className="check"><Icon name="tick" size={15} stroke={2.4}/></span> Até 3 clientes ativos</li>
+              <li><span className="check"><Icon name="tick" size={15} stroke={2.4}/></span> 2 módulos de estimulação</li>
+              <li><span className="check"><Icon name="tick" size={15} stroke={2.4}/></span> Avaliações MMSE e GDS</li>
+              <li><span className="check"><Icon name="tick" size={15} stroke={2.4}/></span> Fichas de exercício (PDF)</li>
+              <li><span className="check"><Icon name="tick" size={15} stroke={2.4}/></span> Acesso ao Fórum Clínico</li>
+              <li><span className="cross"><Icon name="x" size={15} stroke={2.4}/></span> Relatórios clínicos automáticos</li>
+              <li><span className="cross"><Icon name="x" size={15} stroke={2.4}/></span> Calendário e agendamento</li>
+              <li><span className="cross"><Icon name="x" size={15} stroke={2.4}/></span> Exportação de dados</li>
+              <li><span className="cross"><Icon name="x" size={15} stroke={2.4}/></span> Suporte prioritário</li>
             </ul>
             <button className="btn btn-outline-white" style={{width:'100%',justifyContent:'center',padding:'11px'}} onClick={onEnter}>Começar Gratuitamente</button>
           </div>
@@ -2510,15 +2697,15 @@ function LandingPage({onEnter,onTest}){
             </div>
             <p className="pricing-desc">Para terapeutas em prática clínica individual. Tudo o que precisa para acompanhamento rigoroso.</p>
             <ul className="pricing-features">
-              <li><span className="check">✓</span> Clientes ilimitados</li>
-              <li><span className="check">✓</span> 6 módulos completos (40 exercícios)</li>
-              <li><span className="check">✓</span> Todas as escalas (MMSE, MoCA, GDS, Barthel)</li>
-              <li><span className="check">✓</span> Relatórios clínicos automáticos em PDF</li>
-              <li><span className="check">✓</span> Calendário e agendamento de sessões</li>
-              <li><span className="check">✓</span> Exportação de dados (CSV/PDF)</li>
-              <li><span className="check">✓</span> Alertas de declínio cognitivo</li>
-              <li><span className="check">✓</span> Histórico clínico completo</li>
-              <li><span className="check">✓</span> Suporte por email (48h)</li>
+              <li><span className="check"><Icon name="tick" size={15} stroke={2.4}/></span> Clientes ilimitados</li>
+              <li><span className="check"><Icon name="tick" size={15} stroke={2.4}/></span> 6 módulos completos (40 exercícios)</li>
+              <li><span className="check"><Icon name="tick" size={15} stroke={2.4}/></span> Todas as escalas (MMSE, MoCA, GDS, Barthel)</li>
+              <li><span className="check"><Icon name="tick" size={15} stroke={2.4}/></span> Relatórios clínicos automáticos em PDF</li>
+              <li><span className="check"><Icon name="tick" size={15} stroke={2.4}/></span> Calendário e agendamento de sessões</li>
+              <li><span className="check"><Icon name="tick" size={15} stroke={2.4}/></span> Exportação de dados (CSV/PDF)</li>
+              <li><span className="check"><Icon name="tick" size={15} stroke={2.4}/></span> Alertas de declínio cognitivo</li>
+              <li><span className="check"><Icon name="tick" size={15} stroke={2.4}/></span> Histórico clínico completo</li>
+              <li><span className="check"><Icon name="tick" size={15} stroke={2.4}/></span> Suporte por email (48h)</li>
             </ul>
             <button className="btn btn-primary" style={{width:'100%',justifyContent:'center',padding:'11px',fontSize:15}} onClick={onEnter}>Experimentar 30 dias grátis</button>
           </div>
@@ -2532,15 +2719,15 @@ function LandingPage({onEnter,onTest}){
             </div>
             <p className="pricing-desc">Para clínicas, centros de dia, IPSS e equipas multidisciplinares com múltiplos terapeutas.</p>
             <ul className="pricing-features">
-              <li><span className="check">✓</span> Até 10 terapeutas na equipa</li>
-              <li><span className="check">✓</span> Clientes partilhados entre equipa</li>
-              <li><span className="check">✓</span> Dashboard de gestão institucional</li>
-              <li><span className="check">✓</span> Módulos personalizáveis</li>
-              <li><span className="check">✓</span> Relatórios agregados por equipa</li>
-              <li><span className="check">✓</span> Integração com sistemas de saúde</li>
-              <li><span className="check">✓</span> Formação inicial incluída (2h)</li>
-              <li><span className="check">✓</span> Suporte telefónico prioritário</li>
-              <li><span className="check">✓</span> Faturação mensal ou anual (−20%)</li>
+              <li><span className="check"><Icon name="tick" size={15} stroke={2.4}/></span> Até 10 terapeutas na equipa</li>
+              <li><span className="check"><Icon name="tick" size={15} stroke={2.4}/></span> Clientes partilhados entre equipa</li>
+              <li><span className="check"><Icon name="tick" size={15} stroke={2.4}/></span> Dashboard de gestão institucional</li>
+              <li><span className="check"><Icon name="tick" size={15} stroke={2.4}/></span> Módulos personalizáveis</li>
+              <li><span className="check"><Icon name="tick" size={15} stroke={2.4}/></span> Relatórios agregados por equipa</li>
+              <li><span className="check"><Icon name="tick" size={15} stroke={2.4}/></span> Integração com sistemas de saúde</li>
+              <li><span className="check"><Icon name="tick" size={15} stroke={2.4}/></span> Formação inicial incluída (2h)</li>
+              <li><span className="check"><Icon name="tick" size={15} stroke={2.4}/></span> Suporte telefónico prioritário</li>
+              <li><span className="check"><Icon name="tick" size={15} stroke={2.4}/></span> Faturação mensal ou anual (−20%)</li>
             </ul>
             <button className="btn btn-outline-white" style={{width:'100%',justifyContent:'center',padding:'11px'}} onClick={onEnter}>Falar com a Equipa</button>
           </div>
@@ -2627,7 +2814,7 @@ function PhotoField({value,onChange}){
   return(
     <div style={{display:'flex',gap:14,alignItems:'center',marginBottom:14,flexWrap:'wrap'}}>
       {value?<img src={value} alt="Fotografia do cliente" style={{width:72,height:72,borderRadius:'50%',objectFit:'cover',border:'3px solid #e0e7ff'}}/>
-        :<div style={{width:72,height:72,borderRadius:'50%',background:'#eef2ff',display:'flex',alignItems:'center',justifyContent:'center',fontSize:28}}>📷</div>}
+        :<div style={{width:72,height:72,borderRadius:'50%',background:'#eef2ff',display:'flex',alignItems:'center',justifyContent:'center',color:'#4361EE'}}><Icon name="camera" size={26}/></div>}
       <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
         <button type="button" className="btn btn-sm btn-secondary" onClick={()=>ref.current&&ref.current.click()}>{value?'Mudar fotografia':'Adicionar fotografia'}</button>
         {value&&<button type="button" className="btn btn-sm btn-secondary" onClick={()=>onChange('')}>Retirar</button>}
@@ -2649,7 +2836,7 @@ function planDueOn(patient,iso){
   if(!isActive(patient)) return [];
   return (patient.plan||[]).filter(it=>findExercise(it.exId)&&(FREQ_DAYS[it.frequency]||FREQ_DAYS.weekly).includes(dowOf(iso)));
 }
-const exIcon=exId=>{const f=findExercise(exId);if(!f)return '✳️';return f.mod.icon||(f.mod.type==='cognitive'?'🧠':'🏃');};
+const exIcon=exId=>{const f=findExercise(exId);return <Icon name={f?modIconName(f.mod):'sparkles'} size={17}/>;};
 const NOT_DONE_REASONS=['Recusou','Ausente','Indisposto / com dor','Sem tempo','Outro'];
 const HEART_LABEL={1:'Pouca participação',2:'Participação razoável',3:'Muita participação'};
 const Hearts=({n,size=15})=><span aria-label={HEART_LABEL[n]||'Sem avaliação'} title={HEART_LABEL[n]||''} style={{fontSize:size,letterSpacing:1,color:'#e11d74'}}>{[1,2,3].map(i=>i<=(n||0)?'♥':'♡').join('')}</span>;
@@ -2675,8 +2862,8 @@ function RecordForm({label,onSave,onCancel,initial}){
   return(
     <div style={{background:'#f8faff',border:'1px solid #e0e7ff',borderRadius:12,padding:12,marginTop:8}}>
       <div style={{display:'flex',gap:8,marginBottom:10,flexWrap:'wrap'}}>
-        <button type="button" className={`btn btn-sm ${status==='done'?'btn-primary':'btn-secondary'}`} onClick={()=>setStatus('done')}>✓ Fez</button>
-        <button type="button" className={`btn btn-sm ${status==='notdone'?'btn-danger':'btn-secondary'}`} onClick={()=>setStatus('notdone')}>✗ Não fez</button>
+        <button type="button" className={`btn btn-sm ${status==='done'?'btn-primary':'btn-secondary'}`} onClick={()=>setStatus('done')}><Icon name="check" size={15}/> Fez</button>
+        <button type="button" className={`btn btn-sm ${status==='notdone'?'btn-danger':'btn-secondary'}`} onClick={()=>setStatus('notdone')}><Icon name="x" size={15}/> Não fez</button>
       </div>
       {status==='done'?(
         <div style={{display:'flex',gap:6,alignItems:'center',marginBottom:10,flexWrap:'wrap'}}>
@@ -2728,7 +2915,7 @@ function ClientDayModal({patient,onClose,openPatient}){
       {st.absent&&<div className="alert alert-warning">Ausente desde {fmtDate(st.absent.from)}{st.absent.to?` até ${fmtDate(st.absent.to)}`:''} — {st.absent.reason}. O plano fica suspenso.</div>}
       {st.sessionsDue.map(e=>(
         <div key={e.id} className="alert alert-info" style={{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap'}}>
-          <span style={{flex:1}}>📅 Sessão marcada {e.time?`às ${e.time}`:'para hoje'}{e.title?` — ${e.title}`:''}</span>
+          <span style={{flex:1,display:'inline-flex',gap:8,alignItems:'center',flexWrap:'wrap'}}><Icon name="calendar" size={16}/> Sessão marcada {e.time?`às ${e.time}`:'para hoje'}{e.title?` — ${e.title}`:''}</span>
           <button className="btn btn-sm btn-primary" onClick={()=>setSessFor(e)}>Registar sessão</button>
         </div>
       ))}
@@ -2738,13 +2925,13 @@ function ClientDayModal({patient,onClose,openPatient}){
         ))}
       </div>
       {tab==='todo'&&(<div>
-        {st.pending.length===0&&<p style={{fontSize:14,color:'#64748b',padding:'6px 0'}}>{st.due.length?'Tudo registado para hoje. 🎉':'Nada do plano previsto para hoje.'}</p>}
+        {st.pending.length===0&&<EmptyState compact icon={st.due.length?'check':'today'} title={st.due.length?'Tudo registado para hoje':'Nada do plano previsto para hoje'} text={st.due.length?'Bom trabalho.':'Use “+ Nova atividade” para registar algo não planeado.'}/>}
         {st.pending.map(it=>{const f=findExercise(it.exId);const k=`${it.uid}-${it.exId}`;return(
           <div key={k} style={{padding:'10px 0',borderBottom:'1px solid #eef2f7'}}>
             <div style={{display:'flex',gap:10,alignItems:'center',cursor:'pointer'}} onClick={()=>setOpen(open===k?null:k)}>
               <span className="day-ico">{exIcon(it.exId)}</span>
               <div style={{flex:1,minWidth:0}}><div style={{fontWeight:600,fontSize:14}}>{f.ex.name}</div><div style={{fontSize:12,color:'#64748b'}}>{PLAN_FREQ[it.frequency]}{it.dose?` · ${it.dose}`:''}</div></div>
-              <span style={{color:'#94a3b8',fontSize:18}}>{open===k?'▾':'›'}</span>
+              <Icon name="chev" size={18} style={{transform:`rotate(${open===k?90:0}deg)`,transition:'transform .2s',color:'#94a3b8'}}/>
             </div>
             {open===k&&<RecordForm onCancel={()=>setOpen(null)} onSave={d=>save({exId:it.exId,label:f.ex.name,planned:true},d)}/>}
           </div>);})}
@@ -2753,13 +2940,13 @@ function ClientDayModal({patient,onClose,openPatient}){
         {st.recs.length===0&&<p style={{fontSize:14,color:'#64748b',padding:'6px 0'}}>Ainda não há registos hoje.</p>}
         {[...st.recs].sort((a,b)=>(b.time||'').localeCompare(a.time||'')).map(r=>(
           <div key={r.id} style={{display:'flex',gap:10,alignItems:'flex-start',padding:'10px 0',borderBottom:'1px solid #eef2f7'}}>
-            <span className="day-ico" style={{background:r.status==='done'?'#dcfce7':'#fee2e2'}}>{r.status==='done'?'✓':'✗'}</span>
+            <span className="day-ico" style={{background:r.status==='done'?'#dcfce7':'#fee2e2',color:r.status==='done'?'#15803d':'#be123c'}}>{r.status==='done'?<Icon name="check" size={17}/>:<Icon name="x" size={17}/>}</span>
             <div style={{flex:1,minWidth:0}}>
               <div style={{fontWeight:600,fontSize:14}}>{r.label} {!r.planned&&<span className="badge badge-yellow" style={{fontSize:10.5}}>Não planeada</span>}</div>
               <div style={{fontSize:12.5,color:'#64748b'}}>{r.time} · {r.status==='done'?<Hearts n={r.hearts}/>:(r.reason||'Não fez')}</div>
-              {r.note&&<div style={{fontSize:13,color:'#334155',marginTop:2}}>💬 {r.note}</div>}
+              {r.note&&<div style={{fontSize:13,color:'#334155',marginTop:2}}><Icon name="forum" size={13} style={{verticalAlign:"-2px",color:"#8a93b3"}}/> {r.note}</div>}
             </div>
-            <button className="btn btn-sm btn-secondary" aria-label={`Anular registo de ${r.label}`} title="Anular" onClick={()=>deleteRecord(r.id)}>↶</button>
+            <button className="btn btn-sm btn-secondary" aria-label={`Anular registo de ${r.label}`} title="Anular" onClick={()=>deleteRecord(r.id)}><Icon name="undo" size={15}/></button>
           </div>
         ))}
       </div>)}
@@ -2816,7 +3003,7 @@ function TodayPage({openPatient}){
       <div style={{display:'flex',gap:14,flexWrap:'wrap',fontSize:12.5,color:'#475569',marginBottom:12}}>
         {[['#f59e0b','Por fazer hoje'],['#16a34a','Tudo feito'],['#dc2626','Alerta por ver'],['#cbd5e1','Nada previsto']].map(([c,l])=><span key={l} style={{display:'inline-flex',gap:6,alignItems:'center'}}><span style={{width:11,height:11,borderRadius:'50%',border:`3px solid ${c}`}}/>{l}</span>)}
       </div>
-      {active.length===0&&<div className="card" style={{textAlign:'center',color:'#64748b'}}>Ainda não há clientes ativos.</div>}
+      {active.length===0&&<div className="card"><EmptyState icon="today" title="Ainda não há clientes ativos" text="Quando criar clientes, aparecem aqui organizados por local."/></div>}
       {byLoc.map(([l,ps])=>ps.length>0&&(
         <div key={l||'all'} className="card">
           {l&&<div className="card-header" style={{marginBottom:6}}><div className="card-title" style={{display:"flex",gap:8,alignItems:"center"}}><span className="loc-ico"><Icon name="pin" size={15}/></span>{l}</div><span style={{fontSize:13,color:'#64748b'}}>{pl(ps.length,'cliente','clientes')}</span></div>}
@@ -2872,7 +3059,7 @@ function NewNoteModal({onClose}){
     </Modal>
   );
 }
-const NOTICE_TABS={occ:{label:'Ocorrências',color:'#dc2626',icon:'🩹'},alert:{label:'Alertas',color:'#ea580c',icon:'🔔'},com:{label:'Comunicações',color:'#0891b2',icon:'💬'}};
+const NOTICE_TABS={occ:{label:'Ocorrências',color:'#dc2626',icon:'alert'},alert:{label:'Alertas',color:'#ea580c',icon:'notices'},com:{label:'Comunicações',color:'#0891b2',icon:'forum'}};
 function NoticesPage({openPatient}){
   const store=useStore();
   const {ackNotice,unackNotice,deleteNote}=store;
@@ -2885,17 +3072,17 @@ function NoticesPage({openPatient}){
   const T=NOTICE_TABS[tab];
   const Row=({n})=>(
     <div className="notice" style={{borderColor:n.ack?'#e2e8f0':T.color}}>
-      <div style={{cursor:n.patient?'pointer':'default'}} onClick={()=>n.patient&&openPatient(n.patient.id)}>{n.patient?<Avatar p={n.patient} size={44}/>:<span className="day-ico" style={{width:44,height:44,fontSize:20}}>{T.icon}</span>}</div>
+      <div style={{cursor:n.patient?'pointer':'default'}} onClick={()=>n.patient&&openPatient(n.patient.id)}>{n.patient?<Avatar p={n.patient} size={44}/>:<span className="day-ico" style={{width:44,height:44,color:T.color}}><Icon name={T.icon} size={20}/></span>}</div>
       <div style={{flex:1,minWidth:0}}>
         <div style={{fontSize:12.5,color:'#64748b'}}>{n.patient?n.patient.name:'Geral'}{n.date?` · ${fmtDate(n.date)}${n.time?' '+n.time:''}`:''}</div>
         <div style={{fontWeight:700,fontSize:14.5,color:n.ack?'#334155':T.color}}>{n.title}{n.obs&&n.planned===false&&<span className="badge badge-yellow" style={{fontSize:10.5,marginLeft:6}}>Não planeada</span>}</div>
         {n.text&&<div style={{fontSize:13.5,color:'#334155'}}>{n.text}</div>}
         {n.ack&&<div style={{fontSize:11.5,color:'#94a3b8',marginTop:2}}>Visto em {fmtDate(n.ack.slice(0,10))} {n.ack.slice(11,16)}</div>}
       </div>
-      <div style={{display:'flex',flexDirection:'column',gap:6,alignItems:'flex-end'}}>
-        {n.ack?<button className="btn btn-sm btn-secondary" title="Voltar a marcar como por ver" onClick={()=>unackNotice(n.key)}>↶</button>
+      <div className="notice-act" style={{display:'flex',flexDirection:'column',gap:6,alignItems:'flex-end'}}>
+        {n.ack?<button className="btn btn-sm btn-secondary" title="Voltar a marcar como por ver" onClick={()=>unackNotice(n.key)}><Icon name="undo" size={15}/></button>
           :<button className="btn btn-sm btn-primary" style={{background:T.color,borderColor:T.color}} onClick={()=>ackNotice(n.key)}>{n.obs?'Lido':'Tomar conhecimento'}</button>}
-        {n.noteId&&<button className="btn btn-sm btn-secondary" aria-label="Apagar comunicação" title="Apagar" onClick={()=>{if(confirm('Apagar esta comunicação?'))deleteNote(n.noteId);}}>🗑</button>}
+        {n.noteId&&<button className="btn btn-sm btn-secondary" aria-label="Apagar comunicação" title="Apagar" onClick={()=>{if(confirm('Apagar esta comunicação?'))deleteNote(n.noteId);}}><Icon name="trash" size={15}/></button>}
       </div>
     </div>
   );
@@ -2907,11 +3094,11 @@ function NoticesPage({openPatient}){
       </div>
       <div className="tab-bar" style={{marginBottom:14}}>
         {Object.entries(NOTICE_TABS).map(([id,t])=>{const c=all.filter(n=>n.tab===id&&!n.ack).length;return(
-          <div key={id} className={`tab${tab===id?' active':''}`} onClick={()=>{setTab(id);setMore(false);}} style={tab===id?{color:t.color,borderColor:t.color}:undefined}>{t.icon} {t.label}{c>0&&<span className="badge badge-red" style={{marginLeft:6,fontSize:11}}>{c}</span>}</div>);})}
+          <div key={id} className={`tab${tab===id?' active':''}`} onClick={()=>{setTab(id);setMore(false);}} style={tab===id?{color:t.color,borderColor:t.color}:undefined}><Icon name={t.icon} size={15} style={{verticalAlign:'-3px'}}/> {t.label}{c>0&&<span className="badge badge-red" style={{marginLeft:6,fontSize:11}}>{c}</span>}</div>);})}
       </div>
       <div className="card">
         <div style={{fontWeight:700,color:T.color,marginBottom:8}}>Por tomar conhecimento ({pending.length})</div>
-        {pending.length===0&&<p style={{fontSize:14,color:'#64748b'}}>Nada por ver. ✓</p>}
+        {pending.length===0&&<EmptyState compact icon="check" title="Tudo visto" text="Não há avisos por tomar conhecimento neste separador."/>}
         {pending.map(n=><Row key={n.key} n={n}/>)}
         {pending.length>1&&<div style={{display:'flex',justifyContent:'flex-end',marginTop:8}}><button className="btn btn-sm btn-secondary" onClick={()=>pending.forEach(n=>ackNotice(n.key))}>Tomar conhecimento de todos</button></div>}
       </div>
@@ -2953,6 +3140,9 @@ function LockScreen({onUnlock}){
   const [now,setNow]=useState(Date.now());
   const [forgot,setForgot]=useState(false);
   const [word,setWord]=useState('');
+  const [shake,setShake]=useState(false);
+  const [clock,setClock]=useState(()=>new Date());
+  useEffect(()=>{const t=setInterval(()=>setClock(new Date()),15000);return()=>clearInterval(t);},[]);
   const waiting=waitUntil>now;
   useEffect(()=>{if(!waiting)return;const t=setInterval(()=>setNow(Date.now()),500);return()=>clearInterval(t);},[waiting]);
   useEffect(()=>{
@@ -2960,7 +3150,7 @@ function LockScreen({onUnlock}){
     (async()=>{
       const h=await hashPin(pin,prefs.pin.salt);
       if(h===prefs.pin.hash){setFails(0);onUnlock();return;}
-      const f=fails+1;setFails(f);setPin('');
+      const f=fails+1;setFails(f);setPin('');setShake(true);setTimeout(()=>setShake(false),480);
       if(f>=5){setWaitUntil(Date.now()+30000);setNow(Date.now());setFails(0);setErr('Demasiadas tentativas. Aguarde 30 segundos.');}
       else setErr(`PIN errado. ${5-f} ${5-f===1?'tentativa':'tentativas'} antes de esperar.`);
       try{navigator.vibrate&&navigator.vibrate(120);}catch(e){}
@@ -2973,13 +3163,14 @@ function LockScreen({onUnlock}){
   return(
     <div className="lock-screen">
       <div className="lock-box">
-        <LogoPreview size={64}/>
-        <div style={{fontWeight:800,fontSize:20,color:'#16224f',marginTop:8}}>Age in Move</div>
+        <div className="lock-time">{String(clock.getHours()).padStart(2,'0')}:{String(clock.getMinutes()).padStart(2,'0')}</div>
+        <div className="lock-date">{(d=>d.charAt(0).toUpperCase()+d.slice(1))(clock.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'}))}</div>
+        <div style={{display:'flex',alignItems:'center',gap:8,margin:'16px 0 2px'}}><LogoPreview size={26}/><span style={{fontWeight:800,color:'#16224f'}}>Age in Move</span></div>
         <div style={{fontSize:13,color:'#64748b',marginBottom:18}}>{profile.name} · introduza o PIN</div>
         {!forgot?(<>
-          <div className="pin-dots" aria-label={`${pin.length} de 4 dígitos`}>{[0,1,2,3].map(i=><span key={i} className={i<pin.length?'on':''}/>)}</div>
+          <div className={`pin-dots${shake?' shake':''}`} aria-label={`${pin.length} de 4 dígitos`}>{[0,1,2,3].map(i=><span key={i} className={i<pin.length?'on':''}/>)}</div>
           <div style={{minHeight:20,fontSize:13,color:'#dc2626',margin:'8px 0'}} role="alert">{waiting?`Aguarde ${Math.ceil((waitUntil-now)/1000)} s.`:err}</div>
-          <PinPad disabled={waiting} onDigit={d=>{setErr('');setPin(p=>p.length<4?p+d:p);}} onBack={()=>setPin(p=>p.slice(0,-1))}/>
+          <PinPad disabled={waiting} onDigit={d=>{setErr('');try{navigator.vibrate&&navigator.vibrate(6);}catch(e){}setPin(p=>p.length<4?p+d:p);}} onBack={()=>setPin(p=>p.slice(0,-1))}/>
           <button className="btn btn-sm btn-secondary" style={{marginTop:18,background:'transparent'}} onClick={()=>setForgot(true)}>Esqueci-me do PIN</button>
         </>):(
           <div style={{textAlign:'left',fontSize:14,color:'#334155'}}>
@@ -3016,7 +3207,7 @@ function PinSettings(){
   const P=(v,set,label)=><div className="form-group"><label>{label}</label><input type="password" inputMode="numeric" maxLength={4} autoComplete="off" value={v} onChange={e=>set(e.target.value.replace(/\D/g,'').slice(0,4))} style={{maxWidth:140,letterSpacing:6}}/></div>;
   return(
     <div className="card">
-      <div className="card-title" style={{marginBottom:8}}>🔒 PIN de entrada</div>
+      <div className="card-title" style={{marginBottom:8,display:"flex",gap:8,alignItems:"center"}}><span className="loc-ico"><Icon name="lock" size={15}/></span>PIN de entrada</div>
       <p style={{fontSize:14,color:'#475569',marginBottom:12}}>Com PIN, a app abre num ecrã de 4 algarismos e bloqueia sozinha quando fica parada. Protege os dados de quem pegar no telemóvel ou no computador. Os dados continuam só neste aparelho.</p>
       {msg&&<div className={`alert alert-${msg.t==='g'?'success':'warning'}`}>{msg.m}</div>}
       <p style={{fontSize:14,marginBottom:12}}>Estado: <strong>{has?'PIN ativo':'Sem PIN'}</strong></p>
@@ -3055,13 +3246,13 @@ function DailyLog({patient}){
       <div className="card-header" style={{marginBottom:8}}><div><div className="card-title">Registo diário</div><div style={{fontSize:13,color:'#64748b'}}>Últimos 30 dias: {pl(done.length,'atividade feita','atividades feitas')} · {pl(last30.length-done.length,'não feita','não feitas')}{hearts.length?` · participação média ${(hearts.reduce((a,b)=>a+b,0)/hearts.length).toFixed(1).replace('.',',')} ♥`:''}</div></div></div>
       {(more?list:list.slice(0,8)).map(r=>(
         <div key={r.id} style={{display:'flex',gap:10,alignItems:'flex-start',padding:'8px 0',borderBottom:'1px solid #f1f5f9'}}>
-          <span className="day-ico" style={{background:r.status==='done'?'#dcfce7':'#fee2e2'}}>{r.status==='done'?'✓':'✗'}</span>
+          <span className="day-ico" style={{background:r.status==='done'?'#dcfce7':'#fee2e2',color:r.status==='done'?'#15803d':'#be123c'}}>{r.status==='done'?<Icon name="check" size={17}/>:<Icon name="x" size={17}/>}</span>
           <div style={{flex:1,minWidth:0}}>
             <div style={{fontWeight:600,fontSize:14}}>{r.label} {!r.planned&&<span className="badge badge-yellow" style={{fontSize:10.5}}>Não planeada</span>}</div>
             <div style={{fontSize:12.5,color:'#64748b'}}>{fmtDate(r.date)} {r.time} · {r.status==='done'?<Hearts n={r.hearts}/>:(r.reason||'Não fez')}</div>
-            {r.note&&<div style={{fontSize:13,color:'#334155'}}>💬 {r.note}</div>}
+            {r.note&&<div style={{fontSize:13,color:'#334155'}}><Icon name="forum" size={13} style={{verticalAlign:"-2px",color:"#8a93b3"}}/> {r.note}</div>}
           </div>
-          <button className="btn btn-sm btn-secondary" aria-label="Apagar registo" title="Apagar" onClick={()=>{if(confirm('Apagar este registo?'))deleteRecord(r.id);}}>🗑</button>
+          <button className="btn btn-sm btn-secondary" aria-label="Apagar registo" title="Apagar" onClick={()=>{if(confirm('Apagar este registo?'))deleteRecord(r.id);}}><Icon name="trash" size={15}/></button>
         </div>
       ))}
       {list.length>8&&<button className="btn btn-sm btn-secondary" style={{marginTop:8}} onClick={()=>setMore(m=>!m)}>{more?'Mostrar menos':`Ver todos (${list.length})`}</button>}
@@ -3111,7 +3302,7 @@ function VitalsModal({patient,onClose}){
     if(!keys.some(k=>String(f[k]).trim())){setErr('Preencha pelo menos uma medição.');return;}
     if(f.bp&&!parseBP(f.bp)){setErr('Tensão arterial no formato 130/80.');return;}
     const rec={id:Date.now(),date:f.date,time:f.time,note:f.note.trim()};keys.forEach(k=>{const v=String(f[k]).trim();if(v)rec[k]=k==='bp'?v.replace(/\s/g,''):v.replace(',','.');});
-    updatePatient(patient.id,{vitals:[...(patient.vitals||[]),rec]});onClose();
+    updatePatient(patient.id,{vitals:[...(patient.vitals||[]),rec]});toast('Sinais vitais guardados');onClose();
   };
   const F=(k,label,ph,props={})=><div className="form-group"><label>{label}</label><input value={f[k]} onChange={e=>set(k,e.target.value)} placeholder={ph} inputMode="decimal" {...props}/>{vitalLevel(k,f[k])&&vitalLevel(k,f[k])!=='g'&&<div style={{fontSize:12,color:vitalLevel(k,f[k])==='r'?'#dc2626':'#d97706'}}>{vitalLevel(k,f[k])==='r'?'Fora do intervalo seguro':'A vigiar'}</div>}</div>;
   return(
@@ -3147,7 +3338,7 @@ function VitalHistoryModal({patient,k,hist,onClose}){
       <div className="table-scroll"><table className="table"><thead><tr><th>Data</th><th>Valor</th><th>Origem</th><th></th></tr></thead><tbody>
         {rows.map((h,i)=>{const lv=vitalLevel(k,h[k]);return(
           <tr key={i}><td>{fmtDate(h.date)} {h.time}</td><td style={{fontWeight:700,color:LEVEL_COLOR[lv]||'#0f172a'}}>{fmtNum(h[k])} {V.unit}{k==='bp'&&h.hr?` · ${h.hr} bpm`:''}</td><td style={{fontSize:12.5,color:'#64748b'}}>{h.src}{h.note?` · ${h.note}`:''}</td>
-          <td>{h.src==='ficha'&&<button className="btn btn-sm btn-secondary" aria-label="Apagar medição" onClick={()=>{if(confirm('Apagar esta medição?'))updatePatient(patient.id,{vitals:(patient.vitals||[]).filter(v=>v.id!==h.id)});}}>🗑</button>}</td></tr>);})}
+          <td>{h.src==='ficha'&&<button className="btn btn-sm btn-secondary" aria-label="Apagar medição" onClick={()=>{if(confirm('Apagar esta medição?'))updatePatient(patient.id,{vitals:(patient.vitals||[]).filter(v=>v.id!==h.id)});}}><Icon name="trash" size={15}/></button>}</td></tr>);})}
       </tbody></table></div>
     </Modal>
   );
@@ -3218,7 +3409,7 @@ function HealthModal({patient,onClose}){
   const save=()=>{
     updatePatient(patient.id,{meds:meds.filter(m=>m.name.trim()).map(m=>({name:m.name.trim(),dose:(m.dose||'').trim(),when:(m.when||'').trim()})),
       conditions:conditions.split('\n').map(x=>x.trim()).filter(Boolean),allergies:allergies.trim(),diet:diet.trim(),height:numOrNull(height),painAreas:pain,painNote:painNote.trim()});
-    onClose();
+    toast('Ficha de saúde atualizada');onClose();
   };
   return(
     <Modal title={`Saúde — ${patient.name}`} onClose={onClose} wide>
@@ -3228,7 +3419,7 @@ function HealthModal({patient,onClose}){
           <input value={m.name} onChange={e=>setMed(i,'name',e.target.value)} placeholder="Medicamento" aria-label="Medicamento"/>
           <input value={m.dose||''} onChange={e=>setMed(i,'dose',e.target.value)} placeholder="Dose (ex.: 5 mg)" aria-label="Dose"/>
           <input value={m.when||''} onChange={e=>setMed(i,'when',e.target.value)} placeholder="Quando (ex.: pequeno-almoço)" aria-label="Horário"/>
-          <button type="button" className="btn btn-sm btn-secondary" aria-label="Retirar medicamento" onClick={()=>setMeds(ms=>ms.filter((_,j)=>j!==i))}>✕</button>
+          <button type="button" className="btn btn-sm btn-secondary" aria-label="Retirar medicamento" onClick={()=>setMeds(ms=>ms.filter((_,j)=>j!==i))}><Icon name="x" size={15}/></button>
         </div>
       ))}
       <button type="button" className="btn btn-sm btn-secondary" onClick={()=>setMeds(ms=>[...ms,{name:'',dose:'',when:''}])}>+ Medicamento</button>
@@ -3273,7 +3464,7 @@ function AbsenceModal({patient,onClose}){
   const [f,setF]=useState({from:todayISO(),to:'',reason:ABSENCE_REASONS[0],note:''});
   const [err,setErr]=useState('');
   const save=()=>{if(!f.from){setErr('Indique a data de início.');return;}if(f.to&&f.to<f.from){setErr('A data de regresso é anterior à de início.');return;}
-    updatePatient(patient.id,{absences:[...(patient.absences||[]),{id:Date.now(),...f,note:f.note.trim()}]});onClose();};
+    updatePatient(patient.id,{absences:[...(patient.absences||[]),{id:Date.now(),...f,note:f.note.trim()}]});toast('Ausência registada');onClose();};
   return(
     <Modal title={`Ausência — ${patient.name}`} onClose={onClose}>
       {err&&<div className="alert alert-warning">{err}</div>}
@@ -3292,7 +3483,7 @@ const CONTACT_TYPES=['Visita','Telefonema','Mensagem','Reunião'];
 function ContactModal({patient,onClose}){
   const {updatePatient}=useStore();
   const [f,setF]=useState({date:todayISO(),type:'Telefonema',who:patient.caregiver||'',note:''});
-  const save=()=>{updatePatient(patient.id,{contacts:[...(patient.contacts||[]),{id:Date.now(),...f,who:f.who.trim(),note:f.note.trim()}]});onClose();};
+  const save=()=>{updatePatient(patient.id,{contacts:[...(patient.contacts||[]),{id:Date.now(),...f,who:f.who.trim(),note:f.note.trim()}]});toast('Contacto registado');onClose();};
   return(
     <Modal title={`Contacto com a família — ${patient.name}`} onClose={onClose}>
       <div className="grid-2">
@@ -3320,7 +3511,7 @@ function ContactsCard({patient,onAdd}){
       {list.slice(0,3).map(c=>(
         <div key={c.id} style={{display:'flex',gap:8,alignItems:'baseline',padding:'6px 0',borderTop:'1px solid #f1f5f9',fontSize:13.5}}>
           <span className="badge badge-blue" style={{fontSize:11}}>{c.type}</span><span style={{flex:1}}>{fmtDate(c.date)}{c.who?` · ${c.who}`:''}{c.note?<span style={{color:'#64748b'}}> — {c.note}</span>:''}</span>
-          <button className="btn btn-sm btn-secondary" aria-label="Apagar contacto" style={{padding:'2px 8px'}} onClick={()=>{if(confirm('Apagar este contacto?'))updatePatient(patient.id,{contacts:(patient.contacts||[]).filter(x=>x.id!==c.id)});}}>🗑</button>
+          <button className="btn btn-sm btn-secondary" aria-label="Apagar contacto" style={{padding:'2px 8px'}} onClick={()=>{if(confirm('Apagar este contacto?'))updatePatient(patient.id,{contacts:(patient.contacts||[]).filter(x=>x.id!==c.id)});}}><Icon name="trash" size={15}/></button>
         </div>
       ))}
       {list.length===0&&<p style={{fontSize:13.5,color:'#94a3b8'}}>Sem contactos registados.</p>}
@@ -3355,7 +3546,7 @@ function ProfileHub({patient,goTab,goNotices}){
   const mName=new Date().toLocaleDateString('pt-PT',{month:'long',year:'numeric'});
   return(<>
     <div className="hub-grid">
-      {counters.map(([t,l,n,ic],i)=><button key={i} type="button" className="hub-card" onClick={()=>t==='notices'?goNotices():goTab(t)}><span className="hub-ico"><Icon name={ic} size={18}/></span><span className="hub-n" style={t==='notices'&&n?{color:'#dc2626'}:undefined}>{n}</span><span className="hub-l">{l}</span></button>)}
+      {counters.map(([t,l,n,ic],i)=><button key={i} type="button" className="hub-card" onClick={()=>t==='notices'?goNotices():goTab(t)}><span className="hub-ico"><Icon name={ic} size={18}/></span><span className="hub-n" style={t==='notices'&&n?{color:'#dc2626',WebkitTextFillColor:'#dc2626'}:undefined}><CountUp value={n}/></span><span className="hub-l">{l}</span></button>)}
     </div>
     <div className="card">
       <div className="card-title" style={{marginBottom:8}}>Este mês <span style={{fontWeight:400,color:'#94a3b8',fontSize:13}}>· {mName}</span></div>
@@ -3446,7 +3637,7 @@ function PIEditor({patient,pi,onClose}){
     if(activate){
       pis=pis.map(x=>x.id===base.id?{...x,status:'active',activatedAt:t,history:[...(x.history||[]),{date:t,note:'Plano ativado'}]}:x.status==='active'?{...x,status:'closed',closedAt:t,history:[...(x.history||[]),{date:t,note:'Substituído por um plano novo'}]}:x);
     }
-    updatePatient(patient.id,{pis});onClose();
+    updatePatient(patient.id,{pis});toast(activate?'Plano Individual ativado':'Plano Individual guardado');onClose();
   };
   return(
     <Modal title={`${isNew?'Novo':'Editar'} Plano Individual — ${patient.name}`} onClose={onClose} wide>
@@ -3465,7 +3656,7 @@ function PIEditor({patient,pi,onClose}){
             <select value={PI_AREAS.includes(a.area)?a.area:'__other'} onChange={e=>setArea(i,'area',e.target.value==='__other'?'':e.target.value)} style={{flex:1}} aria-label="Área">
               {PI_AREAS.map(x=><option key={x}>{x}</option>)}<option value="__other">Outra…</option>
             </select>
-            <button type="button" className="btn btn-sm btn-secondary" aria-label="Retirar área" onClick={()=>setF(x=>({...x,areas:x.areas.filter((_,j)=>j!==i)}))}>✕</button>
+            <button type="button" className="btn btn-sm btn-secondary" aria-label="Retirar área" onClick={()=>setF(x=>({...x,areas:x.areas.filter((_,j)=>j!==i)}))}><Icon name="x" size={15}/></button>
           </div>
           {!PI_AREAS.includes(a.area)&&<input value={a.area} onChange={e=>setArea(i,'area',e.target.value)} placeholder="Nome da área" style={{marginBottom:8}}/>}
           <div className="form-group"><label>Diagnóstico / situação atual</label><textarea rows={2} value={a.diagnosis} onChange={e=>setArea(i,'diagnosis',e.target.value)}/></div>
@@ -3527,8 +3718,8 @@ function PITab({patient}){
     updatePatient(patient.id,{pis:[...(patient.pis||[]),copy]});setShowDraft(true);};
   if(!cur) return(
     <div className="card" style={{textAlign:'center',padding:'34px 20px'}}>
-      <div style={{fontSize:40}}>🗂</div>
-      <div style={{fontWeight:700,fontSize:16,margin:'6px 0'}}>Sem Plano Individual</div>
+      <span className="empty-ico" style={{margin:'0 auto 12px'}}><Icon name="pis" size={26}/></span>
+      <div style={{fontWeight:750,fontSize:16,margin:'0 0 6px',color:'var(--ink)'}}>Sem Plano Individual</div>
       <p style={{fontSize:14,color:'#64748b',maxWidth:520,margin:'0 auto 14px'}}>O Plano Individual organiza o acompanhamento por áreas, com objetivos, intervenções e data de revisão. A app propõe um plano a partir das avaliações e da ficha de saúde.</p>
       {active&&<button className="btn btn-primary" onClick={()=>setModal('new')}>Criar Plano Individual</button>}
       {old.length>0&&<PIHistory list={old} pdf={pdf}/>}
@@ -3544,12 +3735,12 @@ function PITab({patient}){
           <div style={{fontSize:13,color:'#64748b',marginTop:4}}>Duração: {cur.months} meses{cur.coordinator?` · Coordenação: ${cur.coordinator}`:''}{cur.responsibles?` · Responsáveis: ${cur.responsibles}`:''}</div>
         </div>
         <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-          <button className="btn btn-sm btn-secondary" onClick={()=>pdf(cur)}>📄 PDF</button>
-          {active&&<button className="btn btn-sm btn-secondary" onClick={()=>setModal('edit')}>✏️ Editar</button>}
+          <button className="btn btn-sm btn-secondary" onClick={()=>pdf(cur)}><Icon name="file" size={15}/> PDF</button>
+          {active&&<button className="btn btn-sm btn-secondary" onClick={()=>setModal('edit')}><Icon name="pencil" size={15}/> Editar</button>}
           {active&&cur.status==='draft'&&<button className="btn btn-sm btn-primary" onClick={()=>{const t=todayISO();updatePatient(patient.id,{pis:(patient.pis||[]).map(x=>x.id===cur.id?{...x,status:'active',activatedAt:t,history:[...(x.history||[]),{date:t,note:'Plano ativado'}]}:x.status==='active'?{...x,status:'closed',closedAt:t,history:[...(x.history||[]),{date:t,note:'Substituído pela revisão'}]}:x)});setShowDraft(false);}}>Ativar</button>}
           {active&&cur.status==='active'&&!dr&&<button className="btn btn-sm btn-secondary" onClick={revise}>Rever plano</button>}
           {active&&cur.status==='active'&&<button className="btn btn-sm btn-secondary" onClick={()=>setModal('close')}>Terminar</button>}
-          {cur.status==='draft'&&<button className="btn btn-sm btn-secondary" aria-label="Apagar rascunho" onClick={()=>{if(confirm('Apagar este rascunho?'))updatePatient(patient.id,{pis:(patient.pis||[]).filter(x=>x.id!==cur.id)});}}>🗑</button>}
+          {cur.status==='draft'&&<button className="btn btn-sm btn-secondary" aria-label="Apagar rascunho" onClick={()=>{if(confirm('Apagar este rascunho?'))updatePatient(patient.id,{pis:(patient.pis||[]).filter(x=>x.id!==cur.id)});}}><Icon name="trash" size={15}/></button>}
         </div>
       </div>
       <div style={{display:'flex',justifyContent:'space-between',fontSize:12.5,color:'#64748b',marginTop:12}}><span>{fmtDate(cur.start)}</span><span>{prog}% do período</span><span>{fmtDate(cur.end)}</span></div>
@@ -3591,7 +3782,7 @@ function PIHistory({list,pdf}){
         <div key={x.id} style={{display:'flex',gap:10,alignItems:'center',padding:'8px 0',borderTop:'1px solid #f1f5f9',flexWrap:'wrap'}}>
           <span className={`badge badge-${PI_STATUS[x.status].badge}`}>{PI_STATUS[x.status].label}</span>
           <span style={{flex:1,fontSize:13.5}}>{fmtDate(x.start)} → {fmtDate(x.end)} · {(x.areas||[]).length} áreas · {g.filter(y=>y.status==='met').length}/{g.length} objetivos atingidos</span>
-          <button className="btn btn-sm btn-secondary" onClick={()=>pdf(x)}>📄 PDF</button>
+          <button className="btn btn-sm btn-secondary" onClick={()=>pdf(x)}><Icon name="file" size={15}/> PDF</button>
         </div>);})}
     </div>
   );
@@ -3617,11 +3808,11 @@ function PIListPage({openPatient}){
         <div><h2 style={{fontSize:22,fontWeight:800,color:'#0f172a'}}>Planos Individuais</h2><p style={{color:'#64748b',fontSize:14}}>{groups.active.length} ativos · {groups.review.length} a rever · {groups.none.length} clientes sem plano</p></div>
         <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
           <select value={area} onChange={e=>setArea(e.target.value)} style={{width:220}} aria-label="Filtrar por área"><option value="">Todas as áreas</option>{PI_AREAS.map(a=><option key={a}>{a}</option>)}</select>
-          <input placeholder="🔍 Pesquisar cliente" value={q} onChange={e=>setQ(e.target.value)} style={{width:200}} aria-label="Pesquisar cliente"/>
+          <input className="search-input" placeholder="Pesquisar cliente" value={q} onChange={e=>setQ(e.target.value)} style={{width:200}} aria-label="Pesquisar cliente"/>
         </div>
       </div>
       <div className="tab-bar" style={{marginBottom:14,overflowX:'auto'}}>{Object.keys(labels).map(k=><div key={k} className={`tab${tab===k?' active':''}`} onClick={()=>setTab(k)} style={{whiteSpace:'nowrap'}}>{labels[k]} ({groups[k].length})</div>)}</div>
-      {list.length===0&&<div className="card" style={{color:'#64748b',fontSize:14}}>Nada nesta lista.</div>}
+      {list.length===0&&<div className="card"><EmptyState compact icon="pis" title="Nada nesta lista" text="Experimente outro separador ou retire o filtro."/></div>}
       {list.map(p=>{const x=tab==='draft'?draftPI(p):activePI(p);const g=x?piGoals(x):[];const prog=x?piProgress(x):0;return(
         <div key={p.id} className="card pi-row" onClick={()=>openPatient(p.id,'pi')}>
           <Avatar p={p} size={52}/>
@@ -3696,7 +3887,7 @@ function ScaleBuilder({scale,onClose}){
       {items.map((it,i)=>(
         <div key={i} className="pi-area-edit">
           <div style={{display:'flex',gap:8,alignItems:'center',marginBottom:6}}><strong style={{color:'#4361EE'}}>{i+1}.</strong><input value={it.label} onChange={e=>setItems(x=>x.map((y,j)=>j===i?{...y,label:e.target.value}:y))} placeholder="Pergunta ou item" aria-label={`Item ${i+1}`}/>
-            <button type="button" className="btn btn-sm btn-secondary" aria-label="Retirar item" onClick={()=>setItems(x=>x.filter((_,j)=>j!==i))}>✕</button></div>
+            <button type="button" className="btn btn-sm btn-secondary" aria-label="Retirar item" onClick={()=>setItems(x=>x.filter((_,j)=>j!==i))}><Icon name="x" size={15}/></button></div>
           <textarea rows={3} value={it.opts} onChange={e=>setItems(x=>x.map((y,j)=>j===i?{...y,opts:e.target.value}:y))} aria-label={`Opções do item ${i+1}`} placeholder={'Nunca = 0\nÀs vezes = 1\nSempre = 2'}/>
         </div>
       ))}
@@ -3727,9 +3918,9 @@ function ScaleDetailModal({scale,onClose,openPatient,onApply,onEdit}){
     <Modal title={sc.full} onClose={onClose} wide>
       <p style={{fontSize:13.5,color:'#475569',marginBottom:10}}>{sc.group} · {sc.min}–{sc.max}{sc.unit?' '+sc.unit:''}{SCALE_FORMS[scale]?' · preenchimento item a item':''}{sc.inverse?' · valores altos = pior':''}</p>
       <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:12}}>
-        <button className="btn btn-primary btn-sm" onClick={onApply}>📋 Aplicar a um cliente</button>
-        {cs&&<button className="btn btn-secondary btn-sm" onClick={onEdit}>✏️ Editar escala</button>}
-        {cs&&<button className="btn btn-secondary btn-sm" onClick={()=>{if(rows.length){alert(`Esta escala já tem avaliações de ${pl(rows.length,'cliente','clientes')} e não pode ser apagada.`);return;}if(confirm('Apagar esta escala?')){deleteCustomScale(cs.id);onClose();}}}>🗑 Apagar</button>}
+        <button className="btn btn-primary btn-sm" onClick={onApply}><Icon name="pis" size={15}/> Aplicar a um cliente</button>
+        {cs&&<button className="btn btn-secondary btn-sm" onClick={onEdit}><Icon name="pencil" size={15}/> Editar escala</button>}
+        {cs&&<button className="btn btn-secondary btn-sm" onClick={()=>{if(rows.length){alert(`Esta escala já tem avaliações de ${pl(rows.length,'cliente','clientes')} e não pode ser apagada.`);return;}if(confirm('Apagar esta escala?')){deleteCustomScale(cs.id);onClose();}}}><Icon name="trash" size={15}/> Apagar</button>}
       </div>
       {rows.length===0?<p style={{fontSize:14,color:'#64748b'}}>Ainda nenhum cliente avaliado com esta escala.</p>:(
       <div className="table-scroll"><table className="table"><thead><tr><th>Cliente</th><th>Último resultado</th><th>Interpretação</th><th>Data</th><th>Avaliações</th></tr></thead><tbody>
@@ -3794,7 +3985,7 @@ function DashboardHero({greet,name,dateStr,todayCount,active,newThisMonth,sessMo
     <div className="dash-hero">
       <div className="dash-hero-top">
         <div>
-          <div className="dash-eyebrow"><Icon name="sparkles" size={14}/> {dateStr}</div>
+          <div className="dash-eyebrow"><Icon name={greet==="Bom dia"?"today":greet==="Boa tarde"?"sunset":"moon"} size={14}/> {dateStr}</div>
           <h1 className="dash-hello">{greet}, <em>{name}</em></h1>
           <p className="dash-sub">{todayCount?`Tem ${pl(todayCount,'sessão','sessões')} por registar hoje.`:'Sem sessões por registar hoje.'} Um bom dia de trabalho.</p>
         </div>
@@ -3807,8 +3998,9 @@ function DashboardHero({greet,name,dateStr,todayCount,active,newThisMonth,sessMo
         {kpis.map(([l,v,sub,ic],i)=>(
           <button key={l} type="button" className="dash-kpi" onClick={()=>setPage(['patients','calendar','today','notices'][i])}>
             <span className="dash-kpi-ico"><Icon name={ic} size={16}/></span>
+            {i===2&&pct!=null&&<Ring pct={pct}/>}
             <span className="dash-kpi-l">{l}</span>
-            <span className="dash-kpi-v">{v}</span>
+            <span className="dash-kpi-v"><CountUp value={v}/></span>
             <span className="dash-kpi-s">{sub}</span>
           </button>
         ))}
@@ -3845,18 +4037,18 @@ function DashboardCards({setPage,openPatient}){
       <div className="dc-card" onClick={()=>setPage('notices')}>
         <div className="dc-head"><span className="dc-ico dc-r"><Icon name="notices" size={18}/></span><span>Avisos por ver</span></div>
         <div className="dc-nums">
-          <div><b style={{color:'#dc2626'}}>{notices.filter(n=>n.tab==='occ').length}</b><small>ocorrências</small></div>
-          <div><b style={{color:'#ea580c'}}>{notices.filter(n=>n.tab==='alert').length}</b><small>alertas</small></div>
-          <div><b style={{color:'#0891b2'}}>{notices.filter(n=>n.tab==='com').length}</b><small>comunicações</small></div>
+          <div><b style={{color:'#dc2626'}}><CountUp value={notices.filter(n=>n.tab==='occ').length}/></b><small>ocorrências</small></div>
+          <div><b style={{color:'#ea580c'}}><CountUp value={notices.filter(n=>n.tab==='alert').length}/></b><small>alertas</small></div>
+          <div><b style={{color:'#0891b2'}}><CountUp value={notices.filter(n=>n.tab==='com').length}/></b><small>comunicações</small></div>
         </div>
         <div className="dc-foot" style={{background:'#fef2f2',color:'#b91c1c'}}>Ocorrências nos últimos 7 dias <strong>{occ7}</strong></div>
       </div>
       <div className="dc-card" onClick={()=>setPage('calendar')}>
         <div className="dc-head"><span className="dc-ico dc-s"><Icon name="plane" size={18}/></span><span>Ausências e família</span></div>
         <div className="dc-nums">
-          <div><b>{absNow}</b><small>ausentes</small></div>
-          <div><b>{absSoon}</b><small>próximas</small></div>
-          <div><b style={{color:'#4361EE'}}>{contactsMonth}</b><small>contactos este mês</small></div>
+          <div><b><CountUp value={absNow}/></b><small>ausentes</small></div>
+          <div><b><CountUp value={absSoon}/></b><small>próximas</small></div>
+          <div><b style={{color:'#4361EE'}}><CountUp value={contactsMonth}/></b><small>contactos este mês</small></div>
         </div>
       </div>
       <div className="dc-card" onClick={()=>setPage('calendar')}>
@@ -3867,7 +4059,7 @@ function DashboardCards({setPage,openPatient}){
       <div className="dc-card" onClick={()=>setPage('groups')}>
         <div className="dc-head"><span className="dc-ico dc-v"><Icon name="groups" size={18}/></span><span>Grupos hoje</span></div>
         {groupsToday.length===0&&<div style={{fontSize:13,color:'#94a3b8'}}>Sem sessões de grupo hoje.</div>}
-        {groupsToday.slice(0,3).map(g=><div key={g.k} style={{display:'flex',gap:8,fontSize:13,padding:'3px 0'}}><strong style={{width:44}}>{g.time||'—'}</strong><span style={{flex:1}}>{g.name}</span><span style={{color:'#64748b'}}>👤 {g.n}</span></div>)}
+        {groupsToday.slice(0,3).map(g=><div key={g.k} style={{display:'flex',gap:8,fontSize:13,padding:'3px 0'}}><strong style={{width:44}}>{g.time||'—'}</strong><span style={{flex:1}}>{g.name}</span><span style={{color:'#64748b',display:'inline-flex',gap:4,alignItems:'center'}}><Icon name="user" size={13}/> {g.n}</span></div>)}
       </div>
       <div className="dc-card" style={{cursor:'default'}}>
         <div className="dc-head"><span className="dc-ico dc-g"><Icon name="cake" size={18}/></span><span>Aniversários · 30 dias</span></div>
@@ -3920,17 +4112,182 @@ const ICONS={
   plus:'<path d="M12 5v14M5 12h14"/>',
   sparkles:'<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
   shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3z"/><path d="M12 9v4M12 17h.01"/>',
+  search:'<circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/>',
+  chev:'<path d="m9 18 6-6-6-6"/>',
+  menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',
+  moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  sunset:'<path d="M12 10V2M4.93 10.93l1.41 1.41M2 18h2M20 18h2M19.07 10.93l-1.41 1.41M22 22H2M16 6l-4 4-4-4M16 18a4 4 0 0 0-8 0"/>',
+  trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/>',
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  move:'<path d="M12 2v20M2 12h20M5 9l-3 3 3 3M19 9l3 3-3 3M9 5l3-3 3 3M9 19l3 3 3-3"/>',
+  brain:'<path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/>',
+  puzzle:'<path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"/>',
+  compass:'<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/>',
+  eye:'<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>',
+  hand:'<path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+  footprints:'<path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4M4 13h4"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  trending:'<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
+  camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+  tick:'<path d="M20 6 9 17l-5-5"/>',
 };
 const Icon=({name,size=18,stroke=1.8,style})=><svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{flexShrink:0,...style}} dangerouslySetInnerHTML={{__html:ICONS[name]||''}}/>;
+
+// ─── DINÂMICA: confirmações, números animados, anel de progresso ──────────
+const toastBus={subs:new Set(),emit(t){this.subs.forEach(f=>f(t));}};
+function toast(msg,type='ok'){toastBus.emit({id:Date.now()+Math.random(),msg,type});try{navigator.vibrate&&navigator.vibrate(10);}catch(e){}}
+function ToastHost(){
+  const [list,setList]=useState([]);
+  useEffect(()=>{
+    const f=t=>{setList(l=>[...l.slice(-2),t]);setTimeout(()=>setList(l=>l.filter(x=>x.id!==t.id)),3300);};
+    toastBus.subs.add(f);return()=>{toastBus.subs.delete(f);};
+  },[]);
+  return(
+    <div className="toast-host" aria-live="polite" role="status">
+      {list.map(t=><div key={t.id} className={`toast toast-${t.type}`}><span className="toast-ico"><Icon name={t.type==='err'?'alert':t.type==='info'?'notices':'check'} size={15} stroke={2.2}/></span><span>{t.msg}</span></div>)}
+    </div>
+  );
+}
+const reducedMotion=()=>{try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
+// Conta até ao valor (números inteiros e percentagens); o resto aparece tal como está
+function CountUp({value,duration=750}){
+  const str=String(value??'');
+  const m=str.match(/^(\d+)(%?)$/);
+  const target=m?+m[1]:null,suffix=m?m[2]:'';
+  const prev=React.useRef(0);
+  const [v,setV]=useState(target==null?0:(reducedMotion()?target:prev.current));
+  useEffect(()=>{
+    if(target==null)return;
+    if(reducedMotion()){setV(target);prev.current=target;return;}
+    const from=prev.current;let raf,start;
+    const step=t=>{if(start==null)start=t;const k=Math.min(1,(t-start)/duration);const e=1-Math.pow(1-k,3);setV(Math.round(from+(target-from)*e));if(k<1)raf=requestAnimationFrame(step);else prev.current=target;};
+    raf=requestAnimationFrame(step);return()=>cancelAnimationFrame(raf);
+  },[target]);
+  return target==null?<>{value}</>:<>{v}{suffix}</>;
+}
+const Ring=({pct,size=46})=>(
+  <svg className="ring" width={size} height={size} viewBox="0 0 46 46" aria-hidden="true">
+    <defs><linearGradient id="aimRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffd6f3"/><stop offset="1" stopColor="#9fb4ff"/></linearGradient></defs>
+    <circle cx="23" cy="23" r="18" fill="none" stroke="rgba(255,255,255,.16)" strokeWidth="5"/>
+    <circle className="ring-v" cx="23" cy="23" r="18" fill="none" stroke="url(#aimRing)" strokeWidth="5" pathLength="100" strokeDasharray={`${pct} 100`} strokeLinecap={pct>0?"round":"butt"} transform="rotate(-90 23 23)"/>
+  </svg>
+);
+function EmptyState({icon='sparkles',title,text,action,compact}){
+  return(
+    <div className={`empty${compact?' empty-sm':''}`}>
+      <span className="empty-ico"><Icon name={icon} size={compact?20:26}/></span>
+      <div className="empty-t">{title}</div>
+      {text&&<div className="empty-x">{text}</div>}
+      {action&&<div style={{marginTop:14}}>{action}</div>}
+    </div>
+  );
+}
+// Ícone de cada módulo (desenho de linha em vez de emoji)
+const PW_ICON={avc:'brain',parkinson:'footprints',dcl:'puzzle',quedas:'shield',depressao:'heart'};
+const MOD_ICONS={1:'brain',2:'forum',3:'puzzle',4:'compass',5:'eye',6:'hand',7:'footprints',8:'dumbbell',9:'move',10:'pulse',11:'target'};
+const modIconName=m=>m?(MOD_ICONS[m.id]||(m.ebook?'library':m.type==='fisico'?'activity':'brain')):'sparkles';
+function ModIcon({mod,size=46,icon=22}){
+  const c=(mod&&mod.color)||'#4361EE';
+  return <span className="mod-ico" style={{width:size,height:size,'--mc':c}}><Icon name={modIconName(mod)} size={icon}/></span>;
+}
+
+// ─── PESQUISA RÁPIDA (Ctrl/⌘ K) ───────────────────────────────────────────
+const normTxt=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const isMac=()=>/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent||'');
+function CommandPalette({onClose,setPage,openPatient,openModule}){
+  const {patients,prefs}=useStore();
+  const [q,setQ]=useState('');
+  const [sel,setSel]=useState(0);
+  const inputRef=React.useRef(null),listRef=React.useRef(null);
+  useEffect(()=>{inputRef.current&&inputRef.current.focus();},[]);
+  const nq=normTxt(q.trim());
+  const items=[];
+  patients.filter(p=>!nq||normTxt(p.name).includes(nq)||normTxt(p.diagnosis).includes(nq)||normTxt(p.location).includes(nq))
+    .sort((a,b)=>(isActive(b)-isActive(a))||a.name.localeCompare(b.name,'pt')).slice(0,nq?8:5)
+    .forEach(p=>items.push({k:'p'+p.id,group:'Clientes',label:p.name,hint:[p.age!=null?`${p.age} anos`:'',p.diagnosis,!isActive(p)?PATIENT_STATUS[statusOf(p)].label:''].filter(Boolean).join(' · '),avatar:p,run:()=>openPatient(p.id)}));
+  [{k:'a1',label:'Novo cliente',icon:'plus',run:()=>setPage('new-patient')},{k:'a2',label:'Abrir o dia de hoje',icon:'today',run:()=>setPage('today')},{k:'a3',label:'Nova comunicação',icon:'forum',run:()=>setPage('notices')},
+    ...(prefs.pin?[{k:'a4',label:'Bloquear a app',icon:'lock',run:()=>window.dispatchEvent(new Event('aim-lock'))}]:[])]
+    .filter(a=>!nq||normTxt(a.label).includes(nq)).forEach(a=>items.push({...a,group:'Ações'}));
+  [['dashboard','Dashboard'],['today','Hoje'],['notices','Avisos'],['patients','Clientes'],['pis','Planos individuais'],['scales','Escalas de avaliação'],['calendar','Calendário'],['groups','Grupos'],['modules','Módulos de exercícios'],['library','Biblioteca'],['forum','Fórum clínico'],['settings','Definições']]
+    .filter(([,l])=>!nq||normTxt(l).includes(nq)).forEach(([id,l])=>items.push({k:'g'+id,group:'Ir para',label:l,icon:id==='settings'?'settings':id,run:()=>setPage(id)}));
+  if(nq.length>=2)MODULES.filter(m=>normTxt(m.name).includes(nq)||normTxt(m.description).includes(nq)).slice(0,4).forEach(m=>items.push({k:'m'+m.id,group:'Módulos',label:m.name,hint:`${m.exercises} exercícios · ${m.type==='fisico'?'Físico':'Cognitivo'}`,mod:m,run:()=>openModule(m)}));
+  if(nq.length>=2){let n=0;[...MODULES,...EBOOK_MODULES].forEach(m=>(m.exercises_list||[]).forEach(x=>{if(n<6&&normTxt(x.name).includes(nq)){n++;items.push({k:'x'+x.id,group:'Exercícios',label:x.name,hint:m.name,mod:m,run:()=>m.ebook?setPage('library'):openModule(m)});}}));}
+  const cur=Math.min(sel,Math.max(0,items.length-1));
+  useEffect(()=>{setSel(0);},[q]);
+  useEffect(()=>{const el=listRef.current&&listRef.current.querySelector(`[data-i="${cur}"]`);el&&el.scrollIntoView({block:'nearest'});},[cur]);
+  const go=it=>{if(!it)return;onClose();it.run();};
+  const key=e=>{
+    if(e.key==='ArrowDown'){e.preventDefault();setSel(s=>Math.min(items.length-1,s+1));}
+    else if(e.key==='ArrowUp'){e.preventDefault();setSel(s=>Math.max(0,s-1));}
+    else if(e.key==='Enter'){e.preventDefault();go(items[cur]);}
+    else if(e.key==='Escape'){e.preventDefault();onClose();}
+  };
+  let lastGroup=null;
+  return(
+    <div className="cmdk-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}>
+      <div className="cmdk" role="dialog" aria-label="Pesquisa rápida">
+        <div className="cmdk-input">
+          <Icon name="search" size={19}/>
+          <input ref={inputRef} autoFocus value={q} onChange={e=>setQ(e.target.value)} onKeyDown={key} placeholder="Pesquisar clientes, páginas, exercícios…" aria-label="Pesquisar" autoComplete="off" spellCheck={false}/>
+          <kbd onClick={onClose}>Esc</kbd>
+        </div>
+        <div className="cmdk-list" ref={listRef} role="listbox">
+          {items.length===0&&<EmptyState compact icon="search" title={`Sem resultados para “${q}”`} text="Tente o nome de um cliente, uma página ou um exercício."/>}
+          {items.map((it,i)=>{const head=it.group!==lastGroup?(lastGroup=it.group,<div key={'h'+it.group} className="cmdk-group">{it.group}</div>):null;return(
+            <React.Fragment key={it.k}>
+              {head}
+              <button type="button" data-i={i} role="option" aria-selected={i===cur} className={`cmdk-item${i===cur?' on':''}`} onMouseMove={()=>i!==cur&&setSel(i)} onClick={()=>go(it)}>
+                {it.avatar?<Avatar p={it.avatar} size={30}/>:it.mod?<ModIcon mod={it.mod} size={30} icon={15}/>:<span className="cmdk-ico"><Icon name={it.icon} size={16}/></span>}
+                <span className="cmdk-txt"><span className="cmdk-l">{it.label}</span>{it.hint&&<span className="cmdk-h">{it.hint}</span>}</span>
+                <span className="cmdk-go"><Icon name="arrow" size={15}/></span>
+              </button>
+            </React.Fragment>);})}
+        </div>
+        <div className="cmdk-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navegar</span><span><kbd>Enter</kbd> abrir</span><span><kbd>{isMac()?'⌘':'Ctrl'}</kbd><kbd>K</kbd> abrir ou fechar</span></div>
+      </div>
+    </div>
+  );
+}
+
+// ─── LISTA DE CLIENTES EM CARTÕES (telemóvel) ─────────────────────────────
+function ClientCards({list,cog,state,openPatient}){
+  const {events}=useStore();
+  if(!list.length) return <EmptyState icon="patients" title="Nenhum cliente neste filtro" text="Experimente outro separador ou limpe a pesquisa."/>;
+  return(
+    <div className="client-list">
+      {list.map(p=>{const nx=nextEventFor(events,p.id);const it=interpretScale(cog,p[cog],p);return(
+        <div key={p.id} className="client-card" role="button" tabIndex={0} onClick={()=>openPatient(p.id)} onKeyDown={e=>{if(e.key==='Enter')openPatient(p.id);}}>
+          <Avatar p={p} size={48}/>
+          <div style={{flex:1,minWidth:0}}>
+            <span className="name-link">{p.name}</span>
+            <div className="client-sub">{p.age!=null?`${p.age} anos · `:''}{p.diagnosis||'Sem diagnóstico'}</div>
+            <div className="client-tags">
+              {riskBadge(p.risk)}
+              {p[cog]!=null&&<span className={`badge badge-${LEVEL_BADGE[it.level]||'gray'}`}>{SCALES[cog].name} {p[cog]}</span>}
+              {state==='active'?(nx&&<span className="badge badge-blue"><Icon name="calendar" size={11}/>&nbsp;{fmtDate(nx.date).slice(0,5)}</span>):statusBadge(p)}
+            </div>
+          </div>
+          <Icon name="chev" size={18} style={{color:'#a3abc8'}}/>
+        </div>);})}
+    </div>
+  );
+}
 
 function Sidebar({page,setPage,onLogout,open,onClose}){
   const store=useStore();
   const {patients,posts,profile}=store;
   const unread=unreadNotices(store);
+  const todayT=todayISO();
+  const todo=patients.filter(isActive).reduce((n,p)=>n+dayStatus(p,todayT,{records:store.records,events:store.events}).todo,0);
   const nav=[
     {section:'Principal'},
     {id:'dashboard',label:'Dashboard',icon:'📊'},
-    {id:'today',label:'Hoje',icon:'☀️'},
+    {id:'today',label:'Hoje',icon:'☀️',badge:todo?String(todo):null,tone:'amber'},
     {id:'notices',label:'Avisos',icon:'🔔',badge:unread?String(unread):null},
     {id:'modules',label:'Módulos',icon:'📚'},
     {id:'library',label:'Biblioteca',icon:'📖'},
@@ -3954,7 +4311,7 @@ function Sidebar({page,setPage,onLogout,open,onClose}){
           <div style={{fontWeight:800,fontSize:13,color:'#fff',lineHeight:1.2}}>Age in Move</div>
           <div style={{fontSize:9,color:'#E9A6D6',fontStyle:'italic',letterSpacing:'.02em'}}>idade em movimento</div>
         </div>
-        <button className="sidebar-close" aria-label="Fechar menu" onClick={onClose}>✕</button>
+        <button className="sidebar-close" aria-label="Fechar menu" onClick={onClose}><Icon name="x" size={15}/></button>
       </div>
       <nav className="sidebar-nav">
         {nav.map((item,i)=>
@@ -3963,7 +4320,7 @@ function Sidebar({page,setPage,onLogout,open,onClose}){
             :<div key={item.id} className={`nav-item${page===item.id?' active':''}`} onClick={()=>{setPage(item.id);onClose&&onClose();}}>
               <span className="icon">{ICONS[item.id]?<Icon name={item.id}/>:item.icon}</span>
               <span>{item.label}</span>
-              {item.badge&&<span className="badge">{item.badge}</span>}
+              {item.badge&&<span className={`badge${item.tone?' '+item.tone:''}`}>{item.badge}</span>}
             </div>
         )}
       </nav>
@@ -4147,24 +4504,24 @@ function ModulesPage({setPage,setSelectedModule}){
             <h2 style={{fontSize:22,fontWeight:800,color:'#0f172a'}}>Módulos de Estimulação</h2>
             <p style={{color:'#64748b',fontSize:14}}>{filtered.length} módulos · {filtered.reduce((a,m)=>a+m.exercises,0)} exercícios</p>
           </div>
-          <input placeholder="🔍 Pesquisar módulos..." style={{width:260}} value={search} onChange={e=>setSearch(e.target.value)}/>
+          <input className="search-input" placeholder="Pesquisar módulos..." style={{width:260}} value={search} onChange={e=>setSearch(e.target.value)}/>
         </div>
         {/* Filtro de tipo */}
         <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
           <div style={typeTabStyle('todos')} onClick={()=>setTypeFilter('todos')}>
-            <span>📋</span> Todos <span style={{background:'rgba(255,255,255,.25)',borderRadius:20,padding:'1px 7px',fontSize:12}}>{MODULES.length}</span>
+            <Icon name="modules" size={16}/> Todos <span style={{background:'rgba(255,255,255,.25)',borderRadius:20,padding:'1px 7px',fontSize:12}}>{MODULES.length}</span>
           </div>
           <div style={typeTabStyle('cognitivo')} onClick={()=>setTypeFilter('cognitivo')}>
-            <span>🧠</span> Cognitivos <span style={{background:'rgba(255,255,255,.25)',borderRadius:20,padding:'1px 7px',fontSize:12}}>{cogCount}</span>
+            <Icon name="brain" size={16}/> Cognitivos <span style={{background:'rgba(255,255,255,.25)',borderRadius:20,padding:'1px 7px',fontSize:12}}>{cogCount}</span>
           </div>
           <div style={typeTabStyle('fisico')} onClick={()=>setTypeFilter('fisico')}>
-            <span>🏃</span> Físicos <span style={{background:'rgba(255,255,255,.25)',borderRadius:20,padding:'1px 7px',fontSize:12}}>{fisCount}</span>
+            <Icon name="footprints" size={16}/> Físicos <span style={{background:'rgba(255,255,255,.25)',borderRadius:20,padding:'1px 7px',fontSize:12}}>{fisCount}</span>
           </div>
         </div>
         {/* Banner físico */}
         {typeFilter==='fisico'&&(
           <div style={{marginTop:14,padding:'12px 16px',borderRadius:10,background:'linear-gradient(135deg,#dcfce7,#d1fae5)',border:'1px solid #86efac',display:'flex',alignItems:'center',gap:10}}>
-            <span style={{fontSize:20}}>🏃</span>
+            <span style={{color:'#15803d',display:'inline-flex'}}><Icon name="footprints" size={22}/></span>
             <div><div style={{fontWeight:700,fontSize:14,color:'#15803d'}}>O Movimento é Vida</div><div style={{fontSize:12,color:'#166534'}}>Exercício físico tem evidência de nível I na preservação cognitiva, prevenção de quedas e qualidade de vida geriátrica.</div></div>
           </div>
         )}
@@ -4176,28 +4533,25 @@ function ModulesPage({setPage,setSelectedModule}){
             onMouseEnter={e=>{e.currentTarget.style.transform='translateY(-3px)';e.currentTarget.style.boxShadow=`0 8px 24px ${m.color}30`}}
             onMouseLeave={e=>{e.currentTarget.style.transform='';e.currentTarget.style.boxShadow=''}}>
             <div style={{display:'flex',alignItems:'flex-start',gap:12,marginBottom:12}}>
-              <div style={{width:48,height:48,background:m.bg,borderRadius:12,display:'flex',alignItems:'center',justifyContent:'center',fontSize:24,flexShrink:0}}>{m.icon}</div>
+              <ModIcon mod={m} size={48} icon={22}/>
               <div style={{flex:1}}>
                 <div style={{fontWeight:700,fontSize:15,color:'#0f172a',marginBottom:5}}>{m.name}</div>
                 <div style={{display:'flex',gap:5,flexWrap:'wrap'}}>
                   <span className={`badge badge-${m.difficulty==='Fácil'?'green':m.difficulty==='Moderado'?'yellow':'red'}`}>{m.difficulty}</span>
-                  <span className={`badge badge-${m.type==='fisico'?'green':'purple'}`}>{m.type==='fisico'?'🏃 Físico':'🧠 Cognitivo'}</span>
+                  <span className={`badge badge-${m.type==='fisico'?'green':'purple'}`}>{m.type==='fisico'?'Físico':'Cognitivo'}</span>
                 </div>
               </div>
             </div>
             <p style={{fontSize:12,color:'#64748b',lineHeight:1.6,marginBottom:14,display:'-webkit-box',WebkitLineClamp:3,WebkitBoxOrient:'vertical',overflow:'hidden'}}>{m.description}</p>
             <div style={{display:'flex',gap:14,fontSize:12,color:'#64748b',borderTop:'1px solid #f1f5f9',paddingTop:10}}>
-              <span>📋 {m.exercises} exercícios</span>
-              <span>⏱ {m.duration}</span>
+              <span style={{display:'inline-flex',gap:5,alignItems:'center'}}><Icon name="pis" size={13}/> {m.exercises} exercícios</span>
+              <span style={{display:'inline-flex',gap:5,alignItems:'center'}}><Icon name="clock" size={13}/> {m.duration}</span>
             </div>
           </div>
         ))}
       </div>
       {filtered.length===0&&(
-        <div style={{textAlign:'center',padding:60,color:'#64748b'}}>
-          <div style={{fontSize:40,marginBottom:12}}>🔍</div>
-          <p>Nenhum módulo encontrado para "<strong>{search}</strong>"</p>
-        </div>
+        <EmptyState icon="search" title={`Nenhum módulo encontrado para “${search}”`} text="Experimente outra palavra, como memória, equilíbrio ou força."/>
       )}
     </div>
   );
@@ -4212,17 +4566,17 @@ function ModuleDetail({mod,setPage}){
     <div className="page">
       {/* Cabeçalho */}
       <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:16}}>
-        <button className="btn btn-secondary btn-sm" onClick={()=>setPage('modules')}>← Voltar</button>
-        <div style={{width:44,height:44,background:mod.bg,borderRadius:12,display:'flex',alignItems:'center',justifyContent:'center',fontSize:22,flexShrink:0}}>{mod.icon}</div>
+        <button className="btn btn-secondary btn-sm" onClick={()=>setPage('modules')}><Icon name="back" size={15}/> Voltar</button>
+        <ModIcon mod={mod} size={48} icon={22}/>
         <div style={{flex:1}}>
           <h2 style={{fontSize:20,fontWeight:800,color:'#0f172a'}}>{mod.name}</h2>
           <div style={{display:'flex',gap:8,alignItems:'center',marginTop:4,flexWrap:'wrap'}}>
             <span style={{fontSize:12,color:'#64748b'}}>{sorted.length} exercícios · {mod.duration} · {mod.difficulty}</span>
-            <span className={`badge badge-${mod.type==='fisico'?'green':'purple'}`}>{mod.type==='fisico'?'🏃 Físico':'🧠 Cognitivo'}</span>
+            <span className={`badge badge-${mod.type==='fisico'?'green':'purple'}`}>{mod.type==='fisico'?'Físico':'Cognitivo'}</span>
           </div>
         </div>
         <button className="btn btn-primary btn-sm" style={{background:tc,flexShrink:0}} onClick={()=>exportModulePDF(mod)}>
-          📥 Protocolo Completo PDF
+          <Icon name="download" size={15}/> Protocolo completo (PDF)
         </button>
       </div>
 
@@ -4233,7 +4587,7 @@ function ModuleDetail({mod,setPage}){
 
       {/* Nota progressão */}
       <div style={{display:'flex',gap:12,alignItems:'center',marginBottom:16,padding:'10px 16px',background:'#f8fafc',borderRadius:8,border:'1px solid #e2e8f0',fontSize:12,color:'#64748b'}}>
-        <span style={{fontSize:16}}>📈</span>
+        <span style={{display:'inline-flex',color:'#4361EE'}}><Icon name="trending" size={17}/></span>
         <span>Exercícios ordenados por progressão: <strong style={{color:'#15803d'}}>Simples</strong> → <strong style={{color:'#0f172a'}}>Standard</strong> → <strong style={{color:tc}}>Criativo</strong>. Cada ficha inclui as 3 variantes.</span>
       </div>
 
@@ -4251,18 +4605,18 @@ function ModuleDetail({mod,setPage}){
                   <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:6,flexWrap:'wrap'}}>
                     <span style={{fontWeight:700,fontSize:15,color:'#0f172a'}}>{ex.name}</span>
                     <span className={`badge badge-${ex.difficulty==='Fácil'?'green':ex.difficulty==='Moderado'?'yellow':'red'}`}>{ex.difficulty}</span>
-                    <span style={{fontSize:12,color:'#64748b'}}>⏱ {ex.duration}</span>
+                    <span style={{fontSize:12,color:'#64748b',display:'inline-flex',gap:4,alignItems:'center'}}><Icon name="clock" size={12}/> {ex.duration}</span>
                   </div>
                   <div className="grid-2" style={{gap:10,marginBottom:8}}>
                     <div><div style={{fontSize:10,fontWeight:700,color:'#64748b',textTransform:'uppercase',marginBottom:2}}>Objetivo Clínico</div><div style={{fontSize:12,color:'#334155',lineHeight:1.5}}>{ex.objective}</div></div>
                     <div><div style={{fontSize:10,fontWeight:700,color:'#64748b',textTransform:'uppercase',marginBottom:2}}>{mod.type==='fisico'?'Capacidades Físicas':'Funções Cognitivas'}</div><div style={{fontSize:12,color:'#334155',lineHeight:1.5}}>{ex.cognitive}</div></div>
                   </div>
-                  <div style={{fontSize:12,color:'#64748b',marginBottom:8}}>📦 {ex.materials}</div>
+                  <div style={{fontSize:12,color:'#64748b',marginBottom:8}}><strong style={{color:'#475569'}}>Material:</strong> {ex.materials}</div>
                 </div>
                 <div style={{display:'flex',flexDirection:'column',gap:6,flexShrink:0}}>
-                  <button className="btn btn-sm btn-primary" style={{background:tc,fontSize:12}} onClick={()=>exportExercisePDF(ex,mod)}>⬇ Ficha</button>
+                  <button className="btn btn-sm btn-primary" style={{background:tc,fontSize:12}} onClick={()=>exportExercisePDF(ex,mod)}><Icon name="download" size={14}/> Ficha</button>
                   <button className="btn btn-sm btn-secondary" style={{fontSize:12}} onClick={()=>setExpanded(e=>({...e,[ex.id]:!e[ex.id]}))}>
-                    {isOpen?'▲ Menos':'▼ Mais'}
+                    <Icon name="chev" size={14} style={{transform:`rotate(${isOpen?-90:90}deg)`,transition:'transform .2s'}}/> {isOpen?'Menos':'Mais'}
                   </button>
                 </div>
               </div>
@@ -4272,16 +4626,16 @@ function ModuleDetail({mod,setPage}){
                 <div style={{marginTop:12,borderTop:'1px solid #f1f5f9',paddingTop:12,display:'flex',flexDirection:'column',gap:9}}>
                   {ex.instructions&&(
                     <div style={{background:'#eff6ff',borderLeft:'3px solid #2563eb',padding:'10px 14px',borderRadius:'0 6px 6px 0',fontSize:12,color:'#1e3a5f',lineHeight:1.6}}>
-                      <div style={{fontSize:10,fontWeight:700,textTransform:'uppercase',color:'#1d4ed8',marginBottom:4}}>📋 Instruções de Aplicação</div>
+                      <div style={{fontSize:10,fontWeight:700,textTransform:'uppercase',color:'#1d4ed8',marginBottom:4}}>Instruções de aplicação</div>
                       {ex.instructions}
                     </div>
                   )}
                   <div style={{background:'#f0fdf4',border:'1px solid #86efac',padding:'10px 14px',borderRadius:6,fontSize:12,color:'#14532d',lineHeight:1.5}}>
-                    <div style={{fontSize:10,fontWeight:700,textTransform:'uppercase',color:'#15803d',marginBottom:4}}>🟢 Versão Simples</div>
+                    <div style={{fontSize:10,fontWeight:700,textTransform:'uppercase',color:'#15803d',marginBottom:4}}>Versão simples</div>
                     {v.s}
                   </div>
                   <div style={{background:tbg,border:`1.5px dashed ${tc}`,padding:'10px 14px',borderRadius:6,fontSize:12,color:'#1a202c',lineHeight:1.5}}>
-                    <div style={{fontSize:10,fontWeight:700,textTransform:'uppercase',color:tc,marginBottom:4}}>✨ Variante Criativa</div>
+                    <div style={{fontSize:10,fontWeight:700,textTransform:'uppercase',color:tc,marginBottom:4}}>Variante criativa</div>
                     {v.c}
                   </div>
                 </div>
@@ -4313,6 +4667,7 @@ function attendance(sessions,patientId){
 
 function PatientsPage({setPage,openPatient}){
   const {patients,events,sessions,prefs}=useStore();
+  const narrow=useNarrow(700);
   const [search,setSearch]=useState('');
   const [filter,setFilter]=useState('all');
   const [state,setState]=useState('active');
@@ -4332,7 +4687,7 @@ function PatientsPage({setPage,openPatient}){
           <select style={{width:160}} value={filter} onChange={e=>setFilter(e.target.value)} aria-label="Filtrar por risco">
             <option value="all">Todos os riscos</option><option value="high">Risco alto</option><option value="medium">Risco médio</option><option value="low">Risco baixo</option>
           </select>
-          <input placeholder="🔍 Pesquisar..." style={{width:220}} value={search} onChange={e=>setSearch(e.target.value)} aria-label="Pesquisar cliente"/>
+          <input className="search-input" placeholder="Pesquisar..." style={{width:220}} value={search} onChange={e=>setSearch(e.target.value)} aria-label="Pesquisar cliente"/>
           <button className="btn btn-primary" onClick={()=>setPage('new-patient')}>+ Novo Cliente</button>
         </div>
       </div>
@@ -4343,13 +4698,8 @@ function PatientsPage({setPage,openPatient}){
       </div>
       <div className="card">
         {patients.length===0?(
-          <div style={{textAlign:'center',padding:'40px 20px',color:'#64748b'}}>
-            <div style={{fontSize:40,marginBottom:8}}>👥</div>
-            <div style={{fontWeight:700,color:'#0f172a',marginBottom:4}}>Ainda não há clientes</div>
-            <p style={{fontSize:14,marginBottom:16}}>Crie o primeiro cliente para começar a registar sessões e avaliações.</p>
-            <button className="btn btn-primary" onClick={()=>setPage('new-patient')}>+ Novo Cliente</button>
-          </div>
-        ):(
+          <EmptyState icon="patients" title="Ainda não há clientes" text="Crie o primeiro cliente para começar a registar sessões, avaliações e o plano." action={<button className="btn btn-primary" onClick={()=>setPage('new-patient')}><Icon name="plus" size={16}/> Novo Cliente</button>}/>
+        ):narrow?(<ClientCards list={filtered} cog={cog} state={state} openPatient={openPatient}/>):(
         <div className="table-scroll"><table className="table">
           <thead><tr><th>Cliente</th><th>Idade</th><th>Diagnóstico</th><th>{SCALES[cog].name}</th><th>Risco</th><th>Sessões</th><th>{state==='active'?'Próxima':'Estado'}</th><th></th></tr></thead>
           <tbody>
@@ -4382,7 +4732,7 @@ function Modal({title,onClose,children,wide}){
   return(
     <div className="modal-overlay" onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
       <div className="modal" style={wide?{maxWidth:720}:undefined} role="dialog" aria-label={title}>
-        <div className="modal-header"><div className="modal-title">{title}</div><button className="close-btn" aria-label="Fechar" onClick={onClose}>×</button></div>
+        <div className="modal-header"><div className="modal-title">{title}</div><button className="close-btn" aria-label="Fechar" onClick={onClose}><Icon name="x" size={17}/></button></div>
         {children}
       </div>
     </div>
@@ -4480,7 +4830,7 @@ function SessionModal({patient,session,eventId,defaultDate,defaultStatus,onClose
           </div>
         ):(
           <div className="grid-2">
-            <div className="form-group"><label>Módulo</label><select value={f.moduleId} onChange={e=>set('moduleId',e.target.value)}>{MODULES.map(m=><option key={m.id} value={m.id}>{m.icon} {m.name}</option>)}</select></div>
+            <div className="form-group"><label>Módulo</label><select value={f.moduleId} onChange={e=>set('moduleId',e.target.value)}>{MODULES.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></div>
             <div className="form-group"><label>Nº de exercícios</label><input type="number" min={0} value={f.exercises} onChange={e=>set('exercises',e.target.value)}/></div>
             <p style={{fontSize:12,color:'#64748b',gridColumn:'1/-1',marginTop:-6}}>Dica: com exercícios no separador Plano, pode marcar aqui quais foram feitos.</p>
           </div>
@@ -4526,20 +4876,20 @@ function SessionCard({s,patient,onEdit,onDelete,onPDF}){
       <div style={{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap',cursor:'pointer'}} onClick={()=>setOpen(o=>!o)}>
         <div style={{width:86,fontWeight:700,fontSize:14}}>{fmtDate(s.date)}</div>
         <span className={`badge badge-${st.badge}`}>{st.label}</span>
-        {s.groupId&&<span className="badge badge-purple" title={s.groupName}>👥 Grupo</span>}
+        {s.groupId&&<span className="badge badge-purple" title={s.groupName}><Icon name="groups" size={12}/>&nbsp;Grupo</span>}
         {sessionStatus(s)==='done'?<>
           <span style={{fontSize:13,color:'#475569',flex:1,minWidth:140}}>{s.exercises} exerc. · {s.duration} min{s.rpe!=null?` · RPE ${s.rpe}`:''}</span>
           <span className={`badge badge-${s.performance==='Excelente'?'green':s.performance==='Bom'?'blue':s.performance==='Fraco'?'red':'yellow'}`}>{s.performance}</span>
-          {(s.incidents||[]).length>0&&<span className="badge badge-red">⚠ {s.incidents.join(', ')}</span>}
+          {(s.incidents||[]).length>0&&<span className="badge badge-red"><Icon name="alert" size={12}/>&nbsp;{s.incidents.join(', ')}</span>}
         </>:<span style={{fontSize:13,color:'#64748b',flex:1}}>{s.reason||'Sem motivo registado'}</span>}
-        <span style={{color:'#94a3b8',fontSize:12}}>{open?'▲':'▼'}</span>
+        <Icon name="chev" size={16} style={{transform:`rotate(${open?-90:90}deg)`,transition:'transform .2s',color:'#94a3b8'}}/>
       </div>
       {open&&(
         <div style={{marginTop:10,padding:12,background:'#f8fafc',borderRadius:10,fontSize:13.5,color:'#334155',display:'flex',flexDirection:'column',gap:8}}>
           {sessionStatus(s)==='done'&&<>
             {(s.exercisesDone||[]).length>0&&<div><strong>Exercícios:</strong><ul style={{margin:'4px 0 0 18px'}}>{s.exercisesDone.map((e,i)=>{const f=findExercise(e.exId);return <li key={i}>{f?f.ex.name:'—'} ({PLAN_VERSION[e.version]||'Standard'}){[e.sets&&`${e.sets} séries`,e.reps,e.load].filter(Boolean).length?' — '+[e.sets&&`${e.sets} séries`,e.reps,e.load].filter(Boolean).join(' · '):''}</li>;})}</ul></div>}
             {s.otherExercises&&<div><strong>Outros:</strong> {s.otherExercises.replace(/\n/g,' · ')}</div>}
-            {!(s.exercisesDone||[]).length&&!s.otherExercises&&m&&<div><strong>Módulo:</strong> {m.icon} {m.name}</div>}
+            {!(s.exercisesDone||[]).length&&!s.otherExercises&&m&&<div style={{display:'flex',gap:8,alignItems:'center'}}><strong>Módulo:</strong> <ModIcon mod={m} size={24} icon={13}/> {m.name}</div>}
             {s.vitals&&Object.values(s.vitals).some(Boolean)&&<div><strong>Sinais vitais:</strong> antes {[s.vitals.bpPre&&`TA ${s.vitals.bpPre}`,s.vitals.hrPre&&`FC ${s.vitals.hrPre}`,s.vitals.spo2Pre&&`SpO₂ ${s.vitals.spo2Pre}%`].filter(Boolean).join(', ')||'—'} · depois {[s.vitals.bpPost&&`TA ${s.vitals.bpPost}`,s.vitals.hrPost&&`FC ${s.vitals.hrPost}`,s.vitals.spo2Post&&`SpO₂ ${s.vitals.spo2Post}%`].filter(Boolean).join(', ')||'—'}{warns.length>0&&<span style={{color:'#b45309'}}> · ⚠ {warns.join('; ')}</span>}</div>}
             {s.adherence&&<div><strong>Plano de casa:</strong> {ADHERENCE[s.adherence]}</div>}
             {soapAny&&<div style={{display:'grid',gap:4}}>{[['S',s.soap.s],['O',s.soap.o],['A',s.soap.a],['P',s.soap.p]].filter(x=>x[1]).map(([k,v])=><div key={k}><strong>{k}:</strong> {v}</div>)}</div>}
@@ -4547,8 +4897,8 @@ function SessionCard({s,patient,onEdit,onDelete,onPDF}){
             {(s.incidents||[]).length>0&&<div style={{color:'#b91c1c'}}><strong>Ocorrências:</strong> {s.incidents.join(', ')}{s.incidentNotes?` — ${s.incidentNotes}`:''}</div>}
           </>}
           <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:4}}>
-            <button className="btn btn-sm btn-secondary" onClick={onEdit}>✏️ Editar</button>
-            {sessionStatus(s)==='done'&&<button className="btn btn-sm btn-secondary" onClick={onPDF}>📄 Relatório da sessão</button>}
+            <button className="btn btn-sm btn-secondary" onClick={onEdit}><Icon name="pencil" size={15}/> Editar</button>
+            {sessionStatus(s)==='done'&&<button className="btn btn-sm btn-secondary" onClick={onPDF}><Icon name="file" size={15}/> Relatório da sessão</button>}
             <button className="btn btn-sm btn-danger" onClick={onDelete}>Eliminar</button>
           </div>
         </div>
@@ -4567,7 +4917,7 @@ function ScaleInputs({values,set,patient,compact,onOpenForm,details}){
         <div className={compact?'grid-2':''} style={compact?undefined:{display:'flex',flexDirection:'column',gap:8}}>
           {keys.map(k=>{const sc=SCALES[k];const it=interpretScale(k,numOrNull(values[k]),patient);return(
             <div key={k} className="form-group" style={{marginBottom:compact?8:0}}>
-              <label title={sc.full} style={{display:'flex',gap:6,alignItems:'center',flexWrap:'wrap'}}>{onOpenForm?<button type="button" className="sf-link" onClick={()=>onOpenForm(k)} title={`Preencher a escala ${sc.name} item a item`}>📋 {sc.name}</button>:sc.name} <span style={{fontWeight:400,color:'#94a3b8'}}>({sc.min}–{sc.max}{sc.unit?' '+sc.unit:''})</span>{details&&details[k]&&<span className="badge badge-blue" style={{fontSize:10.5}}>por itens</span>}</label>
+              <label title={sc.full} style={{display:'flex',gap:6,alignItems:'center',flexWrap:'wrap'}}>{onOpenForm?<button type="button" className="sf-link" onClick={()=>onOpenForm(k)} title={`Preencher a escala ${sc.name} item a item`}><Icon name="pis" size={14}/> {sc.name}</button>:sc.name} <span style={{fontWeight:400,color:'#94a3b8'}}>({sc.min}–{sc.max}{sc.unit?' '+sc.unit:''})</span>{details&&details[k]&&<span className="badge badge-blue" style={{fontSize:10.5}}>por itens</span>}</label>
               <div style={{display:'flex',gap:8,alignItems:'center'}}>
                 <input type="number" inputMode="decimal" step={sc.step} min={sc.min} max={sc.max} value={values[k]} onChange={e=>set(k,e.target.value,true)} placeholder={patient&&patient[k]!=null?`Atual: ${patient[k]}`:'—'} style={{maxWidth:compact?'none':120}}/>
                 {it.label&&<span className={`badge badge-${LEVEL_BADGE[it.level]}`} style={{whiteSpace:'nowrap'}}>{it.label}</span>}
@@ -4819,7 +5169,7 @@ function TimeField({value,onChange,unable,type}){
     <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
       <input type="number" inputMode="decimal" step={type==='count'?1:0.1} min={0} value={isX?'':(value??'')} disabled={isX} onChange={e=>onChange(e.target.value)} style={{maxWidth:110}} aria-label={type==='count'?'Número':'Tempo em segundos'}/>
       <span style={{fontSize:13,color:'#64748b'}}>{type==='count'?'rep.':'s'}</span>
-      {type!=='count'&&!isX&&<button type="button" className={`btn btn-sm ${run?'btn-danger':'btn-secondary'}`} onClick={toggle}>{run?'⏹ Parar':'⏱ Cronometrar'}</button>}
+      {type!=='count'&&!isX&&<button type="button" className={`btn btn-sm ${run?'btn-danger':'btn-secondary'}`} onClick={toggle}>{run?<><Icon name="x" size={14}/> Parar</>:<><Icon name="clock" size={14}/> Cronometrar</>}</button>}
       {unable&&<label style={{fontSize:13,display:'flex',gap:6,alignItems:'center',margin:0}}><input type="checkbox" checked={isX} onChange={e=>{clearInterval(ref.current);setRun(false);onChange(e.target.checked?'x':'');}}/> Não conseguiu</label>}
     </div>
   );
@@ -4870,7 +5220,7 @@ function ScaleFormModal({scale,patient,assessment,initial,onApply,onClose}){
         {it.label&&<span className={`badge badge-${LEVEL_BADGE[it.level]}`} style={{fontSize:13}}>{it.label}</span>}
       </div>
       <div style={{display:'flex',gap:10,justifyContent:'center',marginTop:18,flexWrap:'wrap'}}>
-        <button className="btn btn-secondary" onClick={()=>deliverPDF(makeScalePDF(patient,saved,store.profile),pdfName(sc.name,patient.name))}>📄 PDF da escala</button>
+        <button className="btn btn-secondary" onClick={()=>deliverPDF(makeScalePDF(patient,saved,store.profile),pdfName(sc.name,patient.name))}><Icon name="file" size={15}/> PDF da escala</button>
         <button className="btn btn-primary" onClick={onClose}>Fechar</button>
       </div>
     </Modal>
@@ -4911,7 +5261,7 @@ function ScaleLauncher({onPick}){
       <div style={{fontSize:11.5,fontWeight:700,color:'#64748b',textTransform:'uppercase',letterSpacing:'.05em',marginBottom:5}}>{g}</div>
       <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
         {Object.keys(SCALES).filter(k=>SCALES[k].group===g).map(k=>(
-          <button key={k} className="btn btn-sm btn-secondary" title={SCALES[k].full} onClick={()=>onPick(k)}>📋 {SCALES[k].name}</button>
+          <button key={k} className="btn btn-sm btn-secondary scale-launch-btn" title={SCALES[k].full} onClick={()=>onPick(k)}><Icon name="pis" size={14}/> {SCALES[k].name}</button>
         ))}
       </div>
     </div>
@@ -4964,8 +5314,8 @@ function AssessmentModal({patient,onClose,initialScale}){
         <div className="form-group"><label>Data *</label><input type="date" value={date} onChange={e=>setDate(e.target.value)}/></div>
         <div className="form-group"><label>Notas</label><input value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Condições de aplicação, observações..."/></div>
       </div>
-      {patient.education==null&&<p style={{fontSize:12.5,color:'#64748b'}}>Sem escolaridade registada: o MMSE usa os cortes gerais. Indique os anos de escolaridade em ✏️ Editar dados para usar os cortes portugueses.</p>}
-      <p style={{fontSize:12.5,color:'#64748b',margin:'4px 0'}}>Escreva o total ou carregue no nome da escala (📋) para a preencher item a item.</p>
+      {patient.education==null&&<p style={{fontSize:12.5,color:'#64748b'}}>Sem escolaridade registada: o MMSE usa os cortes gerais. Indique os anos de escolaridade em Editar dados para usar os cortes portugueses.</p>}
+      <p style={{fontSize:12.5,color:'#64748b',margin:'4px 0'}}>Escreva o total ou carregue no nome da escala para a preencher item a item.</p>
       <ScaleInputs values={vals} set={setVal} patient={patient} compact onOpenForm={setForm} details={details}/>
       {form&&<ScaleFormModal scale={form} patient={patient} initial={details[form]&&details[form].items} onClose={()=>setForm(null)} onApply={(total,d)=>{setVals(x=>({...x,[form]:String(total)}));setDetails(x=>({...x,[form]:d}));}}/>}
       <div style={{display:'flex',gap:10,justifyContent:'flex-end',marginTop:16}}>
@@ -5009,7 +5359,19 @@ function EditAssessmentModal({assessment,patient,onClose}){
 }
 
 // ─── GRÁFICO DE EVOLUÇÃO DAS ESCALAS ───────────────────────────────────────
+// Curva monótona (não inventa picos entre medições)
+function monotonePath(P){
+  const n=P.length;if(n<2)return '';
+  if(n===2)return `M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)} L${P[1][0].toFixed(1)},${P[1][1].toFixed(1)}`;
+  const dx=[],m=[];for(let i=0;i<n-1;i++){dx[i]=P[i+1][0]-P[i][0];m[i]=(P[i+1][1]-P[i][1])/(dx[i]||1);}
+  const t=[m[0]];for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:(m[i-1]+m[i])/2;t[n-1]=m[n-2];
+  for(let i=0;i<n-1;i++){if(m[i]===0){t[i]=0;t[i+1]=0;}else{const a=t[i]/m[i],b=t[i+1]/m[i],h=a*a+b*b;if(h>9){const k=3/Math.sqrt(h);t[i]=k*a*m[i];t[i+1]=k*b*m[i];}}}
+  let d=`M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;
+  for(let i=0;i<n-1;i++){const [x0,y0]=P[i],[x1,y1]=P[i+1],h=dx[i]/3;d+=` C${(x0+h).toFixed(1)},${(y0+t[i]*h).toFixed(1)} ${(x1-h).toFixed(1)},${(y1-t[i+1]*h).toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`;}
+  return d;
+}
 function ScaleChart({points,scale,patient}){
+  const gid=React.useMemo(()=>'sc'+Math.random().toString(36).slice(2,8),[]);
   const [hover,setHover]=useState(null);
   const sc=SCALES[scale];
   const lo=sc.min||0, hiVal=Math.max(sc.chartMax||sc.max,...points.map(p=>+p.value)), cuts=scaleCuts(scale,patient);
@@ -5034,19 +5396,27 @@ function ScaleChart({points,scale,patient}){
       <div style={{position:'relative'}}>
         <svg viewBox={`0 0 ${W} ${H}`} style={{width:'100%',height:'auto',display:'block'}} role="img" aria-label={`Evolução ${sc.name}`}>
           {ticks.map(t=>(<g key={t}><line x1={ml} x2={W-mr} y1={y(t)} y2={y(t)} stroke="#f1f5f9"/><text x={ml-8} y={y(t)+4} textAnchor="end" fontSize="11" fill="#94a3b8">{String(t).replace('.',',')}</text></g>))}
-          {cuts.filter(c=>c.v>=lo&&c.v<=hiVal).map(c=>(<g key={c.v}><line x1={ml} x2={W-mr} y1={y(c.v)} y2={y(c.v)} stroke="#cbd5e1" strokeDasharray="4 4"/><text x={W-mr} y={y(c.v)-4} textAnchor="end" fontSize="10" fill="#94a3b8">{c.label}</text></g>))}
+          {cuts.filter(c=>c.v>=lo&&c.v<=hiVal).map(c=>(<g key={c.v}><line x1={ml} x2={W-mr} y1={y(c.v)} y2={y(c.v)} stroke="#cbd5e1" strokeDasharray="4 4"/><text x={W-mr} y={y(c.v)-5} textAnchor="end" fontSize="10.5" fontWeight="600" fill="#8a93b3" stroke="#fff" strokeWidth="4" paintOrder="stroke" style={{paintOrder:"stroke"}}>{c.label}</text></g>))}
           {xLabels.map(([p,i])=><text key={'x'+p.id} x={xi(i)} y={H-10} textAnchor="middle" fontSize="11" fill="#94a3b8">{fmtDate(p.date).slice(0,5)}/{p.date.slice(2,4)}</text>)}
-          {points.length>1&&<path d={path} fill="none" stroke="#4361EE" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"/>}
+          <defs>
+            <linearGradient id={gid+'a'} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6D4CE0" stopOpacity=".24"/><stop offset="1" stopColor="#4361EE" stopOpacity="0"/></linearGradient>
+            <linearGradient id={gid+'l'} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#4361EE"/><stop offset="1" stopColor="#8b5cf6"/></linearGradient>
+          </defs>
+          {points.length>1&&(()=>{const d=monotonePath(points.map((p,i)=>[xi(i),y(p.value)]));return(<>
+            <path className="chart-area" d={`${d} L${xi(points.length-1).toFixed(1)},${mt+ih} L${xi(0).toFixed(1)},${mt+ih} Z`} fill={`url(#${gid}a)`}/>
+            <path className="chart-line" d={d} fill="none" stroke={`url(#${gid}l)`} strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round" pathLength="1"/>
+          </>);})()}
           {points.map((p,i)=>(
             <g key={p.id} onMouseEnter={()=>setHover(i)} onMouseLeave={()=>setHover(null)} onClick={()=>setHover(h=>h===i?null:i)}>
               <circle cx={xi(i)} cy={y(p.value)} r="12" fill="transparent"/>
-              <circle cx={xi(i)} cy={y(p.value)} r={hover===i?5:3.5} fill="#4361EE" stroke="#fff" strokeWidth="2" style={{pointerEvents:'none'}}/>
+              {i===points.length-1&&<circle className="chart-halo" cx={xi(i)} cy={y(p.value)} r="11" fill="#6D4CE0" opacity=".16" style={{pointerEvents:'none'}}/>}
+              <circle className="chart-pt" cx={xi(i)} cy={y(p.value)} r={hover===i?6:4} fill={i===points.length-1?'#6D4CE0':'#4361EE'} stroke="#fff" strokeWidth="2.2" style={{pointerEvents:'none',animationDelay:`${0.25+i*0.06}s`}}/>
             </g>
           ))}
           {points.length<=(narrow?6:8)&&points.map((p,i)=><text key={'v'+p.id} x={xi(i)} y={y(p.value)-10} textAnchor="middle" fontSize="11" fontWeight="700" fill="#334155" style={{pointerEvents:'none'}}>{String(p.value).replace('.',',')}</text>)}
         </svg>
         {hover!=null&&(()=>{const p=points[hover];return(
-          <div style={{position:'absolute',left:`${xi(hover)/W*100}%`,top:`${y(p.value)/H*100}%`,transform:'translate(-50%,calc(-100% - 14px))',background:'#0f172a',color:'#fff',fontSize:12,padding:'6px 10px',borderRadius:6,whiteSpace:'nowrap',pointerEvents:'none'}}>
+          <div className="chart-tip" style={{left:`${xi(hover)/W*100}%`,top:`${y(p.value)/H*100}%`}}>
             <strong>{fmtScale(scale,p.value)}</strong> · {fmtDate(p.date)}{p.notes?<div style={{color:'#cbd5e1',maxWidth:240,whiteSpace:'normal'}}>{p.notes}</div>:null}
           </div>);})()}
       </div>
@@ -5090,15 +5460,15 @@ function AddPlanModal({patient,onClose,preset}){
   const save=()=>{
     if(!cur){setErr('Escolha um exercício.');return;}
     const item={uid:Date.now(),exId:cur.id,version,frequency,dose:dose.trim(),addedAt:todayISO()};
-    updatePatient(patient.id,{plan:[...(patient.plan||[]),item]});
+    updatePatient(patient.id,{plan:[...(patient.plan||[]),item]});toast('Exercício adicionado ao plano');
     onClose();
   };
   return(
     <Modal title="Adicionar ao Plano" onClose={onClose}>
       {err&&<div className="alert alert-warning">{err}</div>}
       <div className="form-group"><label>Origem</label><select value={moduleId} onChange={e=>{setModuleId(e.target.value);setExId('');}}>
-        <optgroup label="Módulos">{MODULES.map(m=><option key={m.id} value={m.id}>{m.icon} {m.name}</option>)}</optgroup>
-        <optgroup label="Ebooks — Fatores Psicomotores">{EBOOK_MODULES.map(m=><option key={m.id} value={m.id}>{m.icon} {m.name}</option>)}</optgroup>
+        <optgroup label="Módulos">{MODULES.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</optgroup>
+        <optgroup label="Ebooks — Fatores Psicomotores">{EBOOK_MODULES.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</optgroup>
       </select></div>
       <div className="form-group"><label>Exercício *</label><select value={exId} onChange={e=>setExId(e.target.value)}>
         <option value="">Selecionar...</option>
@@ -5157,7 +5527,7 @@ function PatientFields({form,set,section}){
       </select>
     </div>
     <div className="grid-2">
-      <div className="form-group"><label>Módulo principal</label><select value={form.module} onChange={e=>set('module',e.target.value)}>{MODULES.map(m=><option key={m.id} value={m.id}>{m.icon} {m.name}</option>)}</select></div>
+      <div className="form-group"><label>Módulo principal</label><select value={form.module} onChange={e=>set('module',e.target.value)}>{MODULES.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></div>
       <div className="form-group"><label>Frequência das sessões</label><select value={form.frequency} onChange={e=>set('frequency',e.target.value)}>{Object.entries(FREQ_LABEL).map(([k,l])=><option key={k} value={k}>{l}</option>)}</select></div>
       {F('referral','Médico / entidade referenciadora',{placeholder:'Dr. Nome / Hospital'})}
       {F('falls12m','Quedas nos últimos 12 meses',{type:'number',min:0,placeholder:'0'})}
@@ -5204,7 +5574,7 @@ function EditPatientModal({patient,onClose}){
   const save=()=>{
     const e=validatePatientForm(form,{requireDob:!!patient.dob});setErr(e);if(e)return;
     const data=patientFromForm(form);if(!form.dob){delete data.dob;delete data.age;}
-    updatePatient(patient.id,data);onClose();
+    updatePatient(patient.id,data);toast('Dados do cliente guardados');onClose();
   };
   return(
     <Modal title="Editar dados do cliente" onClose={onClose} wide>
@@ -5462,7 +5832,7 @@ function FamilyView({payload}){
   );
   if(!data) return shell(
     <form onSubmit={open} className="card" style={{maxWidth:420,margin:'24px auto',textAlign:'center'}}>
-      <div style={{fontSize:34,marginBottom:6}}>🔒</div>
+      <span className="empty-ico" style={{margin:'0 auto 12px'}}><Icon name="lock" size={26}/></span>
       <h1 style={{fontSize:20,fontWeight:800,marginBottom:6}}>Acompanhamento para a família</h1>
       <p style={{fontSize:14,color:'#64748b',marginBottom:16}}>Introduza o PIN que o terapeuta lhe enviou.</p>
       {err&&<div className="alert alert-warning">{err}</div>}
@@ -5601,7 +5971,7 @@ function PathwayModal({patient,onClose,onAssess}){
   return(
     <Modal title={`Percurso por condição — ${patient.name}`} onClose={onClose} wide>
       <div className="form-group"><label>Percurso</label>
-        <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>{PATHWAYS.map(x=><button key={x.id} type="button" className={`btn btn-sm ${pid===x.id?'btn-primary':'btn-secondary'}`} onClick={()=>setPid(x.id)}>{x.icon} {x.name}{sug.some(s=>s.id===x.id)?' · sugerido':''}</button>)}</div>
+        <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>{PATHWAYS.map(x=><button key={x.id} type="button" className={`btn btn-sm ${pid===x.id?'btn-primary':'btn-secondary'}`} onClick={()=>setPid(x.id)}><Icon name={PW_ICON[x.id]||'sparkles'} size={14}/> {x.name}{sug.some(s=>s.id===x.id)?' · sugerido':''}</button>)}</div>
       </div>
       <p style={{fontSize:14,color:'#475569',marginBottom:6}}>{pw.about}</p>
       <Section title="Escalas recomendadas"/>
@@ -5620,7 +5990,7 @@ function PathwayModal({patient,onClose,onAssess}){
       {pw.plan.map(([id,version,freq,dose])=>{const f=findExercise(id);if(!f)return null;const has=inPlan.has(id);return(
         <label key={id} style={{display:'flex',gap:8,alignItems:'flex-start',fontWeight:400,fontSize:14,margin:'4px 0',cursor:has?'default':'pointer',opacity:has?.6:1}}>
           <input type="checkbox" disabled={has} checked={has||planIds.includes(id)} onChange={()=>tg(planIds,setPlanIds,id)} style={{marginTop:2}}/>
-          <span><strong>{f.ex.name}</strong> <span style={{color:'#64748b'}}>· {f.mod.icon} {f.mod.name} · {versionLabel({version},f.ex.ebook)} · {PLAN_FREQ[freq]} · {dose}{has?' · já no plano':''}</span></span>
+          <span><strong>{f.ex.name}</strong> <span style={{color:'#64748b'}}>· {f.mod.name} · {versionLabel({version},f.ex.ebook)} · {PLAN_FREQ[freq]} · {dose}{has?' · já no plano':''}</span></span>
         </label>);})}
       <Section title="Cuidados"/>
       <ul style={{margin:'0 0 0 18px',fontSize:14,color:'#334155',lineHeight:1.6}}>{pw.precautions.map(x=><li key={x}>{x}</li>)}</ul>
@@ -5644,14 +6014,14 @@ function PathwayCard({patient,onOpen}){
   return(
     <div className="card" style={{borderLeft:'4px solid #6D4CE0'}}>
       <div className="card-header" style={{marginBottom:6}}>
-        <div className="card-title">{pw?`${pw.icon} Percurso: ${pw.name}`:'Percurso sugerido'}</div>
+        <div className="card-title">{pw?<><Icon name={PW_ICON[pw.id]||'sparkles'} size={16} style={{verticalAlign:'-3px',color:'#4361EE'}}/> Percurso: {pw.name}</>:'Percurso sugerido'}</div>
         <button className="btn btn-sm btn-secondary" onClick={onOpen}>{pw?'Ver / ajustar':'Ver percurso'}</button>
       </div>
       {pw?<>
         <p style={{fontSize:13.5,color:'#475569'}}>{pw.about}</p>
         {missing.length>0&&<p style={{fontSize:13,color:'#b45309',marginTop:6}}>Por avaliar: {missing.join(', ')}</p>}
         {overdue.length>0&&<p style={{fontSize:13,color:'#b45309',marginTop:4}}>Reavaliação recomendada: {overdue.join(', ')} (a cada {pw.reassessWeeks} semanas)</p>}
-      </>:<p style={{fontSize:13.5,color:'#475569'}}>Pelo diagnóstico{sug.some(x=>x.id==='quedas')?' e pelo risco de queda':''}: {sug.map(x=>`${x.icon} ${x.name}`).join(' · ')}. O percurso sugere escalas, objetivos e um plano inicial.</p>}
+      </>:<p style={{fontSize:13.5,color:'#475569'}}>Pelo diagnóstico{sug.some(x=>x.id==='quedas')?' e pelo risco de queda':''}: {sug.map(x=>x.name).join(' · ')}. O percurso sugere escalas, objetivos e um plano inicial.</p>}
     </div>
   );
 }
@@ -5740,7 +6110,7 @@ function ProgramCard({patient,onAssess}){
   return(
     <div className="card" style={{borderLeft:'4px solid #4361EE'}}>
       <div className="card-header" style={{marginBottom:6}}>
-        <div className="card-title">⚡ Programa intensivo</div>
+        <div className="card-title">Programa intensivo</div>
         <span className={`badge badge-${s.phase==='a decorrer'?'blue':s.phase==='terminado'?'gray':'yellow'}`}>{s.phase==='a decorrer'?`Semana ${s.week} de ${pr.weeks}`:s.phase==='terminado'?'Terminado':'Ainda não começou'}</span>
       </div>
       <p style={{fontSize:13.5,color:'#475569'}}>{fmtDate(pr.start)} a {fmtDate(pr.end)} · {pr.perWeek}x por semana{pr.goal?` · ${pr.goal}`:''}</p>
@@ -5816,14 +6186,14 @@ function PatientProfile({patient,setPage,initialTab}){
       {!active&&(
         <div className="alert alert-info" style={{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap'}}>
           <span style={{flex:1,minWidth:200}}><strong>{PATIENT_STATUS[st].label}</strong> desde {fmtDate(patient.statusDate)}{patient.discharge&&patient.discharge.reason&&st!=='suspended'?` — ${patient.discharge.reason}`:''}. O processo fica guardado e pode ser consultado.</span>
-          {patient.discharge&&st!=='suspended'&&<button className="btn btn-sm btn-secondary" onClick={dischargePDF}>📄 Nota de alta</button>}
+          {patient.discharge&&st!=='suspended'&&<button className="btn btn-sm btn-secondary" onClick={dischargePDF}><Icon name="file" size={15}/> Nota de alta</button>}
           <button className="btn btn-sm btn-primary" onClick={()=>setConfirm('reopen')}>Reabrir processo</button>
         </div>
       )}
       {confirm==='reopen'&&<ConfirmBar text="Reabrir o processo? O cliente volta a ficar ativo; a nota de alta anterior fica no histórico." yes="Reabrir" onNo={()=>setConfirm(null)} onYes={()=>{setPatientStatus(patient.id,'active',{note:'Processo reaberto'});setConfirm(null);}}/>}
       {absence&&active&&(
         <div className="alert alert-warning" style={{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap'}}>
-          <span style={{flex:1,minWidth:200}}>✈️ <strong>Ausente</strong> desde {fmtDate(absence.from)}{absence.to?` · regresso previsto ${fmtDate(absence.to)}`:''} — {absence.reason}{absence.note?` (${absence.note})`:''}. Alertas de faltas e inatividade suspensos.</span>
+          <span style={{flex:1,minWidth:200,display:'inline-flex',gap:8,alignItems:'center',flexWrap:'wrap'}}><Icon name="plane" size={16}/> <strong>Ausente</strong> desde {fmtDate(absence.from)}{absence.to?` · regresso previsto ${fmtDate(absence.to)}`:''} — {absence.reason}{absence.note?` (${absence.note})`:''}. Alertas de faltas e inatividade suspensos.</span>
           <button className="btn btn-sm btn-secondary" onClick={()=>{const y=addDaysISO(todayISO(),-1);updatePatient(patient.id,{absences:(patient.absences||[]).flatMap(a=>a.id!==absence.id?[a]:a.from>y?[]:[{...a,to:y}])});}}>Terminar ausência</button>
         </div>
       )}
@@ -5848,7 +6218,7 @@ function PatientProfile({patient,setPage,initialTab}){
             </div>
             <div className="card">
               <div className="card-title" style={{marginBottom:6}}>Informação clínica</div>
-              <InfoRows rows={[['Diagnóstico',patient.diagnosis],['Percurso',pathwayById(patient.pathway)?.name],['Módulo principal',mod?`${mod.icon} ${mod.name}`:''],['Frequência',FREQ_LABEL[patient.frequency]],['Referenciação',patient.referral],
+              <InfoRows rows={[['Diagnóstico',patient.diagnosis],['Percurso',pathwayById(patient.pathway)?.name],['Módulo principal',mod?mod.name:''],['Frequência',FREQ_LABEL[patient.frequency]],['Referenciação',patient.referral],
                 ['Quedas (12 meses)',patient.falls12m!=null?String(patient.falls12m):''],['Grupos',myGroups.map(g=>`${g.name} (${groupSchedule(g)})`).join('\n')],['Medicação',patient.medication],['Antecedentes',patient.history]]}/>
             </div>
             {patient.goals&&<div className="card"><div className="card-title" style={{marginBottom:10}}>Objetivos Terapêuticos</div><p style={{fontSize:14,color:'#334155',lineHeight:1.6,whiteSpace:'pre-wrap'}}>{patient.goals}</p></div>}
@@ -5893,7 +6263,7 @@ function PatientProfile({patient,setPage,initialTab}){
                 <div key={a.id} style={{display:'flex',gap:8,alignItems:'baseline',padding:'6px 0',borderTop:'1px solid #f1f5f9',fontSize:13.5}}>
                   <span className={`badge badge-${isAbsentOn({absences:[a]},todayISO())?'yellow':'gray'}`} style={{fontSize:11}}>{a.reason}</span>
                   <span style={{flex:1}}>{fmtDate(a.from)} → {a.to?fmtDate(a.to):'sem data'}{a.note?<span style={{color:'#64748b'}}> · {a.note}</span>:''}</span>
-                  <button className="btn btn-sm btn-secondary" aria-label="Apagar ausência" style={{padding:'2px 8px'}} onClick={()=>{if(confirm('Apagar esta ausência?'))updatePatient(patient.id,{absences:(patient.absences||[]).filter(x=>x.id!==a.id)});}}>🗑</button>
+                  <button className="btn btn-sm btn-secondary" aria-label="Apagar ausência" style={{padding:'2px 8px'}} onClick={()=>{if(confirm('Apagar esta ausência?'))updatePatient(patient.id,{absences:(patient.absences||[]).filter(x=>x.id!==a.id)});}}><Icon name="trash" size={15}/></button>
                 </div>
               ))}
             </div>
@@ -5905,15 +6275,15 @@ function PatientProfile({patient,setPage,initialTab}){
           <div className="card-header" style={{marginBottom:12}}>
             <div><div className="card-title">Plano de Exercícios</div><div style={{fontSize:13,color:'#64748b'}}>Exercícios para casa e base do registo de sessão</div></div>
             <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-              <button className="btn btn-sm btn-secondary" onClick={()=>setModal('pathway')}>🧭 Percurso</button>
-              {active&&<button className="btn btn-sm btn-secondary" onClick={()=>setModal('program')}>⚡ Programa intensivo</button>}
-              <button className="btn btn-sm btn-secondary" disabled={!plan.length} style={{opacity:plan.length?1:.5}} onClick={homeSheet}>📄 Ficha para casa</button>
+              <button className="btn btn-sm btn-secondary" onClick={()=>setModal('pathway')}><Icon name="compass" size={15}/> Percurso</button>
+              {active&&<button className="btn btn-sm btn-secondary" onClick={()=>setModal('program')}><Icon name="activity" size={15}/> Programa intensivo</button>}
+              <button className="btn btn-sm btn-secondary" disabled={!plan.length} style={{opacity:plan.length?1:.5}} onClick={homeSheet}><Icon name="file" size={15}/> Ficha para casa</button>
               <button className="btn btn-sm btn-primary" onClick={()=>setModal('plan')}>+ Exercício</button>
             </div>
           </div>
           {plan.length===0?(
             <div style={{textAlign:'center',padding:'28px 10px',color:'#64748b'}}>
-              <div style={{fontSize:34,marginBottom:6}}>🏠</div>
+              <span className="empty-ico" style={{margin:'0 auto 12px'}}><Icon name="dumbbell" size={26}/></span>
               <div style={{fontWeight:700,color:'#0f172a',marginBottom:4}}>Sem exercícios atribuídos</div>
               <p style={{fontSize:14,marginBottom:14}}>Escolha exercícios dos módulos para gerar uma ficha para o cliente e o cuidador e para os marcar no registo de cada sessão.</p>
               <button className="btn btn-primary" onClick={()=>setModal('plan')}>+ Adicionar exercício</button>
@@ -5923,7 +6293,7 @@ function PatientProfile({patient,setPage,initialTab}){
               <div style={{width:28,height:28,borderRadius:'50%',background:'#4361EE',color:'#fff',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:700,fontSize:13,flexShrink:0}}>{i+1}</div>
               <div style={{flex:1,minWidth:0}}>
                 <div style={{fontWeight:700,fontSize:15}}>{f.ex.name}</div>
-                <div style={{fontSize:12,color:'#64748b',margin:'2px 0 6px'}}>{f.mod.icon} {f.mod.name} · {f.ex.duration}</div>
+                <div style={{fontSize:12,color:'#64748b',margin:'2px 0 6px',display:'flex',gap:6,alignItems:'center',flexWrap:'wrap'}}><ModIcon mod={f.mod} size={20} icon={11}/> {f.mod.name} · {f.ex.duration}</div>
                 <div style={{display:'flex',gap:6,flexWrap:'wrap',marginBottom:6}}>
                   <span className="badge badge-blue">{PLAN_FREQ[it.frequency]}</span>
                   <span className={`badge badge-${it.version==='simples'?'green':it.version==='criativa'?'purple':'gray'}`}>{versionLabel(it,f.ex.ebook)}</span>
@@ -5931,7 +6301,7 @@ function PatientProfile({patient,setPage,initialTab}){
                 </div>
                 <div style={{fontSize:13,color:'#334155',lineHeight:1.5}}>{planInstructions(it)}</div>
               </div>
-              <button className="btn btn-sm btn-secondary" title="Retirar do plano" aria-label={`Retirar ${f.ex.name} do plano`} onClick={()=>setConfirm('plan-'+it.uid)}>🗑</button>
+              <button className="btn btn-sm btn-secondary" title="Retirar do plano" aria-label={`Retirar ${f.ex.name} do plano`} onClick={()=>setConfirm('plan-'+it.uid)}><Icon name="trash" size={15}/></button>
             </div>);})}
           {confirm&&confirm.startsWith('plan-')&&<ConfirmBar text="Retirar este exercício do plano?" yes="Retirar" onNo={()=>setConfirm(null)} onYes={()=>{removePlanItem(+confirm.slice(5));setConfirm(null);}}/>}
         </div>
@@ -5945,14 +6315,14 @@ function PatientProfile({patient,setPage,initialTab}){
           <ScaleEvolution assessments={pAssess} patient={patient}/>
           <div className="card">
             <div className="card-header" style={{marginBottom:16}}><div className="card-title">Histórico de Avaliações</div>{active&&<button className="btn btn-sm btn-primary" onClick={()=>setModal('assessment')}>+ Avaliação</button>}</div>
-            {pAssess.length===0?<p style={{fontSize:14,color:'#64748b'}}>Sem avaliações registadas.</p>:(
+            {pAssess.length===0?<EmptyState compact icon="scales" title="Sem avaliações registadas" text="Use “Avaliar com escala completa” acima ou “+ Avaliação”."/>:(
             <div className="table-scroll"><table className="table">
               <thead><tr><th>Data</th><th>Escala</th><th>Resultado</th><th>Interpretação</th><th>Notas</th><th></th></tr></thead>
               <tbody>
                 {pAssess.map(a=>{const it=interpretScale(a.scale,a.value,patient);return(
-                  <tr key={a.id}><td>{fmtDate(a.date)}</td><td style={{fontWeight:600}}>{a.items&&SCALE_FORMS[a.scale]?<button type="button" className="sf-link" onClick={()=>setModal({type:'scale-form',scale:a.scale,a})} title="Ver e editar os itens">📋 {SCALES[a.scale]?.name}</button>:(SCALES[a.scale]?.name||a.scale)}</td><td style={{fontWeight:700,color:LEVEL_COLOR[it.level]||'#4361EE'}}>{fmtScale(a.scale,a.value)}</td>
+                  <tr key={a.id}><td>{fmtDate(a.date)}</td><td style={{fontWeight:600}}>{a.items&&SCALE_FORMS[a.scale]?<button type="button" className="sf-link" onClick={()=>setModal({type:'scale-form',scale:a.scale,a})} title="Ver e editar os itens"><Icon name="pis" size={14}/> {SCALES[a.scale]?.name}</button>:(SCALES[a.scale]?.name||a.scale)}</td><td style={{fontWeight:700,color:LEVEL_COLOR[it.level]||'#4361EE'}}>{fmtScale(a.scale,a.value)}</td>
                   <td>{it.label&&<span className={`badge badge-${LEVEL_BADGE[it.level]}`}>{it.label}</span>}</td><td style={{fontSize:13,color:'#64748b'}}>{a.notes||'—'}</td>
-                  <td style={{whiteSpace:'nowrap'}}>{a.items&&<button className="btn btn-sm btn-secondary" aria-label="PDF da escala" title="PDF da escala" style={{marginRight:6}} onClick={()=>deliverPDF(makeScalePDF(patient,a,profile),pdfName(SCALES[a.scale].name,patient.name))}>📄</button>}<button className="btn btn-sm btn-secondary" aria-label="Editar avaliação" onClick={()=>setModal(a.items&&SCALE_FORMS[a.scale]?{type:'scale-form',scale:a.scale,a}:{type:'edit-assessment',a})}>✏️</button></td></tr>);})}
+                  <td style={{whiteSpace:'nowrap'}}>{a.items&&<button className="btn btn-sm btn-secondary" aria-label="PDF da escala" title="PDF da escala" style={{marginRight:6}} onClick={()=>deliverPDF(makeScalePDF(patient,a,profile),pdfName(SCALES[a.scale].name,patient.name))}><Icon name="file" size={15}/></button>}<button className="btn btn-sm btn-secondary" aria-label="Editar avaliação" onClick={()=>setModal(a.items&&SCALE_FORMS[a.scale]?{type:'scale-form',scale:a.scale,a}:{type:'edit-assessment',a})}><Icon name="pencil" size={15}/></button></td></tr>);})}
               </tbody>
             </table></div>)}
           </div>
@@ -6002,7 +6372,7 @@ function PatientProfile({patient,setPage,initialTab}){
               <InfoRows rows={[['Data',fmtDate(patient.discharge.date)],['Estado',(PATIENT_STATUS[patient.discharge.status]||{}).label],['Motivo',patient.discharge.reason],['Objetivos atingidos',patient.discharge.goalsMet],['Encaminhamento',patient.discharge.referral]]}/>
               <p style={{fontSize:14,color:'#334155',margin:'10px 0',whiteSpace:'pre-wrap'}}><strong>Evolução:</strong> {patient.discharge.summary}</p>
               {patient.discharge.recommendations&&<p style={{fontSize:14,color:'#334155',whiteSpace:'pre-wrap'}}><strong>Recomendações:</strong> {patient.discharge.recommendations}</p>}
-              <button className="btn btn-sm btn-secondary" style={{marginTop:10}} onClick={dischargePDF}>📄 Nota de alta (PDF)</button>
+              <button className="btn btn-sm btn-secondary" style={{marginTop:10}} onClick={dischargePDF}><Icon name="file" size={15}/> Nota de alta (PDF)</button>
             </>)}
           </div>
           <div className="card" style={{gridColumn:'1/-1',border:'1px solid #fecaca',background:'#fef2f2'}}>
@@ -6074,7 +6444,7 @@ function NewPatientPage({setPage,openPatient}){
   return(
     <div className="page" style={{maxWidth:760,margin:'0 auto'}}>
       <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:24}}>
-        <button className="btn btn-secondary btn-sm" onClick={()=>setPage('patients')}>← Voltar</button>
+        <button className="btn btn-secondary btn-sm" onClick={()=>setPage('patients')}><Icon name="back" size={15}/> Voltar</button>
         <div><h2 style={{fontSize:20,fontWeight:800,color:'#0f172a'}}>Novo Cliente</h2><p style={{fontSize:13,color:'#64748b'}}>Passo {step} de {steps.length}</p></div>
       </div>
       <div style={{display:'flex',marginBottom:28}}>
@@ -6111,15 +6481,15 @@ function NewPatientPage({setPage,openPatient}){
           <PatientFields form={form} set={set} section="plan"/>
           <div style={{border:'1px solid #ddd6fe',background:'#f5f3ff',borderRadius:10,padding:12,margin:'4px 0 12px'}}>
             <label style={{fontWeight:700,marginBottom:6}}>🧭 Percurso por condição</label>
-            <select value={pwChoice} onChange={e=>setUsePw(e.target.value)}><option value="">Não aplicar</option>{PATHWAYS.map(x=><option key={x.id} value={x.id}>{x.icon} {x.name}{suggested.some(s=>s.id===x.id)?' (sugerido)':''}</option>)}</select>
+            <select value={pwChoice} onChange={e=>setUsePw(e.target.value)}><option value="">Não aplicar</option>{PATHWAYS.map(x=><option key={x.id} value={x.id}>{x.name}{suggested.some(s=>s.id===x.id)?' (sugerido)':''}</option>)}</select>
             {pwChoice&&<p style={{fontSize:12.5,color:'#5b21b6',marginTop:6}}>Junta os objetivos-tipo e o plano inicial de "{pathwayById(pwChoice).name}" ({pathwayById(pwChoice).plan.length} exercícios). Pode ajustar tudo depois.</p>}
           </div>
           <PatientFields form={form} set={set} section="consent"/>
           <div className="alert alert-info" style={{marginTop:12}}><strong>Resumo:</strong> {form.name||'(sem nome)'} · {form.diagnosis||'(sem diagnóstico)'} · {MODULES.find(m=>m.id==form.module)?.name}{Object.entries(scores).filter(([,v])=>v!=='').map(([k,v])=>` · ${SCALES[k].name} ${v}`).join('')}</div>
         </>)}
         <div style={{display:'flex',justifyContent:'space-between',marginTop:24}}>
-          <button className="btn btn-secondary" onClick={()=>{setErr('');step>1?setStep(s=>s-1):setPage('patients');}}>{step===1?'Cancelar':'← Anterior'}</button>
-          <button className="btn btn-primary" onClick={next}>{step===4?'✓ Criar Cliente':'Seguinte →'}</button>
+          <button className="btn btn-secondary" onClick={()=>{setErr('');step>1?setStep(s=>s-1):setPage('patients');}}>{step===1?'Cancelar':<><Icon name="back" size={15}/> Anterior</>}</button>
+          <button className="btn btn-primary" onClick={next}>{step===4?<><Icon name="check" size={16}/> Criar cliente</>:<>Seguinte <Icon name="arrow" size={16}/></>}</button>
         </div>
       </div>
     </div>
@@ -6193,10 +6563,10 @@ function CalendarPage({openPatient}){
     <div className="page">
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:20}}>
         <div><h2 style={{fontSize:22,fontWeight:800,color:'#0f172a'}}>Calendário Clínico</h2><p style={{color:'#64748b',fontSize:14}}>{monthName} {cur.y}</p></div>
-        <div style={{display:'flex',gap:10}}>
-          <button className="btn btn-secondary btn-sm" onClick={()=>setCur(c=>{const m=c.m===0?11:c.m-1,y=c.m===0?c.y-1:c.y;return{y,m};})}>← Anterior</button>
+        <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
+          <button className="btn btn-secondary btn-sm" onClick={()=>setCur(c=>{const m=c.m===0?11:c.m-1,y=c.m===0?c.y-1:c.y;return{y,m};})}><Icon name="back" size={15}/> Anterior</button>
           <button className="btn btn-secondary btn-sm" onClick={()=>setCur({y:NOW.getFullYear(),m:NOW.getMonth()})}>Hoje</button>
-          <button className="btn btn-secondary btn-sm" onClick={()=>setCur(c=>{const m=c.m===11?0:c.m+1,y=c.m===11?c.y+1:c.y;return{y,m};})}>Seguinte →</button>
+          <button className="btn btn-secondary btn-sm" onClick={()=>setCur(c=>{const m=c.m===11?0:c.m+1,y=c.m===11?c.y+1:c.y;return{y,m};})}>Seguinte <Icon name="arrow" size={15}/></button>
           <button className="btn btn-primary btn-sm" onClick={()=>{const sameMonth=cur.y===NOW.getFullYear()&&cur.m===NOW.getMonth();setSelDate(sameMonth?todayISO():`${cur.y}-${String(cur.m+1).padStart(2,'0')}-01`);setShowModal(true);}}>+ Evento</button>
         </div>
       </div>
@@ -6280,18 +6650,18 @@ function CalendarPage({openPatient}){
             {selEvent.seriesId&&<div><strong>Série:</strong> {seriesLeft} eventos por realizar a partir deste</div>}
             {selEvent.done&&<div><strong>Estado:</strong> <span className={`badge badge-${EVENT_DONE[selEvent.done].badge}`}>{EVENT_DONE[selEvent.done].label}</span></div>}
           </div>
-          {selPatient&&!selEvent.done&&selEvent.type==='consulta'&&<div style={{display:'flex',gap:8,marginTop:14}}><button className="btn btn-primary" onClick={()=>{updateEvent(selEvent.id,{done:'done'});setSelEvent(null);}}>✓ Consulta realizada</button></div>}
-          {selPatient&&!selEvent.done&&selEvent.type==='contacto'&&<div style={{display:'flex',gap:8,marginTop:14}}><button className="btn btn-primary" onClick={()=>{updateEvent(selEvent.id,{done:'done'});updatePatient(selPatient.id,{contacts:[...(selPatient.contacts||[]),{id:Date.now(),date:selEvent.date,type:/telef/i.test(selEvent.title)?'Telefonema':'Visita',who:selPatient.caregiver||'',note:selEvent.title}]});setSelEvent(null);}}>✓ Registar contacto</button></div>}
+          {selPatient&&!selEvent.done&&selEvent.type==='consulta'&&<div style={{display:'flex',gap:8,marginTop:14}}><button className="btn btn-primary" onClick={()=>{updateEvent(selEvent.id,{done:'done'});setSelEvent(null);}}><Icon name="check" size={15}/> Consulta realizada</button></div>}
+          {selPatient&&!selEvent.done&&selEvent.type==='contacto'&&<div style={{display:'flex',gap:8,marginTop:14}}><button className="btn btn-primary" onClick={()=>{updateEvent(selEvent.id,{done:'done'});updatePatient(selPatient.id,{contacts:[...(selPatient.contacts||[]),{id:Date.now(),date:selEvent.date,type:/telef/i.test(selEvent.title)?'Telefonema':'Visita',who:selPatient.caregiver||'',note:selEvent.title}]});setSelEvent(null);}}><Icon name="check" size={15}/> Registar contacto</button></div>}
           {selPatient&&!selEvent.done&&isActive(selPatient)&&(selEvent.type||'session')==='session'&&(
             <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:14}}>
-              <button className="btn btn-primary" onClick={()=>setSessionFor({status:'done'})}>✓ Registar sessão</button>
+              <button className="btn btn-primary" onClick={()=>setSessionFor({status:'done'})}><Icon name="check" size={15}/> Registar sessão</button>
               <button className="btn btn-secondary" onClick={()=>setSessionFor({status:'missed'})}>Marcar falta</button>
               <button className="btn btn-secondary" onClick={()=>setSessionFor({status:'cancelled'})}>Cancelada</button>
             </div>
           )}
           {selEvent.groupId&&!selEvent.done&&groups.find(x=>x.id===selEvent.groupId)&&(
             <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:14}}>
-              <button className="btn btn-primary" onClick={()=>setGroupFor(groups.find(x=>x.id===selEvent.groupId))}>✓ Registar sessão de grupo</button>
+              <button className="btn btn-primary" onClick={()=>setGroupFor(groups.find(x=>x.id===selEvent.groupId))}><Icon name="check" size={15}/> Registar sessão de grupo</button>
               <button className="btn btn-secondary" onClick={()=>{setEvents(es=>es.map(x=>x.id===selEvent.id?{...x,done:'cancelled'}:x));setSelEvent(null);}}>Cancelada</button>
             </div>
           )}
@@ -6336,13 +6706,13 @@ function EbookActivity({a,mod,ex,onAdd}){
         <div style={{flex:1,minWidth:0}}>
           <div style={{fontWeight:700,fontSize:15}}>{a.nome}</div>
           <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:6}}>
-            <span className="badge badge-gray">⏱ {a.duracao}</span>
+            <span className="badge badge-gray"><Icon name="clock" size={12}/>&nbsp;{a.duracao}</span>
             <span className={`badge badge-${a.nivel==='Fácil'?'green':a.nivel==='Difícil'?'red':'yellow'}`}>{a.nivel}</span>
             <span className="badge badge-gray">{a.posicao}</span>
             {(a.cognitivo||[]).map(c=><span key={c} className="badge badge-purple">{c}</span>)}
           </div>
         </div>
-        <span style={{color:'#94a3b8',fontSize:12,marginTop:4}}>{open?'▲':'▼'}</span>
+        <Icon name="chev" size={16} style={{transform:`rotate(${open?-90:90}deg)`,transition:'transform .2s',color:'#94a3b8'}}/>
       </div>
       {open&&(
         <div style={{marginTop:12,fontSize:14,color:'#334155',lineHeight:1.6,display:'flex',flexDirection:'column',gap:10}}>
@@ -6353,7 +6723,7 @@ function EbookActivity({a,mod,ex,onAdd}){
             <div style={{background:'#f0fdf4',borderRadius:8,padding:'8px 10px'}}><strong style={{color:'#15803d'}}>Para facilitar</strong><div>{a.facilitar}</div></div>
             <div style={{background:'#fef2f2',borderRadius:8,padding:'8px 10px'}}><strong style={{color:'#b91c1c'}}>Para dificultar</strong><div>{a.dificultar}</div></div>
           </div>
-          {a.dica&&<div style={{background:'#eef1ff',borderRadius:8,padding:'8px 10px'}}>💡 {a.dica}</div>}
+          {a.dica&&<div style={{background:'#eef1ff',borderRadius:10,padding:'8px 12px',display:'flex',gap:8,alignItems:'flex-start'}}><Icon name="sparkles" size={15} style={{color:'#4361EE',marginTop:2}}/><span>{a.dica}</span></div>}
           <div><button className="btn btn-sm btn-primary" onClick={()=>onAdd(mod,ex)}>＋ Juntar ao plano de um cliente</button></div>
         </div>
       )}
@@ -6380,12 +6750,12 @@ function LibraryPage({openPatient}){
     <div className="page">
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16,gap:12,flexWrap:'wrap'}}>
         <div><h2 style={{fontSize:22,fontWeight:800,color:'#0f172a'}}>Biblioteca</h2><p style={{color:'#64748b',fontSize:14}}>Materiais de trabalho: {EBOOKS.length} ebooks com {EBOOKS.reduce((n,e)=>n+e.atividades.length,0)} atividades e {PPTS.length} apresentações para sessões de grupo</p></div>
-        {tab==='ebooks'&&<input placeholder="🔍 Pesquisar atividades (ex.: memória, equilíbrio, bola)..." style={{width:320}} value={q} onChange={e=>{setQ(e.target.value);}} aria-label="Pesquisar atividades"/>}
+        {tab==='ebooks'&&<input className="search-input" placeholder="Pesquisar atividades (ex.: memória, equilíbrio, bola)..." style={{width:320}} value={q} onChange={e=>{setQ(e.target.value);}} aria-label="Pesquisar atividades"/>}
       </div>
       <div className="tab-bar">
         {[['ebooks',`Ebooks (${EBOOKS.length})`],['ppt',`PowerPoints (${PPTS.length})`],['paths',`Percursos (${PATHWAYS.length})`]].map(([id,l])=><div key={id} className={`tab${tab===id?' active':''}`} onClick={()=>setTab(id)}>{l}</div>)}
       </div>
-      {added&&<div className="alert alert-success" style={{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap'}}><span style={{flex:1}}>✓ Juntado ao plano de {checkP.name} ({pl((checkP.plan||[]).length,'exercício','exercícios')}).</span><button className="btn btn-sm btn-secondary" onClick={()=>openPatient(checkP.id)}>Ver cliente</button></div>}
+      {added&&<div className="alert alert-success" style={{display:'flex',gap:10,alignItems:'center',flexWrap:'wrap'}}><span style={{flex:1}}><Icon name="check" size={15}/> Juntado ao plano de {checkP.name} ({pl((checkP.plan||[]).length,'exercício','exercícios')}).</span><button className="btn btn-sm btn-secondary" onClick={()=>openPatient(checkP.id)}>Ver cliente</button></div>}
       {tab==='ebooks'&&results&&(
         <div style={{display:'flex',flexDirection:'column',gap:10}}>
           <p style={{fontSize:14,color:'#64748b'}}>{results.length} {results.length===1?'atividade encontrada':'atividades encontradas'} para "{q}"</p>
@@ -6402,7 +6772,7 @@ function LibraryPage({openPatient}){
               <div style={{fontSize:12.5,color:'#475569'}}>{e.atividades.length} atividades · {[...new Set(e.atividades.flatMap(a=>a.cognitivo||[]))].slice(0,3).join(', ')}</div>
               <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:4}}>
                 <button className="btn btn-sm btn-primary" onClick={()=>setVol(e.vol)}>Ver atividades</button>
-                <a className="btn btn-sm btn-secondary" href={e.pdf} target="_blank" rel="noopener" style={{textDecoration:'none'}}>📄 Abrir PDF</a>
+                <a className="btn btn-sm btn-secondary" href={e.pdf} target="_blank" rel="noopener" style={{textDecoration:'none'}}><Icon name="file" size={15}/> Abrir PDF</a>
               </div>
             </div>);})}
         </div>
@@ -6410,8 +6780,8 @@ function LibraryPage({openPatient}){
       {tab==='ebooks'&&!results&&sel&&(()=>{const e=sel.ebook;return(
         <div>
           <div style={{display:'flex',gap:10,alignItems:'center',marginBottom:14,flexWrap:'wrap'}}>
-            <button className="btn btn-sm btn-secondary" onClick={()=>setVol(null)}>← Todos os volumes</button>
-            <a className="btn btn-sm btn-secondary" href={e.pdf} target="_blank" rel="noopener" style={{textDecoration:'none'}}>📄 Abrir PDF do volume</a>
+            <button className="btn btn-sm btn-secondary" onClick={()=>setVol(null)}><Icon name="back" size={15}/> Todos os volumes</button>
+            <a className="btn btn-sm btn-secondary" href={e.pdf} target="_blank" rel="noopener" style={{textDecoration:'none'}}><Icon name="file" size={15}/> Abrir PDF do volume</a>
           </div>
           <div className="card" style={{borderLeft:`5px solid ${e.cor}`}}>
             <div style={{fontSize:12,fontWeight:700,color:e.cor,letterSpacing:'.05em',textTransform:'uppercase'}}>Volume {e.vol} · Fatores Psicomotores</div>
@@ -6428,10 +6798,10 @@ function LibraryPage({openPatient}){
         </div>);})()}
       {tab==='paths'&&(
         <div style={{display:'flex',flexDirection:'column',gap:12}}>
-          <div className="alert alert-info" style={{fontSize:13.5}}>Modelos por condição: escalas recomendadas, objetivos-tipo, plano inicial, cuidados e sinais de alerta. Aplicam-se no perfil do cliente (🧭 Percurso) ou ao criá-lo. São um ponto de partida: adapte sempre à pessoa.</div>
+          <div className="alert alert-info" style={{fontSize:13.5}}>Modelos por condição: escalas recomendadas, objetivos-tipo, plano inicial, cuidados e sinais de alerta. Aplicam-se no perfil do cliente (botão Percurso) ou ao criá-lo. São um ponto de partida: adapte sempre à pessoa.</div>
           {PATHWAYS.map(pw=>(
             <details key={pw.id} className="card" style={{marginBottom:0}}>
-              <summary style={{cursor:'pointer',fontWeight:800,fontSize:16}}>{pw.icon} {pw.name} <span style={{fontWeight:400,fontSize:13,color:'#64748b'}}>· reavaliar a cada {pw.reassessWeeks} semanas</span></summary>
+              <summary style={{cursor:'pointer',fontWeight:800,fontSize:16}}><Icon name={PW_ICON[pw.id]||'sparkles'} size={16} style={{verticalAlign:'-3px',color:'#4361EE'}}/> {pw.name} <span style={{fontWeight:400,fontSize:13,color:'#64748b'}}>· reavaliar a cada {pw.reassessWeeks} semanas</span></summary>
               <div style={{marginTop:10,fontSize:14,color:'#334155',lineHeight:1.6,display:'grid',gap:8}}>
                 <p>{pw.about}</p>
                 <div><strong>Escalas:</strong> {pw.scales.map(([k,w])=>`${SCALES[k].name} (${w})`).join('; ')}</div>
@@ -6450,10 +6820,10 @@ function LibraryPage({openPatient}){
           <div className="grid-3">
             {PPTS.map(t=>(
               <div key={t.slug} className="card" style={{display:'flex',flexDirection:'column',gap:8,marginBottom:0}}>
-                <div style={{fontSize:28}}>📊</div>
+                <span className="mod-ico" style={{width:46,height:46,'--mc':'#ea580c'}}><Icon name="file" size={22}/></span>
                 <div style={{fontWeight:800,fontSize:17}}>{t.titulo}</div>
                 <div style={{fontSize:13,color:'#64748b',flex:1}}>{t.subtitulo}</div>
-                <a className="btn btn-sm btn-primary" href={`materiais/powerpoints/pptx/${t.slug}.pptx`} download style={{textDecoration:'none',alignSelf:'flex-start'}}>⬇ Descarregar (.pptx)</a>
+                <a className="btn btn-sm btn-primary" href={`materiais/powerpoints/pptx/${t.slug}.pptx`} download style={{textDecoration:'none',alignSelf:'flex-start'}}><Icon name="download" size={15}/> Descarregar (.pptx)</a>
               </div>
             ))}
           </div>
@@ -6618,7 +6988,7 @@ function GroupsPage({openPatient}){
         <div><h2 style={{fontSize:22,fontWeight:800,color:'#0f172a'}}>Grupos</h2><p style={{color:'#64748b',fontSize:14}}>Sessões em grupo pequeno, com limite de participantes e sempre supervisionadas</p></div>
         <button className="btn btn-primary" onClick={()=>setModal({type:'edit'})}>+ Novo grupo</button>
       </div>
-      {groups.length===0&&<div className="card" style={{textAlign:'center',padding:'36px 16px',color:'#64748b'}}><div style={{fontSize:36}}>👥</div><div style={{fontWeight:700,color:'#0f172a',margin:'6px 0'}}>Ainda não há grupos</div><p style={{fontSize:14,marginBottom:14}}>Crie um grupo (até 6 pessoas, por omissão) para registar as presenças de todos de uma só vez.</p><button className="btn btn-primary" onClick={()=>setModal({type:'edit'})}>+ Novo grupo</button></div>}
+      {groups.length===0&&<div className="card" style={{textAlign:'center',padding:'36px 16px',color:'#64748b'}}><span className="empty-ico" style={{margin:'0 auto 10px'}}><Icon name="groups" size={26}/></span><div style={{fontWeight:700,color:'#0f172a',margin:'6px 0'}}>Ainda não há grupos</div><p style={{fontSize:14,marginBottom:14}}>Crie um grupo (até 6 pessoas, por omissão) para registar as presenças de todos de uma só vez.</p><button className="btn btn-primary" onClick={()=>setModal({type:'edit'})}>+ Novo grupo</button></div>}
       <div className="grid-2">
         {groups.map(g=>{
           const members=g.patientIds.map(id=>patients.find(p=>p.id===id)).filter(Boolean);
@@ -6639,7 +7009,7 @@ function GroupsPage({openPatient}){
                 {members.map(p=><button key={p.id} type="button" title={p.name} onClick={()=>openPatient(p.id)} className="badge badge-gray" style={{border:'none',cursor:'pointer',padding:'4px 10px',fontSize:12.5}}>{p.name.split(' ')[0]} {p.name.split(' ').slice(-1)[0]}</button>)}
                 {members.length===0&&<span style={{fontSize:13,color:'#94a3b8'}}>Sem participantes</span>}
               </div>
-              {g.theme&&<div style={{fontSize:13,color:'#475569'}}>📊 Material: {pptTitle(g.theme)}</div>}
+              {g.theme&&<div style={{fontSize:13,color:'#475569',display:'flex',gap:6,alignItems:'center'}}><Icon name="file" size={13}/> Material: {pptTitle(g.theme)}</div>}
               {g.notes&&<div style={{fontSize:13,color:'#475569'}}>{g.notes}</div>}
               {gs.length>0&&<div style={{fontSize:13,color:'#475569',borderTop:'1px solid #f1f5f9',paddingTop:8}}><strong>Últimas sessões:</strong> {gs.slice(0,3).map(x=>`${fmtDate(x.date)} (${x.present}/${x.total})`).join(' · ')}</div>}
               <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:'auto'}}>
@@ -6699,12 +7069,12 @@ function ForumPage(){
             <div style={{flex:1}}>
               <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:8}}>
                 <div><div style={{fontWeight:700,fontSize:16,marginBottom:2}}>{post.title}</div><div style={{fontSize:12,color:'#64748b'}}>{post.author} · {post.role} · {timeLabel(post)}</div></div>
-                <span className="badge badge-blue" style={{fontSize:11,flexShrink:0}}>🔬 Clínico</span>
+                <span className="badge badge-blue" style={{fontSize:11,flexShrink:0}}>Clínico</span>
               </div>
               <p style={{margin:'10px 0',color:'#334155',fontSize:14,lineHeight:1.6}}>{post.body}</p>
               <div style={{display:'flex',gap:12}}>
-                <button className="btn btn-sm btn-secondary" onClick={()=>setPosts(ps=>ps.map(p=>p.id===post.id?{...p,likes:p.likes+1}:p))}>👍 {post.likes}</button>
-                <button className="btn btn-sm btn-secondary" onClick={()=>setExpanded(r=>({...r,[post.id]:!r[post.id]}))}>💬 {post.replies.length} respostas</button>
+                <button className="btn btn-sm btn-secondary" onClick={()=>setPosts(ps=>ps.map(p=>p.id===post.id?{...p,likes:p.likes+1}:p))}><Icon name="heart" size={14}/> {post.likes}</button>
+                <button className="btn btn-sm btn-secondary" onClick={()=>setExpanded(r=>({...r,[post.id]:!r[post.id]}))}><Icon name="forum" size={14}/> {post.replies.length} respostas</button>
               </div>
               {expanded[post.id]&&(
                 <div style={{marginTop:14,borderTop:'1px solid #f1f5f9',paddingTop:12}}>
@@ -6748,7 +7118,7 @@ function SettingsPage(){
   const Toggle=(k,label)=>(
     <div key={k} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'12px 0',borderBottom:'1px solid #f1f5f9'}}>
       <span style={{fontSize:14,color:'#334155'}}>{label}</span>
-      <input type="checkbox" checked={!!pdraft[k]} onChange={e=>setPdraft(d=>({...d,[k]:e.target.checked}))} style={{width:'auto',transform:'scale(1.3)'}}/>
+      <input type="checkbox" role="switch" className="switch" aria-label={label} checked={!!pdraft[k]} onChange={e=>setPdraft(d=>({...d,[k]:e.target.checked}))}/>
     </div>
   );
   const doExport=()=>{downloadJSON(store.exportData(),`age-in-move-backup-${todayISO()}.json`);flash('success','✓ Backup descarregado.');};
@@ -6828,14 +7198,14 @@ function SettingsPage(){
             <div className="card-title" style={{marginBottom:8}}>Backup</div>
             <p style={{fontSize:13,color:'#64748b',marginBottom:14}}>Limpar o histórico do browser apaga estes dados. Descarregue um backup regularmente e guarde-o em local seguro (ex.: OneDrive). Também pode usá-lo para passar os dados para outro computador.</p>
             <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
-              <button className="btn btn-primary" onClick={doExport}>⬇ Exportar backup (JSON)</button>
-              <button className="btn btn-secondary" onClick={()=>fileRef.current&&fileRef.current.click()}>⬆ Importar backup</button>
+              <button className="btn btn-primary" onClick={doExport}><Icon name="download" size={16}/> Exportar backup (JSON)</button>
+              <button className="btn btn-secondary" onClick={()=>fileRef.current&&fileRef.current.click()}><Icon name="upload" size={16}/> Importar backup</button>
               <input ref={fileRef} type="file" accept="application/json,.json" style={{display:'none'}} onChange={doImport}/>
             </div>
           </div>
           <div className="alert alert-warning"><strong>RGPD:</strong> estes dados são de saúde (categoria especial). Use este computador apenas com conta protegida por password e guarde os ficheiros de backup de forma cifrada. Não partilhe backups por email.</div>
           <div className="card" style={{border:'1px solid #fecaca',background:'#fef2f2'}}>
-            <div style={{fontWeight:700,color:'#991b1b',marginBottom:10}}>⚠️ Zona de Perigo</div>
+            <div style={{fontWeight:700,color:'#991b1b',marginBottom:10}}><Icon name="alert" size={16} style={{verticalAlign:"-3px"}}/> Zona de perigo</div>
             <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
               <button className="btn btn-secondary btn-sm" onClick={()=>{if(confirm('Repor os dados de demonstração? Os dados atuais serão substituídos.')){store.resetDemo();flash('success','✓ Dados de demonstração repostos.');}}}>Repor dados de demonstração</button>
               <button className="btn btn-danger btn-sm" onClick={()=>{if(confirm('Apagar TODOS os clientes, sessões, avaliações e eventos? Recomenda-se exportar um backup antes.')&&confirm('Tem a certeza? Esta ação não pode ser desfeita.')){store.clearAll();flash('success','✓ Dados apagados. Pode começar com dados reais.');}}}>Apagar todos os dados</button>
@@ -6854,28 +7224,55 @@ function SettingsPage(){
   );
 }
 
-function DashboardLayout({children,page,setPage,onLogout,title}){
+function DashboardLayout({children,page,setPage,onLogout,title,onSearch}){
   const store=useStore();
   const {profile,prefs}=store;
   const unread=unreadNotices(store);
   const [menuOpen,setMenuOpen]=useState(false);
-  useEffect(()=>{setMenuOpen(false);},[page]);
+  const [acct,setAcct]=useState(false);
+  const acctRef=React.useRef(null);
+  useEffect(()=>{setMenuOpen(false);setAcct(false);},[page]);
+  useEffect(()=>{
+    if(!acct)return;
+    const close=e=>{if(acctRef.current&&!acctRef.current.contains(e.target))setAcct(false);};
+    const esc=e=>{if(e.key==='Escape')setAcct(false);};
+    document.addEventListener('pointerdown',close);document.addEventListener('keydown',esc);
+    return()=>{document.removeEventListener('pointerdown',close);document.removeEventListener('keydown',esc);};
+  },[acct]);
+  const ini=initialsOf(profile.name.replace(/^(Dra?|Enf|Prof)\.?\s+/i,''));
   return(
     <div>
       <Sidebar page={page} setPage={setPage} onLogout={onLogout} open={menuOpen} onClose={()=>setMenuOpen(false)}/>
       <div className="main">
         <div className="topbar">
-          <button className="menu-toggle" aria-label="Abrir menu" aria-expanded={menuOpen} onClick={()=>setMenuOpen(o=>!o)}>☰</button>
+          <button className="menu-toggle" aria-label="Abrir menu" aria-expanded={menuOpen} onClick={()=>setMenuOpen(o=>!o)}><Icon name="menu" size={20}/></button>
           <div className="topbar-title">{title}</div>
           <div className="topbar-actions">
             {prefs.pin&&<button className="btn btn-secondary btn-sm icon-btn" title="Bloquear" aria-label="Bloquear a app" onClick={()=>window.dispatchEvent(new Event('aim-lock'))}><Icon name="lock" size={17}/></button>}
             <button className="btn btn-secondary btn-sm bell-btn icon-btn" title="Avisos" aria-label={`Avisos: ${unread} por ver`} onClick={()=>setPage('notices')}><Icon name="notices" size={17}/>{unread>0&&<span className="bell-count">{unread}</span>}</button>
-            <button className="btn btn-secondary btn-sm hide-mobile icon-btn" title="Ajuda" aria-label="Ajuda"><Icon name="help" size={17}/></button>
-            <div className="avatar" style={{background:'#4361EE',cursor:'pointer'}} title="Definições" onClick={()=>setPage('settings')}>{initialsOf(profile.name.replace(/^(Dra?|Enf|Prof)\.?\s+/i,''))}</div>
+            <button className="btn btn-secondary btn-sm search-btn" onClick={onSearch} aria-label="Pesquisa rápida"><Icon name="search" size={16}/><span className="search-label">Pesquisar</span><kbd>{isMac()?'⌘':'Ctrl'} K</kbd></button>
+            <div className="acct" ref={acctRef}>
+              <button type="button" className="avatar acct-btn" aria-haspopup="menu" aria-expanded={acct} aria-label="Menu da conta" onClick={()=>setAcct(a=>!a)}>{ini}</button>
+              {acct&&<div className="acct-menu" role="menu">
+                <div className="acct-head"><span className="avatar" style={{width:40,height:40,background:'linear-gradient(135deg,#4361EE,#6D4CE0)'}}>{ini}</span><div style={{minWidth:0}}><div className="acct-name">{profile.name}</div><div className="acct-role">{[profile.role,profile.license].filter(Boolean).join(' · ')}</div></div></div>
+                <button role="menuitem" onClick={()=>{setAcct(false);setPage('settings');}}><Icon name="settings" size={16}/> Definições e perfil</button>
+                <button role="menuitem" onClick={()=>{setAcct(false);onSearch&&onSearch();}}><Icon name="search" size={16}/> Pesquisa rápida <kbd>{isMac()?'⌘':'Ctrl'} K</kbd></button>
+                {prefs.pin&&<button role="menuitem" onClick={()=>{setAcct(false);window.dispatchEvent(new Event('aim-lock'));}}><Icon name="lock" size={16}/> Bloquear agora</button>}
+                <div className="acct-sep"/>
+                <button role="menuitem" className="danger" onClick={()=>{setAcct(false);onLogout();}}><Icon name="logout" size={16}/> Sair</button>
+              </div>}
+            </div>
           </div>
         </div>
         {children}
       </div>
+      <nav className="bottom-nav" aria-label="Navegação rápida">
+        {[['dashboard','Início','dashboard'],['today','Hoje','today'],['patients','Clientes','patients'],['notices','Avisos','notices']].map(([id,l,ic])=>{const on=page===id||(id==='patients'&&(page==='patient-profile'||page==='new-patient'));return(
+          <button key={id} type="button" className={`bn-item${on?' on':''}`} aria-current={on?'page':undefined} onClick={()=>setPage(id)}>
+            <span className="bn-ico"><Icon name={ic} size={21}/>{id==='notices'&&unread>0&&<span className="bn-badge">{unread>99?'99+':unread}</span>}</span><span>{l}</span>
+          </button>);})}
+        <button type="button" className={`bn-item${!['dashboard','today','patients','patient-profile','new-patient','notices'].includes(page)?' on':''}`} onClick={()=>setMenuOpen(true)}><span className="bn-ico"><Icon name="menu" size={21}/></span><span>Mais</span></button>
+      </nav>
     </div>
   );
 }
@@ -6884,6 +7281,13 @@ function AppInner(){
   const {patients,prefs}=useStore();
   const [screen,setScreen]=useState(()=>(location.hash==='#teste'?'test':prefs.pin?'dashboard':'landing'));
   const [locked,setLocked]=useState(()=>!!prefs.pin);
+  const [cmdk,setCmdk]=useState(false);
+  useEffect(()=>{
+    const k=e=>{const t=e.target;const typing=t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable);
+      if((e.metaKey||e.ctrlKey)&&(e.key==='k'||e.key==='K')){e.preventDefault();setCmdk(o=>!o);}
+      else if(e.key==='/'&&!typing&&!document.querySelector('.modal-overlay')){e.preventDefault();setCmdk(true);}};
+    window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k);
+  },[]);
   const last=React.useRef(Date.now());
   useEffect(()=>{
     const lock=()=>{if(prefs.pin)setLocked(true);};
@@ -6906,7 +7310,8 @@ function AppInner(){
   if(screen==='auth') return <AuthPage onLogin={()=>setScreen('dashboard')}/>;
   if(locked&&prefs.pin) return <LockScreen onUnlock={()=>{last.current=Date.now();setLocked(false);}}/>;
   return(
-    <DashboardLayout page={page} setPage={setPage} onLogout={()=>setScreen('landing')} title={titles[page]||'Age in Move'}>
+    <DashboardLayout page={page} setPage={setPage} onLogout={()=>setScreen('landing')} title={titles[page]||'Age in Move'} onSearch={()=>setCmdk(true)}>
+      {cmdk&&<CommandPalette onClose={()=>setCmdk(false)} setPage={setPage} openPatient={openPatient} openModule={m=>{setSelectedModule(m);setPage('module-detail');}}/>}
       {page==='dashboard'&&<DashboardHome setPage={setPage} openPatient={openPatient}/>}
       {page==='modules'&&<ModulesPage setPage={setPage} setSelectedModule={setSelectedModule}/>}
       {page==='module-detail'&&selectedModule&&<ModuleDetail mod={selectedModule} setPage={setPage}/>}
@@ -6929,7 +7334,7 @@ function AppInner(){
 function App(){
   const fam=(location.hash||'').match(/^#familia=([A-Za-z0-9_-]+)$/);
   if(fam) return <FamilyView payload={fam[1]}/>;
-  return <StoreProvider><AppInner/></StoreProvider>;
+  return <StoreProvider><AppInner/><ToastHost/></StoreProvider>;
 }
 
 // Instalação como app (ecrã principal) e funcionamento offline — só quando servida por http(s)
