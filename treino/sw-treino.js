@@ -1,7 +1,7 @@
 // Service worker da versão independente (ageinmove.pt/treino/): a app abre sem rede.
 // Na instalação guarda a página e os ficheiros que ela usa; depois: páginas com rede
 // primeiro (para receber atualizações) e ficheiros estáticos a partir da cache.
-const CACHE = "treino-standalone-v1";
+const CACHE = "treino-standalone-v5";
 const SHELL = [
   "./",
   "./index.html",
@@ -74,5 +74,16 @@ self.addEventListener("fetch", (e) => {
           return res;
         }),
     ),
+  );
+});
+
+// tocar na notificação de fim de descanso abre (ou traz para a frente) a app
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      const c = list.find((w) => "focus" in w);
+      return c ? c.focus() : self.clients.openWindow(self.registration.scope);
+    }),
   );
 });
