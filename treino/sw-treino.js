@@ -1,7 +1,7 @@
 // Service worker da versão independente (ageinmove.pt/treino/): a app abre sem rede.
 // Na instalação guarda a página e os ficheiros que ela usa; depois: páginas com rede
 // primeiro (para receber atualizações) e ficheiros estáticos a partir da cache.
-const CACHE = "treino-standalone-v6";
+const CACHE = "treino-standalone-v7";
 const SHELL = [
   "./",
   "./index.html",
@@ -9,6 +9,8 @@ const SHELL = [
   "./treino-apple-touch-icon.png",
   "./treino-icon-192.png",
   "./age-in-move-logo.png",
+  "./treino-keepalive.wav",
+  "./treino-beep.wav",
 ];
 
 async function precache() {
