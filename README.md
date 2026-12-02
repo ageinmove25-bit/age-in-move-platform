@@ -27,7 +27,8 @@ Plataforma clínica integrada de **exercício físico** e **estimulação cognit
 - 🧭 **Percursos por condição** — Pós-AVC, Parkinson, DCL/demência ligeira, quedas e depressão: escalas, objetivos e plano inicial sugeridos
 - ⚡ **Programa intensivo** — bloco de semanas com sessões frequentes, avaliação inicial e reavaliação final comparadas
 - 🌐 **Páginas por condição** em `condicoes/` para o site público (editar `condicoes/conteudos.js` e correr `node scripts/gerar-paginas-condicoes.js`)
-- 💾 **Dados guardados no browser** com exportação/importação de backup
+- 🔐 **Contas e sincronização** (com servidor, ex.: Hostinger) — entrar com email e palavra-passe, dados cifrados na base de dados, os mesmos dados no computador e no telemóvel, funciona sem internet
+- 💾 **Sem servidor**, dados guardados no browser, com exportação/importação de backup
 - 👥 **Gestão de clientes** — historial, avaliações, sessões, cuidadores
 - 📅 **Calendário clínico** com agendamento de sessões
 - 💬 **Fórum profissional** para partilha clínica
@@ -40,13 +41,19 @@ A pasta [`materiais/`](materiais/README.md) tem 7 ebooks em PDF (coleção *Fato
 
 ## Como usar
 
-Abrir `index.html` diretamente no browser (Chrome/Edge recomendado).
+A app funciona de duas maneiras. Deteta sozinha em qual está.
 
-Não requer instalação, servidor ou base de dados.
+| | **Com servidor** (Hostinger) | **Sem servidor** (GitHub Pages ou `index.html` no computador) |
+|---|---|---|
+| Entrada | Conta com email e palavra-passe (criação de conta com código de convite) | Entrada de demonstração |
+| Onde ficam os dados | Na base de dados MySQL, **cifrados** (AES-256-GCM), com uma cópia em cada aparelho para trabalhar sem internet | Só no browser (localStorage) |
+| Vários aparelhos | Sim: a mesma conta no computador e no telemóvel, sincronizados | Não (passar com backup) |
+
+Instalação no alojamento, passo a passo: **[HOSTINGER.md](HOSTINGER.md)**.
 
 ### Endereço
 
-A app está em **https://ageinmove.pt** (o ageinmove.com redireciona para lá). Configuração do domínio e mudança de endereço: ver [DOMINIO.md](DOMINIO.md).
+A app está em **https://ageinmove.pt** (o ageinmove.com redireciona para lá). Domínios: ver [DOMINIO.md](DOMINIO.md).
 
 ### Instalar no iPhone
 
@@ -55,24 +62,41 @@ A app está em **https://ageinmove.pt** (o ageinmove.com redireciona para lá). 
 3. Escolher **Adicionar ao ecrã principal** → **Adicionar**
 
 A app fica com o ícone Age in Move, abre em ecrã inteiro e funciona sem internet depois da primeira abertura.
-Os dados da app instalada ficam separados dos do Safari: use **Definições → Dados & Backup** para os passar de um lado para o outro.
 
 ### Onde ficam os dados
 
-Tudo o que é registado (clientes, sessões, avaliações, calendário, fórum, perfil) fica guardado **automaticamente no browser**, neste computador (localStorage). Nada é enviado para servidores.
+**Com servidor:**
+- Tudo o que regista fica guardado no aparelho (IndexedDB) e é enviado para a conta segundos depois. O indicador no topo mostra o estado ("Guardado", "Sem ligação", "N por enviar").
+- Cada registo (cliente, sessão, avaliação…) é sincronizado em separado. Se o mesmo registo for alterado em dois aparelhos ao mesmo tempo, fica a última alteração.
+- O PIN é de cada aparelho. Terminar a sessão apaga a cópia desse aparelho; os dados continuam na conta.
 
-- Limpar o histórico/dados do browser **apaga** os registos — exporte um backup regularmente em **Definições → Dados & Backup**.
-- O ficheiro de backup (`.json`) também serve para passar os dados para outro computador ou browser.
-- Para começar com dados reais: **Definições → Dados & Backup → Apagar todos os dados**.
+**Sem servidor:**
+- Tudo fica guardado **automaticamente no browser**, neste computador (localStorage). Nada é enviado para servidores.
+- Limpar o histórico/dados do browser **apaga** os registos. Exporte um backup regularmente em **Definições → Dados & Backup**.
+- O ficheiro de backup (`.json`) também serve para passar os dados para outro computador, ou para a conta no servidor.
 
 ## Estrutura
 
 ```
 age-in-move-platform/
-├── index.html          # Aplicação completa (self-contained)
+├── index.html          # Aplicação completa (React numa só página)
 ├── manifest.webmanifest # Instalação como app (ecrã principal)
 ├── sw.js               # Funcionamento offline
+├── .htaccess           # Alojamento Apache/LiteSpeed: HTTPS, cabeçalhos de segurança, ficheiros internos bloqueados
+├── api/                # Servidor em PHP + MySQL (contas, sincronização cifrada, instalador)
+│   ├── estado.php      #   há servidor? há sessão?
+│   ├── conta.php       #   criar conta, entrar, sair, palavra-passe, apagar conta
+│   ├── sync.php        #   sincronização dos registos entre aparelhos
+│   ├── instalar.php    #   instalador (corre uma vez)
+│   ├── schema.sql      #   tabelas
+│   └── lib/base.php    #   cifra, sessões, limites de tentativas, auditoria
+├── vendor/             # React, Babel e jsPDF servidos pelo próprio site (sem CDN)
+├── fonts/              # Letras Plus Jakarta Sans e Fraunces (sem Google Fonts)
 ├── icons/              # Ícones da app
+├── materiais/          # Ebooks e PowerPoints
+├── condicoes/          # Páginas públicas por condição
+├── HOSTINGER.md        # Guia de instalação no alojamento
+├── DOMINIO.md          # Domínios ageinmove.pt / ageinmove.com
 ├── README.md           # Esta documentação
 ├── CHANGELOG.md        # Histórico de alterações
 └── backup.bat          # Script de backup local (Windows)
@@ -80,9 +104,11 @@ age-in-move-platform/
 
 ## Tecnologias
 
-- React 18.3.1 (CDN, versão de produção)
+- React 18.3.1 (versão de produção, servido pelo próprio site)
 - Babel Standalone 7.24.7 (JSX no browser)
 - jsPDF 2.5 (geração de PDF real)
+- PHP 8.1+ e MySQL/MariaDB (servidor opcional: contas e sincronização)
+- IndexedDB (cópia local dos dados da conta, para funcionar sem internet)
 - CSS puro (sem frameworks)
 - HTML5 Canvas (logótipo Age in Move)
 
@@ -96,17 +122,18 @@ age-in-move-platform/
 
 ## Conformidade RGPD
 
-Esta versão contém apenas dados de demonstração.
-Para uso clínico real, ver secção **Segurança** abaixo.
+Os dados dos clientes são dados de saúde (categoria especial). Sem servidor, a versão pública traz dados de demonstração. Com servidor, cada profissional tem a sua conta e os dados ficam cifrados.
 
-## Segurança (produção)
+## Segurança (produção, com servidor)
 
-- [ ] Autenticação real (OAuth2 / JWT)
-- [ ] Base de dados encriptada (não localStorage)
-- [ ] HTTPS obrigatório
-- [ ] Registo de acessos (audit log)
-- [ ] Backup diário automatizado
-- [ ] DPA (Data Processing Agreement) com fornecedor de hosting
+- [x] Autenticação real: contas com palavra-passe (bcrypt), sessões por cookie seguro, código de convite
+- [x] Base de dados cifrada: cada registo cifrado com AES-256-GCM, chave fora da pasta pública
+- [x] HTTPS obrigatório (`.htaccess`) e cabeçalhos de segurança; Content-Security-Policy sem recursos externos
+- [x] Registo de acessos (audit log) com IP anonimizado
+- [x] Limite de tentativas de entrada; proteção CSRF
+- [x] Apagar a conta apaga todos os dados (direito ao apagamento)
+- [ ] Backup diário automatizado: ativar nas cópias de segurança da Hostinger e guardar a chave de cifra
+- [ ] DPA (Data Processing Agreement) com o fornecedor de alojamento
 - [ ] Política de privacidade publicada
 - [ ] Nomeação de DPO (se aplicável)
 

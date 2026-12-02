@@ -1,0 +1,8 @@
+Bibliotecas usadas pela Age in Move, alojadas no próprio site (sem depender de CDNs externas).
+Versões exatas, iguais às publicadas no npm:
+  react-18.3.1.min.js            React 18.3.1 (MIT)
+  react-dom-18.3.1.min.js        React DOM 18.3.1 (MIT)
+  babel-standalone-7.24.7.min.js @babel/standalone 7.24.7 (MIT)
+  jspdf-2.5.1.umd.min.js         jsPDF 2.5.1 (MIT)
+As licenças estão na pasta licencas/.
+Para atualizar uma biblioteca, troque o ficheiro, mude o nome com a nova versão e atualize index.html e sw.js.

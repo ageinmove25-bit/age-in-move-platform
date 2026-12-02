@@ -1,5 +1,47 @@
 # Changelog — Age in Move Platform
 
+## [2.4.0] — 2026-12-02
+
+### Pronta para a Hostinger: contas e dados na base de dados
+- **Servidor em PHP + MySQL** (pasta `api/`), para alojamento partilhado como o da Hostinger.
+  - **Contas** com email e palavra-passe; criar conta exige o código de convite.
+  - "Esqueci-me da palavra-passe" por email, com um link de 1 hora que só serve uma vez.
+- **Os mesmos dados no computador e no telemóvel**: tudo o que regista é sincronizado com a conta segundos depois.
+  - Cada registo (cliente, sessão, avaliação…) segue em separado.
+  - Indicador no topo: "Guardado", "A guardar", "Sem ligação" ou "N por enviar".
+- **Funciona sem internet**: a app abre com a cópia do aparelho e envia tudo quando a ligação volta.
+  - A cópia fica em IndexedDB, que cabe muito mais do que o armazenamento antigo do browser.
+- **Dados cifrados na base de dados** (AES-256-GCM). A chave fica fora da pasta pública; sem ela, nem uma cópia da base de dados se consegue ler.
+- **Instalador** (`api/instalar.php`):
+  - cria as tabelas e gera a chave;
+  - só aceita a base de dados do próprio alojamento;
+  - bloqueia-se depois de usado.
+- **Passagem dos dados atuais**:
+  - no mesmo endereço, a app encontra os dados guardados no browser e oferece-se para os enviar para a conta;
+  - noutro endereço, Exportar backup → Importar backup.
+- **Definições → Conta**: alterar a palavra-passe, terminar a sessão em todos os aparelhos, apagar a conta e todos os dados.
+- **Segurança e privacidade**:
+  - terminar a sessão apaga a cópia dos dados nesse aparelho;
+  - se a sessão terminar noutro lado (palavra-passe alterada, "terminar em todos os aparelhos"), a cópia é apagada quando o aparelho se liga à internet;
+  - se houver alterações por enviar, a app pede a palavra-passe sem mostrar os dados.
+- **PIN de cada aparelho**: não vai para a conta. Esquecer o PIN já não obriga a apagar dados: termina-se a sessão e entra-se de novo.
+- **Vários separadores**: sair num fecha a conta nos outros.
+- Com servidor, os ids dos registos novos são únicos entre aparelhos (dois aparelhos sem rede não criam o mesmo cliente).
+
+### Alojamento
+- React, Babel, jsPDF e as letras passam a ser servidos pelo próprio site (pastas `vendor/` e `fonts/`): sem CDN nem Google Fonts.
+- Content-Security-Policy sem recursos externos.
+- `.htaccess`:
+  - HTTPS obrigatório e endereço sem "www";
+  - cabeçalhos de segurança;
+  - cache certa para a app e as bibliotecas;
+  - documentação, scripts, `.sql`, `.git` e configuração nunca são servidos.
+- Service worker: as bibliotecas e as letras funcionam sem internet; os pedidos à conta nunca ficam em cache.
+- Guia passo a passo: **HOSTINGER.md**. DOMINIO.md atualizado para a Hostinger.
+
+### Correções
+- Guardar as preferências clínicas apagava o PIN.
+
 ## [2.3.0] — 2026-11-28
 
 ### Design premium

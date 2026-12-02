@@ -1,55 +1,50 @@
-# Ligar ageinmove.pt e ageinmove.com à Age in Move
+# Domínios ageinmove.pt e ageinmove.com
 
 Endereço principal: **https://ageinmove.pt**. O **ageinmove.com** redireciona para ele.
-O site continua alojado no GitHub Pages (grátis, com HTTPS); só muda o endereço.
+A app fica alojada na **Hostinger**; os passos completos estão em [HOSTINGER.md](HOSTINGER.md).
 
-> ⚠️ **Antes de tudo: exporte os seus dados.**
-> Os dados da app ficam guardados no browser *por endereço*. Quando o site passar para ageinmove.pt,
-> o endereço antigo (ageinmove25-bit.github.io) é redirecionado e a app deixa de conseguir ver os dados guardados lá.
-> 1. Em cada aparelho onde usa a app (computador, iPhone): **Definições → Dados & Backup → Exportar backup**.
-> 2. Depois da mudança, abra **https://ageinmove.pt**, entre e use **Importar backup**.
-> 3. No iPhone, apague o ícone antigo do ecrã principal e volte a instalar a partir de https://ageinmove.pt (Safari → Partilhar → Adicionar ao ecrã principal).
+> Os nomes dos menus do hPanel podem variar um pouco; entre parênteses está o nome em inglês.
 
-## 1. DNS do ageinmove.pt (no sítio onde registou o domínio)
+## 1. ageinmove.pt → alojamento da Hostinger
 
-Apague os registos A/AAAA/CNAME antigos do domínio principal e de `www`, se existirem, e crie:
+- **Domínio registado na Hostinger:** hPanel → **Sites → Adicionar site** (*Websites → Add website*) e escolha `ageinmove.pt`. Se o site já existir, confirme em **Domínios** que o domínio está associado ao alojamento.
+- **Se o domínio aponta hoje para o GitHub Pages:**
+  - Os registos atuais são os A `185.199.108.153` a `185.199.111.153` e o CNAME `www` → `ageinmove25-bit.github.io`.
+  - Apague-os em hPanel → **Domínios → DNS** (*DNS Zone*).
+  - Use os registos ou os *nameservers* que a Hostinger indica para o alojamento.
+- **No GitHub:** em **Settings → Pages**, retire o domínio personalizado, se lá estiver.
+  - O GitHub Pages pode continuar no endereço `ageinmove25-bit.github.io`, como demonstração sem contas.
+- **Email:** os registos MX não se mexem, a não ser que passe também o email para a Hostinger.
 
-| Tipo | Nome / Host | Valor |
-|---|---|---|
-| A | `@` (ou vazio) | `185.199.108.153` |
-| A | `@` | `185.199.109.153` |
-| A | `@` | `185.199.110.153` |
-| A | `@` | `185.199.111.153` |
-| AAAA | `@` | `2606:50c0:8000::153` |
-| AAAA | `@` | `2606:50c0:8001::153` |
-| AAAA | `@` | `2606:50c0:8002::153` |
-| AAAA | `@` | `2606:50c0:8003::153` |
-| CNAME | `www` | `ageinmove25-bit.github.io` |
+As alterações de DNS podem demorar algumas horas a chegar a todo o lado.
 
-Os registos de email (MX) não se mexem.
+## 2. HTTPS
 
-## 2. ageinmove.com → ageinmove.pt
+hPanel → **Segurança → SSL** (*Security → SSL*): instale o certificado gratuito para `ageinmove.pt` e `www.ageinmove.pt`.
 
-No painel do registo do **.com**, crie um **redirecionamento (URL forwarding) permanente (301)**:
-- `ageinmove.com` → `https://ageinmove.pt`
-- `www.ageinmove.com` → `https://ageinmove.pt`
+O `.htaccess` da app passa tudo para https e para o endereço sem "www".
 
-(O GitHub Pages só serve um domínio por site; o segundo tem de ser redirecionado no registo.)
+## 3. ageinmove.com → ageinmove.pt
 
-## 3. GitHub
-
-1. Só depois de o DNS do passo 1 estar feito e de ter exportado os dados (aviso no topo).
-2. No repositório: **Settings → Pages → Custom domain**: escreva `ageinmove.pt` e carregue em **Save**. O GitHub cria sozinho o ficheiro `CNAME` no ramo `main`.
-3. Espere a verificação de DNS (de minutos a algumas horas) e ative **Enforce HTTPS**.
-4. Recomendado: em **github.com → Settings (da conta) → Pages → Add a domain**, verifique `ageinmove.pt` com o registo TXT indicado. Impede que outra pessoa use o domínio noutro repositório.
+- **Se o .com está na Hostinger:** hPanel → **Domínios** → `ageinmove.com` → **Redirecionar** (*Redirects*).
+  - Crie um redirecionamento permanente (301) para `https://ageinmove.pt`.
+  - Inclua também `www.ageinmove.com`.
+- **Se o .com está noutro registo:** crie lá um redirecionamento permanente (*URL forwarding*) para `https://ageinmove.pt`.
 
 ## 4. Google
 
 1. Em **Google Search Console**, adicione a propriedade de domínio `ageinmove.pt` (verificação por registo TXT no DNS).
 2. Em **Sitemaps**, submeta `https://ageinmove.pt/sitemap.xml`.
 
+## Dados de quem já usa a app
+
+Na versão sem servidor, os dados ficam no browser e são guardados **por endereço**. Ver o passo 8 de [HOSTINGER.md](HOSTINGER.md):
+
+- **No mesmo endereço (ageinmove.pt):** ao entrar na conta, a app oferece-se para enviar esses dados para a conta.
+- **Noutro endereço:** use **Exportar backup** no endereço antigo e **Importar backup** no novo.
+
 ## Depois
 
-- A app passa a estar em https://ageinmove.pt, o teste grátis em https://ageinmove.pt/#teste
-  e as páginas por condição em https://ageinmove.pt/condicoes/.
+- A app passa a estar em https://ageinmove.pt.
+- O teste grátis fica em https://ageinmove.pt/#teste e as páginas por condição em https://ageinmove.pt/condicoes/.
 - Os links da família criados a partir daqui usam ageinmove.pt.

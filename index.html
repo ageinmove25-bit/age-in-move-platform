@@ -13,15 +13,13 @@
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="Age in Move"/>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"/>
-<link rel="preconnect" href="https://unpkg.com"/>
-<link rel="preconnect" href="https://cdnjs.cloudflare.com"/>
-<script defer src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
-<script defer src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
-<script defer src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<!-- Segurança: a página só carrega recursos do próprio site (bibliotecas e letras alojadas aqui) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"/>
+<link rel="stylesheet" href="fonts/fonts.css"/>
+<script defer src="vendor/react-18.3.1.min.js"></script>
+<script defer src="vendor/react-dom-18.3.1.min.js"></script>
+<script defer src="vendor/babel-standalone-7.24.7.min.js"></script>
+<script defer src="vendor/jspdf-2.5.1.umd.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI',sans-serif;background:#f0f4f8;color:#1a202c}
@@ -704,6 +702,32 @@ input.switch:checked{background:radial-gradient(circle at calc(100% - 14px) 50%,
 }
 
 .btn{white-space:nowrap}
+
+/* ═══ Contas e sincronização (com servidor) ═══ */
+.sync-badge{width:auto;padding:0 11px;gap:6px}
+.sync-badge.ok{color:#059669}.sync-badge.warn{color:#b45309}.sync-badge.err{color:#dc2626}
+.sync-badge.busy svg{animation:spin 1.1s linear infinite}
+.sync-label{font-size:12.5px;font-weight:650;white-space:nowrap}
+@media(max-width:1100px){.sync-badge{width:38px;padding:0}.sync-label{display:none}}
+@media(prefers-reduced-motion:reduce){.sync-badge.busy svg{animation:none}}
+.boot-card{background:#fff;color:var(--ink);border-radius:22px;padding:26px 24px 22px;width:calc(100% - 32px);max-width:450px;margin-top:26px;box-shadow:0 30px 80px -30px rgba(0,0,0,.6);text-align:left;font-size:14.5px;line-height:1.55;animation:aim-pop .35s ease backwards;position:relative;z-index:1}
+.boot-card h2{font-size:20px;font-weight:800;letter-spacing:-.02em;margin-bottom:8px;color:var(--ink)}
+.boot-card p{color:#475569;margin-bottom:12px}
+.boot-card .btn{width:100%;justify-content:center;margin-top:8px;text-decoration:none}
+.boot-note{font-size:12.5px;color:#64748b!important;margin-top:10px}
+.spinner.dark{width:15px;height:15px;border-width:2px;border-color:rgba(67,97,238,.2);border-top-color:#4361EE;vertical-align:-2px;margin-right:6px}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:46px}
+.pw-eye{position:absolute;right:5px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#64748b;padding:7px;cursor:pointer;border-radius:9px;display:inline-flex}
+.pw-eye:hover{color:var(--primary);background:#eef2ff}
+.field-hint{font-size:12px;color:#64748b;margin-top:5px;line-height:1.45}
+.link-btn{background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--primary);cursor:pointer;font-weight:600}
+.link-btn:hover{text-decoration:underline}
+.link-btn.muted{color:#64748b;font-weight:500}
+.auth-links{text-align:center;margin-top:16px;font-size:13px;color:#94a3b8}
+.auth-submit{width:100%;justify-content:center;padding:11px;font-size:15px;margin-top:4px}
+.auth-fine{font-size:12px;color:#94a3b8;margin-top:14px;line-height:1.5}
+.auth-card input[readonly]{background:#f8fafc;color:#64748b}
 </style>
 </head>
 <body>
@@ -911,8 +935,10 @@ const EBOOK_MODULES=EBOOKS.map(v=>({id:100+v.vol,name:`Vol. ${v.vol} — ${v.tit
   exercises_list:v.atividades.map((a,i)=>({id:9000+v.vol*10+i+1,name:a.nome,objective:a.objetivo,cognitive:(a.cognitivo||[]).join(', '),duration:a.duracao,difficulty:a.nivel,
     materials:a.materiais,steps:a.passos||[],instructions:(a.passos||[]).map((x,j)=>`${j+1}. ${x}`).join(' '),facilitar:a.facilitar,dificultar:a.dificultar,dica:a.dica,posicao:a.posicao,ebook:true}))}));
 
-// ─── PERSISTÊNCIA LOCAL (localStorage) ─────────────────────────────────────
-// Todos os dados ficam guardados apenas neste browser, neste computador.
+// ─── PERSISTÊNCIA ─────────────────────────────────────────────────────────
+// Sem servidor (GitHub Pages, ficheiro aberto no computador): os dados ficam só neste browser (localStorage).
+// Com servidor (alojamento com PHP + MySQL, ex.: Hostinger): há contas; os dados ficam guardados no aparelho
+// (IndexedDB, para abrir sem internet) e são sincronizados com a conta, cifrados na base de dados.
 const STORAGE_PREFIX='aim_v1_';
 const STORE_KEYS=['patients','sessions','assessments','events','posts','profile','prefs','groups','records','notes','acks','customScales'];
 const AVATAR_COLORS=['#4f46e5','#0891b2','#059669','#d97706','#7c3aed','#e11d48','#0d9488','#ea580c'];
@@ -927,10 +953,133 @@ function storageWrite(key,value){
   try{localStorage.setItem(STORAGE_PREFIX+key,JSON.stringify(value));return true;}
   catch(e){console.warn('Não foi possível guardar',key,e);return false;}
 }
-function usePersistentState(key,initial){
-  const [value,setValue]=useState(()=>storageRead(key,typeof initial==='function'?initial():initial));
-  useEffect(()=>{storageWrite(key,value);},[key,value]);
-  return [value,setValue];
+// Estado de uma coleção. A referência tem sempre o valor mais recente (a sincronização lê-o logo, sem esperar pelo React).
+// local=true: grava no localStorage (modo sem servidor). Com servidor quem grava é a sincronização (IndexedDB).
+function useStoreState(key,initial,local){
+  const [value,setValue]=useState(()=>{
+    if(local){const v=storageRead(key,undefined);if(v!==undefined)return v;}
+    return typeof initial==='function'?initial():initial;
+  });
+  const ref=React.useRef(value);
+  const set=useCallback(u=>{const n=typeof u==='function'?u(ref.current):u;if(n===ref.current)return;ref.current=n;setValue(n);},[]);
+  useEffect(()=>{if(local)storageWrite(key,value);},[key,value,local]);
+  return [value,set,ref];
+}
+
+// ─── SERVIDOR: contas e sincronização ─────────────────────────────────────
+const API_BASE='api/';
+const MODE_KEY='aim_modo';                       // "servidor" depois de este endereço ter respondido como servidor
+const OBJ_KEYS=['profile','prefs','acks'];       // coleções que são um só registo (id "_")
+const LOCAL_PREFS=['pin','lockMinutes'];         // o PIN é de cada aparelho: não vai para a conta
+const RID_RE=/^[A-Za-z0-9_.:-]{1,64}$/;
+const BLANK_PROFILE={name:'',license:'',email:'',phone:'',specialty:'',role:'',institution:''};
+const EMPTY={patients:()=>[],sessions:()=>[],assessments:()=>[],events:()=>[],posts:()=>[],groups:()=>[],records:()=>[],notes:()=>[],acks:()=>({}),customScales:()=>[],
+  profile:u=>({...BLANK_PROFILE,name:(u&&u.nome)||'',email:(u&&u.email)||''}),prefs:()=>({...DEFAULT_PREFS})};
+let SERVER_MODE=false;                           // com servidor, os ids novos são únicos entre aparelhos
+
+// Pedido à API (no mesmo endereço da app). Os erros trazem .codigo: rede, sessao, credenciais, convite, …
+async function apiCall(file,body,{get=false,timeout=30000}={}){
+  const ctl=typeof AbortController!=='undefined'?new AbortController():null;
+  const t=ctl?setTimeout(()=>ctl.abort(),timeout):null;
+  let r,j=null;
+  try{
+    r=await fetch(API_BASE+file,{method:get?'GET':'POST',credentials:'same-origin',cache:'no-store',
+      headers:get?{'X-AIM':'1'}:{'Content-Type':'application/json','X-AIM':'1'},body:get?undefined:JSON.stringify(body||{}),signal:ctl?ctl.signal:undefined});
+    try{j=await r.json();}catch(e){if(ctl&&ctl.signal.aborted)throw e;}
+  }catch(e){throw Object.assign(new Error('Sem ligação ao servidor. Verifique a internet e tente de novo.'),{codigo:'rede'});}
+  finally{if(t)clearTimeout(t);}
+  if(!j||j.app!=='age-in-move') throw Object.assign(new Error(r.status>=500?'O servidor está com problemas. Tente de novo dentro de momentos.':'O servidor deu uma resposta inesperada.'),{codigo:'resposta',status:r.status});
+  if(!r.ok||!j.ok) throw Object.assign(new Error(j.erro||'Erro no servidor.'),{codigo:j.codigo||'erro',status:r.status,app:true});
+  return j;
+}
+// Há servidor? No GitHub Pages ou num ficheiro aberto no computador, api/estado.php não responde com JSON: modo só no aparelho.
+// Sem internet, um endereço que já respondeu como servidor continua em modo servidor (com os dados guardados no aparelho).
+async function detectServer(){
+  let antes=null;try{antes=localStorage.getItem(MODE_KEY);}catch(e){}
+  const marcar=()=>{try{localStorage.setItem(MODE_KEY,'servidor');}catch(e){}};
+  try{
+    const j=await apiCall('estado.php',null,{get:true,timeout:antes==='servidor'?8000:15000});
+    marcar();
+    return {online:true,configurado:!!j.configurado,registo:!!j.registo,versao:j.versao||'',utilizador:j.utilizador||null};
+  }catch(e){
+    if(e.app){marcar();return {online:false,configurado:true,registo:false,utilizador:null,erro:e.message};}
+    if(antes==='servidor') return {online:false,configurado:true,registo:false,utilizador:null,erro:e.message};
+    return null;
+  }
+}
+
+// Cópia dos dados da conta neste aparelho (IndexedDB: cabe muito mais do que no localStorage e grava tudo de uma vez)
+const IDB_NAME='age-in-move',IDB_STORE='kv';
+let _idb=null;
+function idbOpen(){
+  if(_idb) return _idb;
+  _idb=new Promise((res,rej)=>{
+    if(!window.indexedDB) return rej(new Error('IndexedDB indisponível'));
+    const r=indexedDB.open(IDB_NAME,1);
+    r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(IDB_STORE))r.result.createObjectStore(IDB_STORE);};
+    r.onsuccess=()=>{const db=r.result;db.onversionchange=()=>{db.close();_idb=null;};res(db);};
+    r.onerror=()=>rej(r.error||new Error('IndexedDB'));
+    r.onblocked=()=>rej(new Error('IndexedDB bloqueada'));
+    setTimeout(()=>rej(new Error('IndexedDB sem resposta')),5000);
+  }).catch(e=>{_idb=null;throw e;});
+  return _idb;
+}
+function idbTx(mode,fn){return idbOpen().then(db=>new Promise((res,rej)=>{const tx=db.transaction(IDB_STORE,mode);const out=fn(tx.objectStore(IDB_STORE));tx.oncomplete=()=>res(out);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new Error('Gravação cancelada'));}));}
+const idbLoad=()=>idbTx('readonly',st=>{const out={};const rq=st.openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){out[c.key]=c.value;c.continue();}};return out;});
+const idbSave=entries=>idbTx('readwrite',st=>{Object.keys(entries).forEach(k=>st.put(entries[k],k));return true;});
+const idbClear=()=>idbTx('readwrite',st=>{st.clear();return true;});
+const loadDevice=()=>idbLoad().then(x=>({ok:true,x})).catch(e=>{console.warn('Sem cópia no aparelho:',e&&e.message);return {ok:false,x:{}};});
+
+const novaMeta=u=>({uid:u.id,user:u,cursor:0,inicial:true,h:{},dispositivo:'d'+Math.random().toString(36).slice(2,12),pendentes:0});
+const copiaMeta=m=>({...m,h:Object.fromEntries(Object.entries(m.h||{}).map(([c,x])=>[c,{...x}]))});
+// Dados que este browser tinha de antes de haver conta (modo só no aparelho, neste mesmo endereço)
+function legacySummary(){
+  const n=k=>{const v=storageRead(k,null);return Array.isArray(v)?v.length:0;};
+  const r={patients:n('patients'),sessions:n('sessions'),assessments:n('assessments'),events:n('events'),groups:n('groups'),records:n('records'),notes:n('notes'),customScales:n('customScales')};
+  const total=Object.values(r).reduce((a,b)=>a+b,0);
+  const ps=storageRead('patients',[]);
+  return {...r,total,demo:Array.isArray(ps)&&ps.length>0&&ps.every(p=>p&&SAMPLE_PATIENTS.some(x=>x.id===p.id&&x.name===p.name))};
+}
+function legacyData(){const d={};STORE_KEYS.forEach(k=>{const v=storageRead(k,undefined);if(v!==undefined)d[k]=v;});return d;}
+function clearLegacy(){try{Object.keys(localStorage).filter(k=>k.startsWith(STORAGE_PREFIX)).forEach(k=>localStorage.removeItem(k));}catch(e){}}
+// Apaga do aparelho os dados da conta (ao sair, ao apagar a conta ou antes de entrar com outra conta)
+async function wipeLocalData(){clearLegacy();try{await idbClear();}catch(e){}}
+// Outros separadores abertos com a app (ao sair num, os outros também fecham a conta)
+const BC=(()=>{try{return typeof BroadcastChannel!=='undefined'?new BroadcastChannel('age-in-move'):null;}catch(e){return null;}})();
+const avisarSeparadores=tipo=>{try{BC&&BC.postMessage({tipo});}catch(e){}};
+
+// Impressão digital de cada registo, para saber o que mudou desde a última sincronização
+function cyrb53(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
+  h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);
+  return (4294967296*(2097151&h2)+(h1>>>0)).toString(36);}
+const SER=new WeakMap();
+function recSer(c,item,fresh){
+  let r=fresh?null:SER.get(item);
+  if(!r){let o=item;if(c==='prefs'){o={...item};LOCAL_PREFS.forEach(k=>delete o[k]);}const j=JSON.stringify(o);r={j,h:cyrb53(j)+'.'+j.length};SER.set(item,r);}
+  return r;
+}
+// O que mudou neste aparelho desde a última sincronização (em lotes que o servidor aceita)
+function collectChanges(vals,H,{fresh=false,max=1500,maxBytes=8e6}={}){
+  const alteracoes=[],apagados=[],enviados=[];let bytes=0,resto=0,grandes=0;
+  for(const c of STORE_KEYS){
+    const v=vals[c],h=H[c]||{},vistos=new Set();
+    const itens=OBJ_KEYS.includes(c)?(v&&typeof v==='object'?[['_',v]]:[]):(Array.isArray(v)?v:[]).map(x=>[x&&x.id!=null?String(x.id):'',x]);
+    for(const [rid,item] of itens){
+      if(!item||typeof item!=='object'||!RID_RE.test(rid)||vistos.has(rid)) continue;
+      vistos.add(rid);
+      const r=recSer(c,item,fresh);
+      if(h[rid]===r.h) continue;
+      if(r.j.length>5.5e6){grandes++;continue;}
+      if(alteracoes.length+apagados.length>=max||(alteracoes.length&&bytes+r.j.length>maxBytes)){resto++;continue;}
+      alteracoes.push({c,id:rid,j:r.j});enviados.push([c,rid,r.h]);bytes+=r.j.length;
+    }
+    for(const rid of Object.keys(h)){
+      if(vistos.has(rid)) continue;
+      if(alteracoes.length+apagados.length>=max){resto++;continue;}
+      apagados.push({c,id:rid});enviados.push([c,rid,null]);
+    }
+  }
+  return {alteracoes,apagados,enviados,resto,grandes,total:alteracoes.length+apagados.length+resto};
 }
 
 const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
@@ -1054,7 +1203,8 @@ function useNarrow(bp=640){
   return n;
 }
 const pl=(n,one,many)=>`${n} ${n===1?one:many}`;
-const nextId=list=>list.reduce((m,x)=>Math.max(m,+x.id||0),0)+1;
+// Sem servidor: 1, 2, 3… Com servidor os ids novos são únicos entre aparelhos (hora + acaso), para dois aparelhos sem rede não criarem o mesmo id
+const nextId=list=>{const n=list.reduce((m,x)=>Math.max(m,+x.id||0),0)+1;return SERVER_MODE?Math.max(n,Date.now()*100+Math.floor(Math.random()*100)):n;};
 
 function seedSessions(){
   const perfs=['Excelente','Bom','Bom','Razoável','Bom'];
@@ -1098,22 +1248,188 @@ const SEED={
 
 const StoreContext=createContext(null);
 const useStore=()=>useContext(StoreContext);
+// Com servidor: {online, registo, user, entrar, sessaoPerdida, pendentesLocais}. Sem servidor: null.
+const ServerContext=createContext(null);
+const useServer=()=>useContext(ServerContext);
 
-function StoreProvider({children}){
-  const [patients,setPatients]=usePersistentState('patients',SEED.patients);
-  const [sessions,setSessions]=usePersistentState('sessions',SEED.sessions);
-  const [assessments,setAssessments]=usePersistentState('assessments',SEED.assessments);
-  const [events,setEvents]=usePersistentState('events',SEED.events);
-  const [posts,setPosts]=usePersistentState('posts',SEED.posts);
-  const [profile,setProfile]=usePersistentState('profile',SEED.profile);
-  const [prefs,setPrefs]=usePersistentState('prefs',SEED.prefs);
-  const [groups,setGroups]=usePersistentState('groups',SEED.groups);
-  const [records,setRecords]=usePersistentState('records',SEED.records);
-  const [notes,setNotes]=usePersistentState('notes',SEED.notes);
-  const [acks,setAcks]=usePersistentState('acks',SEED.acks);
-  const [customScales,setCustomScales]=usePersistentState('customScales',SEED.customScales);
+// srv: null sem servidor. Com servidor: {user, cache, meta, idb, retoma, onSessionLost}
+function StoreProvider({children,srv}){
+  const S=!!srv;
+  // Sem servidor começa com os dados de demonstração; com servidor começa com a cópia do aparelho (ou vazio)
+  const ini=k=>S?()=>(srv.cache&&srv.cache[k]!==undefined?srv.cache[k]:EMPTY[k](srv.user)):SEED[k];
+  const [patients,setPatients,rPatients]=useStoreState('patients',ini('patients'),!S);
+  const [sessions,setSessions,rSessions]=useStoreState('sessions',ini('sessions'),!S);
+  const [assessments,setAssessments,rAssessments]=useStoreState('assessments',ini('assessments'),!S);
+  const [events,setEvents,rEvents]=useStoreState('events',ini('events'),!S);
+  const [posts,setPosts,rPosts]=useStoreState('posts',ini('posts'),!S);
+  const [profile,setProfile,rProfile]=useStoreState('profile',ini('profile'),!S);
+  const [prefs,setPrefs,rPrefs]=useStoreState('prefs',ini('prefs'),!S);
+  const [groups,setGroups,rGroups]=useStoreState('groups',ini('groups'),!S);
+  const [records,setRecords,rRecords]=useStoreState('records',ini('records'),!S);
+  const [notes,setNotes,rNotes]=useStoreState('notes',ini('notes'),!S);
+  const [acks,setAcks,rAcks]=useStoreState('acks',ini('acks'),!S);
+  const [customScales,setCustomScales,rCustomScales]=useStoreState('customScales',ini('customScales'),!S);
   registerCustomScales(customScales);
   const setters={patients:setPatients,sessions:setSessions,assessments:setAssessments,events:setEvents,posts:setPosts,profile:setProfile,prefs:setPrefs,groups:setGroups,records:setRecords,notes:setNotes,acks:setAcks,customScales:setCustomScales};
+  const refs={patients:rPatients,sessions:rSessions,assessments:rAssessments,events:rEvents,posts:rPosts,profile:rProfile,prefs:rPrefs,groups:rGroups,records:rRecords,notes:rNotes,acks:rAcks,customScales:rCustomScales};
+
+  // ─── Sincronização com a conta (só com servidor) ───
+  // Cada registo (cliente, sessão, avaliação…) vai em separado. O que foi alterado neste aparelho e ainda não foi
+  // enviado prevalece sobre o que chega de outro aparelho; de resto prevalece a última alteração que chegou ao servidor.
+  const srvRef=React.useRef(srv);srvRef.current=srv;
+  const [sync,setSync]=useState(()=>S?{estado:'a_sincronizar',pendentes:0,ultima:null,erro:'',inicial:!!srv.meta.inicial,recebidos:0}:{estado:'local',pendentes:0});
+  const eng=React.useRef(null);
+  if(S&&!eng.current){
+    const E={meta:srv.meta,busy:false,again:false,full:false,prom:null,falhas:0,parado:false,fim:false,t:{},polls:0,recebidos:0,erroGravar:false,gravados:{...(srv.cache||{})}};
+    E.vals=()=>{const o={};STORE_KEYS.forEach(c=>{o[c]=refs[c].current;});return o;};
+    // Grava no aparelho os dados alterados e o estado da sincronização numa só transação (ficam sempre coerentes)
+    E.gravar=()=>{
+      clearTimeout(E.t.gravar);E.t.gravar=null;
+      if(!srv.idb||E.fim) return Promise.resolve(false);
+      const put={};
+      STORE_KEYS.forEach(c=>{const v=refs[c].current;if(E.gravados[c]!==v)put['c:'+c]=v;});
+      E.meta.pendentes=E.contar();     // o que está por enviar fica registado (ao arrancar sem sessão, não se apaga o que falta enviar)
+      put.meta=copiaMeta(E.meta);
+      return idbSave(put).then(()=>{Object.keys(put).forEach(k=>{if(k.startsWith('c:'))E.gravados[k.slice(2)]=put[k];});E.erroGravar=false;return true;})
+        .catch(e=>{console.warn('Não foi possível gravar no aparelho',e);if(!E.erroGravar){E.erroGravar=true;toast('Não foi possível guardar neste aparelho (falta de espaço?). Os dados continuam a ir para a sua conta.','err');}return false;});
+    };
+    E.agendarGravar=()=>{if(!E.t.gravar&&!E.fim)E.t.gravar=setTimeout(E.gravar,350);};
+    // Aplica o que veio de outros aparelhos
+    E.aplicar=(lista,forcar)=>{
+      if(!lista||!lista.length) return 0;
+      const H=E.meta.h,por={};let n=0;
+      lista.forEach(x=>{if(x&&STORE_KEYS.includes(x.c)&&typeof x.id==='string')(por[x.c]||(por[x.c]=[])).push(x);});
+      Object.keys(por).forEach(c=>{
+        const h=H[c]||(H[c]={}),cur=refs[c].current;
+        if(OBJ_KEYS.includes(c)){
+          por[c].forEach(x=>{
+            if(x.id!=='_') return;
+            if(!forcar&&recSer(c,cur).h!==h._){                    // alterado aqui e ainda por enviar: fica o deste aparelho
+              // Avisos tomados em conhecimento: junta os dos dois aparelhos (o resultado segue no próximo envio)
+              if(c==='acks'&&x.j){try{const o=JSON.parse(x.j);if(o&&typeof o==='object'&&!Array.isArray(o)){setters.acks({...o,...cur});n++;}}catch(e){}}
+              return;
+            }
+            if(x.j==null){delete h._;return;}
+            let o;try{o=JSON.parse(x.j);}catch(e){return;}
+            if(!o||typeof o!=='object'||Array.isArray(o)) return;
+            if(c==='prefs'){const atual=refs.prefs.current||{};LOCAL_PREFS.forEach(k=>{delete o[k];if(atual[k]!==undefined)o[k]=atual[k];});}
+            setters[c](o);h._=recSer(c,o).h;n++;
+          });
+          return;
+        }
+        let arr=Array.isArray(cur)?cur.slice():[];
+        const pos=new Map();arr.forEach((it,i)=>{if(it&&it.id!=null&&!pos.has(String(it.id)))pos.set(String(it.id),i);});
+        const fora=new Set();let mudou=false;
+        por[c].forEach(x=>{
+          const i=pos.get(x.id),local=i===undefined||fora.has(x.id)?undefined:arr[i];
+          if(!forcar){
+            if(local!==undefined&&recSer(c,local).h!==h[x.id]) return;   // alterado aqui, ainda por enviar
+            if(local===undefined&&h[x.id]!==undefined) return;            // apagado aqui, ainda por enviar
+          }
+          if(x.j==null){if(local!==undefined){fora.add(x.id);mudou=true;}delete h[x.id];n++;return;}
+          let o;try{o=JSON.parse(x.j);}catch(e){return;}
+          if(!o||typeof o!=='object') return;
+          if(i!==undefined){arr[i]=o;fora.delete(x.id);}else{pos.set(x.id,arr.length);arr.push(o);}
+          h[x.id]=recSer(c,o).h;mudou=true;n++;
+        });
+        if(fora.size) arr=arr.filter(it=>!(it&&it.id!=null&&fora.has(String(it.id))));
+        if(mudou) setters[c](arr);
+      });
+      return n;
+    };
+    E.contar=()=>E.meta.inicial?0:collectChanges(E.vals(),E.meta.h,{max:Infinity,maxBytes:Infinity}).total;
+    // Envia o que mudou aqui e recebe o que mudou noutros aparelhos (repete enquanto houver mais)
+    E.sync=(opts={})=>{
+      if(E.parado||E.fim) return Promise.resolve(false);
+      if(E.busy){E.again=true;if(opts.full)E.full=true;return E.prom;}
+      E.busy=true;
+      E.prom=(async()=>{
+        let ok=false;
+        try{
+          let voltas=0;
+          do{
+            E.again=false;
+            const M=E.meta,full=opts.full||E.full;E.full=false;opts={};
+            const era=!!M.inicial;
+            const ch=era?{alteracoes:[],apagados:[],enviados:[],resto:0,grandes:0}:collectChanges(E.vals(),M.h,{fresh:full});
+            if(era||ch.alteracoes.length||ch.apagados.length) setSync(s=>s.estado==='a_sincronizar'?s:{...s,estado:'a_sincronizar'});
+            const r=await apiCall('sync.php',{desde:M.cursor,dispositivo:M.dispositivo,alteracoes:ch.alteracoes,apagados:ch.apagados},{timeout:120000});
+            if(E.fim) return false;
+            ch.enviados.forEach(([c,rid,hh])=>{const h=M.h[c]||(M.h[c]={});if(hh==null)delete h[rid];else h[rid]=hh;});
+            const n=E.aplicar(r.alteracoes,era);
+            M.cursor=Math.max(0,+r.cursor||0)||M.cursor;
+            if(era){E.recebidos+=n;if(!r.mais){M.inicial=false;E.again=true;}const rec=E.recebidos;setSync(s=>({...s,recebidos:rec}));}
+            if(r.mais||ch.resto>0) E.again=true;
+            E.gravar();
+            if(ch.grandes&&!E.avisouGrande){E.avisouGrande=true;toast('Um registo é grande demais para enviar (fotografia?). Fica só neste aparelho.','err');}
+          }while(E.again&&++voltas<80&&!E.parado&&!E.fim);
+          E.falhas=0;ok=true;
+          const p=E.contar();E.meta.pendentes=p;
+          setSync(s=>({...s,estado:'ok',pendentes:p,ultima:Date.now(),erro:'',inicial:!!E.meta.inicial}));
+          if(E.meta.legado&&p===0&&!E.meta.inicial){E.meta.legado=false;clearLegacy();E.gravar();}
+        }catch(e){
+          if(E.fim) return false;
+          E.falhas++;
+          const p=E.contar();E.meta.pendentes=p;
+          if(e.codigo==='sessao'){
+            E.parado=true;
+            // Sessão terminada (expirou, palavra-passe mudada, "terminar em todos os aparelhos"): sem nada por enviar,
+            // não deixa dados de saúde no aparelho e volta à entrada; com alterações por enviar, pede a palavra-passe.
+            if(p===0&&!E.meta.legado){try{sessionStorage.setItem('aim_aviso','sessao');}catch(x){}E.fechar();return false;}
+            setSync(s=>({...s,estado:'sessao',erro:e.message,pendentes:p}));
+            const f=srvRef.current&&srvRef.current.onSessionLost;if(f)f();
+          }else{
+            setSync(s=>({...s,estado:e.codigo==='rede'||e.codigo==='resposta'?'offline':'erro',erro:e.message,pendentes:p,inicial:!!E.meta.inicial}));
+            clearTimeout(E.t.retry);E.t.retry=setTimeout(()=>E.sync(),Math.min(120000,2500*Math.pow(2,Math.min(E.falhas,6))));
+          }
+        }finally{E.busy=false;}
+        return ok;
+      })();
+      return E.prom;
+    };
+    E.retomar=()=>{E.parado=false;E.falhas=0;setSync(s=>({...s,estado:'a_sincronizar',erro:''}));return E.sync({full:true});};
+    // Fecha a conta neste aparelho: apaga a cópia local e recomeça (os dados continuam na conta)
+    E.fechar=async()=>{
+      E.fim=true;E.parado=true;Object.values(E.t).forEach(clearTimeout);
+      await wipeLocalData();
+      avisarSeparadores('sair');
+      try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+      location.reload();
+    };
+    eng.current=E;
+  }
+  // Alterações neste aparelho: grava já (IndexedDB) e envia pouco depois
+  useEffect(()=>{
+    const E=eng.current;if(!E)return;
+    E.agendarGravar();
+    clearTimeout(E.t.mudou);
+    E.t.mudou=setTimeout(()=>{const p=E.contar();E.meta.pendentes=p;setSync(s=>s.pendentes===p?s:{...s,pendentes:p});if(p>0)E.sync();},1200);
+  },[patients,sessions,assessments,events,posts,profile,prefs,groups,records,notes,acks,customScales]);
+  // Arranque, de tempos a tempos, ao voltar à app e quando a internet volta
+  useEffect(()=>{
+    const E=eng.current;if(!E)return;
+    E.sync();
+    const tick=setInterval(()=>{if(document.visibilityState==='visible')E.sync({full:++E.polls%5===0});},45000);
+    const vis=()=>{if(document.visibilityState==='visible')E.sync();else E.gravar();};
+    const on=()=>E.sync();
+    const hide=()=>E.gravar();
+    const msg=e=>{if(e&&e.data&&e.data.tipo==='sair'&&!E.fim){E.fim=true;E.parado=true;Object.values(E.t).forEach(clearTimeout);location.reload();}};
+    document.addEventListener('visibilitychange',vis);window.addEventListener('online',on);window.addEventListener('pagehide',hide);if(BC)BC.addEventListener('message',msg);
+    return()=>{clearInterval(tick);document.removeEventListener('visibilitychange',vis);window.removeEventListener('online',on);window.removeEventListener('pagehide',hide);if(BC)BC.removeEventListener('message',msg);Object.values(E.t).forEach(clearTimeout);};
+  },[]);
+  // Depois de entrar de novo (a sessão tinha terminado)
+  const retoma=S?srv.retoma:0;
+  useEffect(()=>{const E=eng.current;if(E&&retoma)E.retomar();},[retoma]);
+  const syncAgora=()=>eng.current?(eng.current.parado?Promise.resolve(false):eng.current.sync({full:true})):Promise.resolve(true);
+  const terminarSessao=async({todos=false}={})=>{
+    const E=eng.current;if(!E)return false;
+    if(!E.parado&&!E.meta.inicial&&E.contar()>0){toast('A enviar as últimas alterações…','info');await E.sync();}
+    const p=E.contar();
+    if(p>0&&!confirm(`${p===1?'Há 1 alteração que ainda não chegou':`Há ${p} alterações que ainda não chegaram`} ao servidor (sem ligação?). Se sair agora, ${p===1?'perde-se':'perdem-se'}.\n\nSair mesmo assim?`)) return false;
+    try{await apiCall('conta.php',{acao:todos?'sair_todos':'sair'});}catch(e){if(todos){toast(e.message,'err');return false;}}
+    await E.fechar();return true;
+  };
+  const apagarConta=async senha=>{const E=eng.current;await apiCall('conta.php',{acao:'apagar_conta',senha});await E.fechar();};
 
   const withRisk=p=>{const n={...p};n.risk=computeRisk(n);return n;};
   // Recalcula os valores atuais e o risco de um cliente a partir da lista de avaliações
@@ -1220,18 +1536,24 @@ function StoreProvider({children}){
     const d=json&&json.data;
     if(!d||json.app!=='age-in-move') throw new Error('Ficheiro não reconhecido como backup Age in Move.');
     ['patients','sessions','assessments','events','posts','groups','records','notes','customScales'].forEach(k=>{if(d[k]!=null&&!Array.isArray(d[k]))throw new Error(`Campo "${k}" inválido.`);});
-    STORE_KEYS.forEach(k=>{if(d[k]!=null)setters[k](d[k]);});
+    STORE_KEYS.forEach(k=>{
+      if(d[k]==null)return;
+      // Com servidor, o PIN continua a ser o deste aparelho (não vem no backup de outro aparelho)
+      if(k==='prefs'&&S){const v={...d.prefs},cur=refs.prefs.current||{};LOCAL_PREFS.forEach(x=>{delete v[x];if(cur[x]!==undefined)v[x]=cur[x];});setters.prefs(v);return;}
+      setters[k](d[k]);
+    });
     toast('Backup importado');
   };
-  const resetDemo=()=>STORE_KEYS.forEach(k=>setters[k](SEED[k]()));
-  const clearAll=()=>{['patients','sessions','assessments','events','groups','records','notes'].forEach(k=>setters[k]([]));setAcks({});setPosts(SEED.posts());};
+  const resetDemo=()=>{if(S)return;STORE_KEYS.forEach(k=>setters[k](SEED[k]()));};
+  const clearAll=()=>{['patients','sessions','assessments','events','groups','records','notes'].forEach(k=>setters[k]([]));setAcks({});setPosts(S?[]:SEED.posts());};
 
   const value={patients,sessions,assessments,events,posts,profile,prefs,
     setEvents,setPosts,setProfile,setPrefs,
     addPatient,updatePatient,setPatientStatus,deletePatient,addSession,updateSession,deleteSession,addAssessments,updateAssessment,deleteAssessment,addEvents,updateEvent,
     groups,addGroup,updateGroup,deleteGroup,addGroupSession,
     records,addRecord,deleteRecord,notes,addNote,deleteNote,acks,ackNotice,unackNotice,customScales,saveCustomScale,deleteCustomScale,
-    exportData,importData,resetDemo,clearAll};
+    exportData,importData,resetDemo,clearAll,
+    servidor:S,sync,syncAgora,terminarSessao,apagarConta};
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 
@@ -2751,13 +3073,15 @@ function LandingPage({onEnter,onTest}){
   );
 }
 
-function AuthPage({onLogin}){
-  const [email,setEmail]=useState('terapeuta@exemplo.pt');
-  const [pass,setPass]=useState('••••••••');
-  const [loading,setLoading]=useState(false);
-  const handle=e=>{e.preventDefault();setLoading(true);setTimeout(()=>{setLoading(false);onLogin();},900);};
+// ─── ENTRADA ───────────────────────────────────────────────────────────────
+// Sem servidor: entrada de demonstração. Com servidor: contas reais (entrar, criar conta, repor a palavra-passe).
+function AuthPage(props){
+  const server=useServer();
+  return server?<ServerAuthPage {...props}/>:<DemoAuthPage {...props}/>;
+}
+function AuthBrand(){
+  const server=useServer();
   return(
-    <div className="auth-page auth-split">
       <div className="auth-brand">
         <div style={{display:'flex',alignItems:'center',gap:12}}><LogoPreview size={44}/><div><div style={{fontWeight:800,fontSize:17}}>Age in Move</div><div className="slogan" style={{fontSize:13,color:'#f0b8e6'}}>idade em movimento</div></div></div>
         <div>
@@ -2765,11 +3089,173 @@ function AuthPage({onLogin}){
           <ul className="auth-points">
             <li><Icon name="check" size={18}/> Avaliação, plano e sessões no mesmo sítio</li>
             <li><Icon name="today" size={18}/> Registo diário em poucos toques</li>
-            <li><Icon name="shield" size={18}/> Dados guardados só no seu aparelho</li>
+            <li><Icon name="shield" size={18}/> {server?'Dados cifrados na sua conta, em qualquer aparelho':'Dados guardados só no seu aparelho'}</li>
           </ul>
         </div>
         <div style={{fontSize:12.5,color:'rgba(255,255,255,.55)'}}>@age_in_move</div>
       </div>
+  );
+}
+function AuthField({label,value,onChange,type='text',hint,...rest}){
+  const id=React.useId();
+  return <div className="form-group"><label htmlFor={id}>{label}</label><input id={id} type={type} value={value} onChange={e=>onChange(e.target.value)} {...rest}/>{hint&&<div className="field-hint">{hint}</div>}</div>;
+}
+function PasswordField({label,value,onChange,autoComplete='current-password',autoFocus,hint}){
+  const id=React.useId();
+  const [ver,setVer]=useState(false);
+  return(
+    <div className="form-group"><label htmlFor={id}>{label}</label>
+      <div className="pw-wrap">
+        <input id={id} type={ver?'text':'password'} value={value} onChange={e=>onChange(e.target.value)} autoComplete={autoComplete} autoFocus={autoFocus} autoCapitalize="off" spellCheck={false}/>
+        <button type="button" className="pw-eye" aria-label={ver?'Esconder':'Mostrar'} title={ver?'Esconder':'Mostrar'} onClick={()=>setVer(v=>!v)}><Icon name={ver?'eyeOff':'eye'} size={17}/></button>
+      </div>
+      {hint&&<div className="field-hint">{hint}</div>}
+    </div>
+  );
+}
+function ServerAuthPage({onLogin,onBack}){
+  const server=useServer();
+  const [modo,setModo]=useState('entrar');            // entrar · criar · esqueci · enviado
+  const [f,setF]=useState({nome:'',email:'',senha:'',senha2:'',convite:''});
+  const [err,setErr]=useState('');
+  const [busy,setBusy]=useState(false);
+  const aviso=(()=>{try{return sessionStorage.getItem('aim_aviso');}catch(e){return null;}})();
+  useEffect(()=>{try{sessionStorage.removeItem('aim_aviso');}catch(e){}},[]);
+  const set=k=>v=>setF(x=>({...x,[k]:v}));
+  const ir=m=>{setModo(m);setErr('');};
+  const submit=async e=>{
+    e.preventDefault();setErr('');
+    const email=f.email.trim();
+    if(!email) return setErr('Indique o seu email.');
+    if(modo==='criar'){
+      if(f.nome.trim().length<2) return setErr('Indique o seu nome.');
+      if(f.senha.length<8) return setErr('A palavra-passe tem de ter pelo menos 8 caracteres.');
+      if(f.senha!==f.senha2) return setErr('As duas palavras-passe não coincidem.');
+      if(!f.convite.trim()) return setErr('Indique o código de convite.');
+    }
+    if(modo==='entrar'&&!f.senha) return setErr('Indique a palavra-passe.');
+    setBusy(true);
+    try{
+      if(modo==='entrar'){const r=await apiCall('conta.php',{acao:'entrar',email,senha:f.senha});await onLogin(r.utilizador);return;}
+      if(modo==='criar'){const r=await apiCall('conta.php',{acao:'registar',nome:f.nome.trim(),email,senha:f.senha,convite:f.convite.trim()});toast('Conta criada');await onLogin(r.utilizador);return;}
+      await apiCall('conta.php',{acao:'pedir_reposicao',email});ir('enviado');
+    }catch(x){setErr(x.message);}
+    finally{setBusy(false);}
+  };
+  const T={entrar:['Bem-vindo(a) de volta','Entre para continuar o acompanhamento dos seus clientes.'],
+    criar:['Criar conta','Para profissionais convidados. Cada conta tem os seus próprios clientes e dados.'],
+    esqueci:['Repor a palavra-passe','Indique o email da conta. Enviamos um link para escolher uma palavra-passe nova.'],
+    enviado:['Verifique o seu email','']}[modo];
+  const link=(txt,m)=><button type="button" className="link-btn" onClick={()=>ir(m)}>{txt}</button>;
+  const pend=server.pendentesLocais;
+  return(
+    <div className="auth-page auth-split">
+      <AuthBrand/>
+      <div className="auth-card">
+        <div className="auth-logo" style={{textAlign:'left'}}>
+          <div className="auth-title">{T[0]}</div>
+          {T[1]&&<div className="auth-sub">{T[1]}</div>}
+        </div>
+        {aviso==='sessao'&&modo==='entrar'&&<div className="alert alert-info" style={{fontSize:13}}>A sua sessão terminou. Por segurança, a cópia dos dados neste aparelho foi apagada; volta a aparecer quando entrar.</div>}
+        {pend&&pend.n>0&&modo==='entrar'&&<div className="alert alert-warning" style={{fontSize:13}}>Este aparelho tem {pl(pend.n,'alteração por enviar','alterações por enviar')}{pend.email?<> da conta <strong>{pend.email}</strong></>:''}. Entre com essa conta para as enviar.</div>}
+        {!server.online&&<div className="alert alert-warning" style={{fontSize:13}}>Sem ligação ao servidor. Verifique a internet.</div>}
+        {modo==='enviado'?(
+          <div>
+            <div className="alert alert-success" style={{fontSize:13.5}}>Se existir uma conta com <strong>{f.email.trim()}</strong>, enviámos um link para escolher uma palavra-passe nova. É válido durante 1 hora — veja também a pasta de spam.</div>
+            <button className="btn btn-primary auth-submit" onClick={()=>ir('entrar')}>Voltar a entrar</button>
+          </div>
+        ):(
+          <form onSubmit={submit} noValidate>
+            {modo==='criar'&&<AuthField label="Nome" value={f.nome} onChange={set('nome')} autoComplete="name"/>}
+            <AuthField label="Email" type="email" value={f.email} onChange={set('email')} autoComplete="username" inputMode="email" autoCapitalize="off" spellCheck={false}/>
+            {modo!=='esqueci'&&<PasswordField label="Palavra-passe" value={f.senha} onChange={set('senha')} autoComplete={modo==='criar'?'new-password':'current-password'} hint={modo==='criar'?'Pelo menos 8 caracteres. Uma frase curta é fácil de lembrar e difícil de adivinhar.':null}/>}
+            {modo==='criar'&&<PasswordField label="Repetir a palavra-passe" value={f.senha2} onChange={set('senha2')} autoComplete="new-password"/>}
+            {modo==='criar'&&<AuthField label="Código de convite" value={f.convite} onChange={set('convite')} autoComplete="off" autoCapitalize="characters" hint="Pedido ao responsável da plataforma."/>}
+            {err&&<div className="alert alert-warning" role="alert" style={{fontSize:13}}>{err}</div>}
+            <button className="btn btn-primary auth-submit" type="submit" disabled={busy}>{busy?<span className="spinner"/>:modo==='entrar'?'Entrar':modo==='criar'?'Criar conta':'Enviar link'}</button>
+          </form>
+        )}
+        <div className="auth-links">
+          {modo==='entrar'&&<>{link('Esqueci-me da palavra-passe','esqueci')}{server.registo&&<> · {link('Criar conta','criar')}</>}</>}
+          {(modo==='criar'||modo==='esqueci')&&link('Já tenho conta — entrar','entrar')}
+        </div>
+        {onBack&&<div style={{textAlign:'center',marginTop:10}}><button type="button" className="link-btn muted" onClick={onBack}>← Página inicial</button></div>}
+        {modo==='criar'&&<p className="auth-fine">Os dados dos seus clientes são dados de saúde: ficam cifrados na base de dados e só são acessíveis depois de entrar na sua conta.</p>}
+      </div>
+    </div>
+  );
+}
+// Link do email "repor a palavra-passe" (#repor=…)
+function ResetPasswordPage({token,onDone,onCancel}){
+  const [a,setA]=useState('');const [b,setB]=useState('');
+  const [err,setErr]=useState('');const [busy,setBusy]=useState(false);
+  const submit=async e=>{
+    e.preventDefault();setErr('');
+    if(a.length<8) return setErr('A palavra-passe tem de ter pelo menos 8 caracteres.');
+    if(a!==b) return setErr('As duas palavras-passe não coincidem.');
+    setBusy(true);
+    try{
+      const r=await apiCall('conta.php',{acao:'repor',token,nova:a});
+      try{history.replaceState(null,'',location.pathname+location.search);}catch(x){}
+      toast('Palavra-passe alterada');await onDone(r.utilizador);
+    }catch(x){setErr(x.message);}finally{setBusy(false);}
+  };
+  return(
+    <div className="auth-page auth-split">
+      <AuthBrand/>
+      <div className="auth-card">
+        <div className="auth-logo" style={{textAlign:'left'}}><div className="auth-title">Nova palavra-passe</div><div className="auth-sub">Escolha a palavra-passe nova da sua conta. As sessões abertas noutros aparelhos terminam.</div></div>
+        <form onSubmit={submit} noValidate>
+          <PasswordField label="Nova palavra-passe" value={a} onChange={setA} autoComplete="new-password" autoFocus hint="Pelo menos 8 caracteres."/>
+          <PasswordField label="Repetir a palavra-passe" value={b} onChange={setB} autoComplete="new-password"/>
+          {err&&<div className="alert alert-warning" role="alert" style={{fontSize:13}}>{err}</div>}
+          <button className="btn btn-primary auth-submit" type="submit" disabled={busy}>{busy?<span className="spinner"/>:'Guardar e entrar'}</button>
+        </form>
+        <div className="auth-links"><button type="button" className="link-btn muted" onClick={onCancel}>Cancelar</button></div>
+      </div>
+    </div>
+  );
+}
+// A sessão terminou enquanto usava a app (e há alterações por enviar): pede a palavra-passe sem mostrar os dados
+function SessionLostScreen({onOk}){
+  const server=useServer();const store=useStore();
+  const u=server.user||{};const p=store.sync.pendentes;
+  const [senha,setSenha]=useState('');const [err,setErr]=useState('');const [busy,setBusy]=useState(false);const [enviado,setEnviado]=useState(false);
+  const submit=async e=>{
+    e.preventDefault();setErr('');setBusy(true);
+    try{
+      const r=await apiCall('conta.php',{acao:'entrar',email:u.email,senha});
+      if(!r.utilizador||r.utilizador.id!==u.id){location.reload();return;}
+      toast('Sessão retomada');onOk();
+    }catch(x){setErr(x.message);}finally{setBusy(false);}
+  };
+  const esqueci=async()=>{setErr('');try{await apiCall('conta.php',{acao:'pedir_reposicao',email:u.email});setEnviado(true);}catch(x){setErr(x.message);}};
+  return(
+    <div className="auth-page auth-split">
+      <AuthBrand/>
+      <div className="auth-card">
+        <div className="auth-logo" style={{textAlign:'left'}}><div className="auth-title">A sessão terminou</div>
+          <div className="auth-sub">Por segurança, entre de novo para continuar.{p===1?' A alteração guardada neste aparelho é enviada logo a seguir.':p>1?` As ${p} alterações guardadas neste aparelho são enviadas logo a seguir.`:''}</div></div>
+        <form onSubmit={submit} noValidate>
+          <AuthField label="Email" value={u.email||''} onChange={()=>{}} readOnly autoComplete="username"/>
+          <PasswordField label="Palavra-passe" value={senha} onChange={setSenha} autoComplete="current-password" autoFocus/>
+          {err&&<div className="alert alert-warning" role="alert" style={{fontSize:13}}>{err}</div>}
+          {enviado&&<div className="alert alert-success" style={{fontSize:13}}>Enviámos um link para {u.email} (válido durante 1 hora).</div>}
+          <button className="btn btn-primary auth-submit" type="submit" disabled={busy||!senha}>{busy?<span className="spinner"/>:'Entrar'}</button>
+        </form>
+        <div className="auth-links"><button type="button" className="link-btn" onClick={esqueci}>Esqueci-me da palavra-passe</button> · <button type="button" className="link-btn muted" onClick={()=>store.terminarSessao()}>Sair deste aparelho</button></div>
+      </div>
+    </div>
+  );
+}
+function DemoAuthPage({onLogin}){
+  const [email,setEmail]=useState('terapeuta@exemplo.pt');
+  const [pass,setPass]=useState('••••••••');
+  const [loading,setLoading]=useState(false);
+  const handle=e=>{e.preventDefault();setLoading(true);setTimeout(()=>{setLoading(false);onLogin();},900);};
+  return(
+    <div className="auth-page auth-split">
+      <AuthBrand/>
       <div className="auth-card">
         <div className="auth-logo" style={{textAlign:'left'}}>
           <div className="auth-title">Bem-vindo(a) de volta</div>
@@ -2810,6 +3296,7 @@ function Avatar({p,size=36,ring}){
   return <div className="avatar" style={{...st,background:(p&&p.avatar)||'#4361EE'}}>{(p&&p.initials)||'?'}</div>;
 }
 function PhotoField({value,onChange}){
+  const server=useServer();
   const [err,setErr]=useState('');
   const ref=React.useRef(null);
   const pick=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;setErr('');try{onChange(await resizePhoto(f));}catch(x){setErr(x.message);}};
@@ -2821,7 +3308,7 @@ function PhotoField({value,onChange}){
         <button type="button" className="btn btn-sm btn-secondary" onClick={()=>ref.current&&ref.current.click()}>{value?'Mudar fotografia':'Adicionar fotografia'}</button>
         {value&&<button type="button" className="btn btn-sm btn-secondary" onClick={()=>onChange('')}>Retirar</button>}
         <input ref={ref} type="file" accept="image/*" onChange={pick} style={{display:'none'}} aria-label="Escolher fotografia"/>
-        <div style={{fontSize:12,color:'#64748b',width:'100%'}}>Ajuda a reconhecer o cliente no ecrã "Hoje". Fica só neste aparelho.</div>
+        <div style={{fontSize:12,color:'#64748b',width:'100%'}}>Ajuda a reconhecer o cliente no ecrã "Hoje". {server?'Fica guardada na ficha, na sua conta.':'Fica só neste aparelho.'}</div>
         {err&&<div style={{fontSize:12,color:'#dc2626',width:'100%'}}>{err}</div>}
       </div>
     </div>
@@ -3134,7 +3621,8 @@ function PinPad({onDigit,onBack,disabled}){
   );
 }
 function LockScreen({onUnlock}){
-  const {prefs,profile,clearAll,setPrefs}=useStore();
+  const {prefs,profile,clearAll,setPrefs,terminarSessao}=useStore();
+  const server=useServer();
   const [pin,setPin]=useState('');
   const [err,setErr]=useState('');
   const [fails,setFails]=useState(0);
@@ -3174,7 +3662,15 @@ function LockScreen({onUnlock}){
           <div style={{minHeight:20,fontSize:13,color:'#dc2626',margin:'8px 0'}} role="alert">{waiting?`Aguarde ${Math.ceil((waitUntil-now)/1000)} s.`:err}</div>
           <PinPad disabled={waiting} onDigit={d=>{setErr('');try{navigator.vibrate&&navigator.vibrate(6);}catch(e){}setPin(p=>p.length<4?p+d:p);}} onBack={()=>setPin(p=>p.slice(0,-1))}/>
           <button className="btn btn-sm btn-secondary" style={{marginTop:18,background:'transparent'}} onClick={()=>setForgot(true)}>Esqueci-me do PIN</button>
-        </>):(
+        </>):server?(
+          <div style={{textAlign:'left',fontSize:14,color:'#334155'}}>
+            <p style={{marginBottom:12}}>O PIN não pode ser recuperado, mas os seus dados estão guardados na conta. Termine a sessão neste aparelho e entre de novo com o email e a palavra-passe; depois pode definir um PIN novo.</p>
+            <div style={{display:'flex',gap:8,justifyContent:'flex-end'}}>
+              <button className="btn btn-secondary" onClick={()=>setForgot(false)}>Voltar</button>
+              <button className="btn btn-primary" onClick={()=>terminarSessao()}>Terminar sessão</button>
+            </div>
+          </div>
+        ):(
           <div style={{textAlign:'left',fontSize:14,color:'#334155'}}>
             <p style={{marginBottom:10}}>Por segurança, o PIN não pode ser recuperado. Para voltar a entrar é preciso <strong>apagar os dados guardados neste aparelho</strong> (clientes, sessões, avaliações…). Depois pode importar o seu último backup.</p>
             <label style={{fontSize:13}}>Escreva <strong>APAGAR</strong> para confirmar</label>
@@ -3191,6 +3687,7 @@ function LockScreen({onUnlock}){
 }
 function PinSettings(){
   const {prefs,setPrefs}=useStore();
+  const server=useServer();
   const has=!!prefs.pin;
   const [mode,setMode]=useState(null);
   const [cur,setCur]=useState('');const [a,setA]=useState('');const [b,setB]=useState('');
@@ -3210,7 +3707,7 @@ function PinSettings(){
   return(
     <div className="card">
       <div className="card-title" style={{marginBottom:8,display:"flex",gap:8,alignItems:"center"}}><span className="loc-ico"><Icon name="lock" size={15}/></span>PIN de entrada</div>
-      <p style={{fontSize:14,color:'#475569',marginBottom:12}}>Com PIN, a app abre num ecrã de 4 algarismos e bloqueia sozinha quando fica parada. Protege os dados de quem pegar no telemóvel ou no computador. Os dados continuam só neste aparelho.</p>
+      <p style={{fontSize:14,color:'#475569',marginBottom:12}}>Com PIN, a app abre num ecrã de 4 algarismos e bloqueia sozinha quando fica parada. Protege os dados de quem pegar no telemóvel ou no computador. {server?'Cada aparelho tem o seu PIN (não vai para a conta). Recomendado em telemóveis e computadores partilhados.':'Os dados continuam só neste aparelho.'}</p>
       {msg&&<div className={`alert alert-${msg.t==='g'?'success':'warning'}`}>{msg.m}</div>}
       <p style={{fontSize:14,marginBottom:12}}>Estado: <strong>{has?'PIN ativo':'Sem PIN'}</strong></p>
       {has&&<div className="form-group" style={{maxWidth:280}}><label>Bloquear automaticamente após</label>
@@ -4137,6 +4634,10 @@ const ICONS={
   trending:'<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
   camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
   tick:'<path d="M20 6 9 17l-5-5"/>',
+  cloudCheck:'<path d="m17 15-5.5 5.5L9 18"/><path d="M5 17.743A7 7 0 1 1 15.71 10h1.79a4.5 4.5 0 0 1 1.5 8.742"/>',
+  cloudOff:'<path d="m2 2 20 20"/><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"/><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"/>',
+  refresh:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+  eyeOff:'<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
 };
 const Icon=({name,size=18,stroke=1.8,style})=><svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{flexShrink:0,...style}} dangerouslySetInnerHTML={{__html:ICONS[name]||''}}/>;
 
@@ -7103,8 +7604,77 @@ function ForumPage(){
   );
 }
 
+// Conta (só com servidor): palavra-passe, sessões e apagar a conta
+function AccountSettings(){
+  const server=useServer();const store=useStore();const s=store.sync;const u=server.user||{};
+  const vazio={atual:'',nova:'',nova2:'',senha:'',palavra:''};
+  const [mode,setMode]=useState(null);           // senha · apagar
+  const [f,setF]=useState(vazio);
+  const [msg,setMsg]=useState(null);
+  const [busy,setBusy]=useState(false);
+  const set=k=>v=>setF(x=>({...x,[k]:v}));
+  const fechar=()=>{setMode(null);setF(vazio);};
+  const run=async fn=>{setMsg(null);setBusy(true);try{await fn();}catch(e){if(e.codigo==='sessao')server.sessaoPerdida();setMsg({t:'w',m:e.message});}finally{setBusy(false);}};
+  const mudarSenha=()=>run(async()=>{
+    if(f.nova.length<8) throw new Error('A nova palavra-passe tem de ter pelo menos 8 caracteres.');
+    if(f.nova!==f.nova2) throw new Error('As duas palavras-passe novas não coincidem.');
+    await apiCall('conta.php',{acao:'alterar_senha',atual:f.atual,nova:f.nova});
+    fechar();setMsg({t:'g',m:'Palavra-passe alterada. As sessões abertas noutros aparelhos terminaram.'});toast('Palavra-passe alterada');
+  });
+  const apagar=()=>run(async()=>{
+    if(f.palavra.trim().toUpperCase()!=='APAGAR') throw new Error('Escreva APAGAR para confirmar.');
+    await store.apagarConta(f.senha);
+  });
+  const estado={ok:'Tudo guardado na conta',a_sincronizar:'A sincronizar…',offline:'Sem ligação — guardado neste aparelho',erro:'Erro: '+(s.erro||''),sessao:'Sessão terminada'}[s.estado]||'—';
+  const hora=s.ultima?new Date(s.ultima).toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+  return(<>
+    {msg&&<div className={`alert alert-${msg.t==='g'?'success':'warning'}`}>{msg.m}</div>}
+    <div className="card">
+      <div className="card-title" style={{marginBottom:10,display:'flex',gap:8,alignItems:'center'}}><span className="loc-ico"><Icon name="user" size={15}/></span>A sua conta</div>
+      <InfoRows rows={[['Nome',u.nome],['Email de entrada',u.email],['Sincronização',estado],['Última sincronização',hora],['Por enviar deste aparelho',s.pendentes?pl(s.pendentes,'alteração','alterações'):'Nada']]}/>
+      <p style={{fontSize:13,color:'#64748b',margin:'12px 0 14px',lineHeight:1.55}}>Os dados ficam cifrados na base de dados do servidor e aparecem em todos os aparelhos onde entrar com esta conta. Cada aparelho guarda uma cópia para abrir sem internet; ao terminar a sessão, a cópia desse aparelho é apagada.</p>
+      <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
+        <button className="btn btn-primary" disabled={s.estado==='sessao'} onClick={()=>store.syncAgora().then(ok=>toast(ok?'Tudo sincronizado':'Não foi possível sincronizar agora',ok?'ok':'err'))}><Icon name="refresh" size={16}/> Sincronizar agora</button>
+        <button className="btn btn-secondary" onClick={()=>store.terminarSessao()}><Icon name="logout" size={16}/> Terminar sessão</button>
+      </div>
+    </div>
+    <div className="card">
+      <div className="card-title" style={{marginBottom:10,display:'flex',gap:8,alignItems:'center'}}><span className="loc-ico"><Icon name="lock" size={15}/></span>Palavra-passe</div>
+      {mode!=='senha'?<button className="btn btn-secondary" onClick={()=>{setMsg(null);setMode('senha');}}>Alterar palavra-passe</button>:(
+        <div>
+          <PasswordField label="Palavra-passe atual" value={f.atual} onChange={set('atual')} autoComplete="current-password"/>
+          <div className="grid-2">
+            <PasswordField label="Nova palavra-passe" value={f.nova} onChange={set('nova')} autoComplete="new-password" hint="Pelo menos 8 caracteres."/>
+            <PasswordField label="Repetir a nova" value={f.nova2} onChange={set('nova2')} autoComplete="new-password"/>
+          </div>
+          <div style={{display:'flex',gap:10}}><button className="btn btn-secondary" onClick={fechar}>Cancelar</button><button className="btn btn-primary" disabled={busy} onClick={mudarSenha}>Guardar palavra-passe</button></div>
+        </div>
+      )}
+    </div>
+    <div className="card">
+      <div className="card-title" style={{marginBottom:8,display:'flex',gap:8,alignItems:'center'}}><span className="loc-ico"><Icon name="shield" size={15}/></span>Sessões noutros aparelhos</div>
+      <p style={{fontSize:13,color:'#64748b',marginBottom:12,lineHeight:1.55}}>Perdeu o telemóvel ou entrou num computador que não é seu? Termine a sessão em todos os aparelhos, incluindo este. Nos outros, a cópia dos dados é apagada assim que se ligarem à internet.</p>
+      <button className="btn btn-secondary" onClick={()=>{if(confirm('Terminar a sessão em todos os aparelhos, incluindo este?'))store.terminarSessao({todos:true});}}>Terminar sessão em todos os aparelhos</button>
+    </div>
+    <div className="card" style={{border:'1px solid #fecaca',background:'#fef2f2'}}>
+      <div style={{fontWeight:700,color:'#991b1b',marginBottom:8}}><Icon name="alert" size={16} style={{verticalAlign:"-3px"}}/> Apagar a conta</div>
+      <p style={{fontSize:13,color:'#7f1d1d',marginBottom:12,lineHeight:1.55}}>Apaga a conta e todos os dados dela (clientes, sessões, avaliações…) do servidor, de forma definitiva. Se quiser guardar uma cópia, exporte antes um backup em "Dados &amp; Backup".</p>
+      {mode!=='apagar'?<button className="btn btn-danger btn-sm" onClick={()=>{setMsg(null);setMode('apagar');}}>Apagar a conta…</button>:(
+        <div>
+          <div className="grid-2">
+            <PasswordField label="Palavra-passe" value={f.senha} onChange={set('senha')} autoComplete="current-password"/>
+            <AuthField label="Escreva APAGAR para confirmar" value={f.palavra} onChange={set('palavra')} autoCapitalize="characters" autoComplete="off"/>
+          </div>
+          <div style={{display:'flex',gap:10}}><button className="btn btn-secondary" onClick={fechar}>Cancelar</button><button className="btn btn-danger" disabled={busy||!f.senha||f.palavra.trim().toUpperCase()!=='APAGAR'} onClick={apagar}>Apagar definitivamente</button></div>
+        </div>
+      )}
+    </div>
+  </>);
+}
+
 function SettingsPage(){
   const store=useStore();
+  const server=useServer();
   const {profile,setProfile,prefs,setPrefs,patients,sessions,assessments,events,posts}=store;
   const [tab,setTab]=useState('profile');
   const [msg,setMsg]=useState(null);
@@ -7115,7 +7685,7 @@ function SettingsPage(){
   useEffect(()=>{setPdraft({...DEFAULT_PREFS,...prefs});},[prefs]);
   const flash=(type,text)=>{setMsg({type,text});setTimeout(()=>setMsg(null),3500);};
   const saveProfile=()=>{if(!draft.name.trim()){flash('warning','O nome profissional é obrigatório.');return;}setProfile({...draft,name:draft.name.trim()});flash('success','✓ Perfil guardado!');};
-  const savePrefs=()=>{const clean={duration:pdraft.duration,scale:pdraft.scale,declineAlerts:!!pdraft.declineAlerts,consentAlerts:!!pdraft.consentAlerts,reassessDays:Math.max(0,+pdraft.reassessDays||0),inactiveDays:Math.max(0,+pdraft.inactiveDays||0)};setPrefs(clean);flash('success','✓ Definições guardadas!');};
+  const savePrefs=()=>{const clean={duration:pdraft.duration,scale:pdraft.scale,declineAlerts:!!pdraft.declineAlerts,consentAlerts:!!pdraft.consentAlerts,reassessDays:Math.max(0,+pdraft.reassessDays||0),inactiveDays:Math.max(0,+pdraft.inactiveDays||0)};setPrefs(p=>({...p,...clean}));flash('success','✓ Definições guardadas!');};
   const P=(k,label,type='text')=><div className="form-group"><label>{label}</label><input type={type} value={draft[k]||''} onChange={e=>setDraft(d=>({...d,[k]:e.target.value}))}/></div>;
   const Toggle=(k,label)=>(
     <div key={k} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'12px 0',borderBottom:'1px solid #f1f5f9'}}>
@@ -7132,7 +7702,7 @@ function SettingsPage(){
       try{
         const json=JSON.parse(r.result);
         const n=(json.data&&json.data.patients||[]).length;
-        if(!confirm(`Importar este backup (${n} clientes)? Os dados atuais neste browser serão substituídos.`)) return;
+        if(!confirm(server?`Importar este backup (${n} clientes)? Os dados atuais da sua conta são substituídos, em todos os aparelhos.`:`Importar este backup (${n} clientes)? Os dados atuais neste browser serão substituídos.`)) return;
         store.importData(json);flash('success','✓ Backup importado com sucesso.');
       }catch(err){flash('warning','Não foi possível importar: '+err.message);}
     };
@@ -7143,11 +7713,12 @@ function SettingsPage(){
       <h2 style={{fontSize:22,fontWeight:800,color:'#0f172a',marginBottom:4}}>Definições</h2>
       <p style={{color:'#64748b',fontSize:14,marginBottom:20}}>Gerir perfil, preferências clínicas, alertas e dados</p>
       <div className="tab-bar">
-        {[['profile','Perfil'],['clinical','Clínico e alertas'],['data','Dados & Backup'],['security','Segurança']].map(([id,l])=>(
+        {[['profile','Perfil'],...(server?[['account','Conta']]:[]),['clinical','Clínico e alertas'],['data','Dados & Backup'],['security','Segurança']].map(([id,l])=>(
           <div key={id} className={`tab${tab===id?' active':''}`} onClick={()=>setTab(id)}>{l}</div>
         ))}
       </div>
       {msg&&<div className={`alert alert-${msg.type}`}>{msg.text}</div>}
+      {tab==='account'&&server&&<AccountSettings/>}
       {tab==='profile'&&(
         <div className="card">
           <div style={{display:'flex',gap:16,alignItems:'center',marginBottom:20,padding:'0 0 16px',borderBottom:'1px solid #f1f5f9'}}>
@@ -7188,8 +7759,8 @@ function SettingsPage(){
       {tab==='data'&&(
         <div>
           <div className="card">
-            <div className="card-title" style={{marginBottom:8}}>Dados guardados neste browser</div>
-            <p style={{fontSize:13,color:'#64748b',marginBottom:14}}>Tudo o que regista fica guardado automaticamente neste browser, neste computador. Não é enviado para nenhum servidor.</p>
+            <div className="card-title" style={{marginBottom:8}}>{server?'Dados da sua conta':'Dados guardados neste browser'}</div>
+            <p style={{fontSize:13,color:'#64748b',marginBottom:14}}>{server?'Tudo o que regista fica guardado neste aparelho e na sua conta no servidor (cifrado), e aparece nos outros aparelhos onde entrar.':'Tudo o que regista fica guardado automaticamente neste browser, neste computador. Não é enviado para nenhum servidor.'}</p>
             <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(110px,1fr))',gap:10,marginBottom:6}}>
               {[['Clientes',patients.length],['Sessões',sessions.length],['Avaliações',assessments.length],['Eventos',events.length],['Grupos',(store.groups||[]).length]].map(([l,v])=>(
                 <div key={l} style={{textAlign:'center',padding:12,background:'#f8fafc',borderRadius:8,border:'1px solid #e2e8f0'}}><div style={{fontSize:24,fontWeight:800}}>{v}</div><div style={{fontSize:12,color:'#64748b'}}>{l}</div></div>
@@ -7198,19 +7769,19 @@ function SettingsPage(){
           </div>
           <div className="card">
             <div className="card-title" style={{marginBottom:8}}>Backup</div>
-            <p style={{fontSize:13,color:'#64748b',marginBottom:14}}>Limpar o histórico do browser apaga estes dados. Descarregue um backup regularmente e guarde-o em local seguro (ex.: OneDrive). Também pode usá-lo para passar os dados para outro computador.</p>
+            <p style={{fontSize:13,color:'#64748b',marginBottom:14}}>{server?'Os dados estão na sua conta, mas uma cópia extra nunca é demais: descarregue um backup de vez em quando e guarde-o em local seguro. "Importar" traz para a conta um backup feito noutro computador (substitui os dados atuais).':'Limpar o histórico do browser apaga estes dados. Descarregue um backup regularmente e guarde-o em local seguro (ex.: OneDrive). Também pode usá-lo para passar os dados para outro computador.'}</p>
             <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
               <button className="btn btn-primary" onClick={doExport}><Icon name="download" size={16}/> Exportar backup (JSON)</button>
               <button className="btn btn-secondary" onClick={()=>fileRef.current&&fileRef.current.click()}><Icon name="upload" size={16}/> Importar backup</button>
               <input ref={fileRef} type="file" accept="application/json,.json" style={{display:'none'}} onChange={doImport}/>
             </div>
           </div>
-          <div className="alert alert-warning"><strong>RGPD:</strong> estes dados são de saúde (categoria especial). Use este computador apenas com conta protegida por password e guarde os ficheiros de backup de forma cifrada. Não partilhe backups por email.</div>
+          <div className="alert alert-warning"><strong>RGPD:</strong> estes dados são de saúde (categoria especial). {server?'Use uma palavra-passe forte e só sua, defina um PIN nos aparelhos que usa e guarde os ficheiros de backup de forma cifrada. Não partilhe backups por email.':'Use este computador apenas com conta protegida por password e guarde os ficheiros de backup de forma cifrada. Não partilhe backups por email.'}</div>
           <div className="card" style={{border:'1px solid #fecaca',background:'#fef2f2'}}>
             <div style={{fontWeight:700,color:'#991b1b',marginBottom:10}}><Icon name="alert" size={16} style={{verticalAlign:"-3px"}}/> Zona de perigo</div>
             <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
-              <button className="btn btn-secondary btn-sm" onClick={()=>{if(confirm('Repor os dados de demonstração? Os dados atuais serão substituídos.')){store.resetDemo();flash('success','✓ Dados de demonstração repostos.');}}}>Repor dados de demonstração</button>
-              <button className="btn btn-danger btn-sm" onClick={()=>{if(confirm('Apagar TODOS os clientes, sessões, avaliações e eventos? Recomenda-se exportar um backup antes.')&&confirm('Tem a certeza? Esta ação não pode ser desfeita.')){store.clearAll();flash('success','✓ Dados apagados. Pode começar com dados reais.');}}}>Apagar todos os dados</button>
+              {!server&&<button className="btn btn-secondary btn-sm" onClick={()=>{if(confirm('Repor os dados de demonstração? Os dados atuais serão substituídos.')){store.resetDemo();flash('success','✓ Dados de demonstração repostos.');}}}>Repor dados de demonstração</button>}
+              <button className="btn btn-danger btn-sm" onClick={()=>{if(confirm(server?'Apagar TODOS os clientes, sessões, avaliações e eventos da sua conta, em todos os aparelhos? Recomenda-se exportar um backup antes.':'Apagar TODOS os clientes, sessões, avaliações e eventos? Recomenda-se exportar um backup antes.')&&confirm('Tem a certeza? Esta ação não pode ser desfeita.')){store.clearAll();flash('success',server?'✓ Dados apagados da conta.':'✓ Dados apagados. Pode começar com dados reais.');}}}>Apagar todos os dados</button>
             </div>
           </div>
         </div>
@@ -7219,15 +7790,36 @@ function SettingsPage(){
       {tab==='security'&&(
         <div className="card">
           <div className="card-title" style={{marginBottom:16}}>Segurança</div>
-          <div className="alert alert-info">Esta versão funciona sem servidor, por isso ainda não há contas na nuvem. Os dados ficam só neste aparelho; o PIN impede que outra pessoa abra a app.</div>
+          {server?<div className="alert alert-info">Os dados ficam na sua conta, cifrados na base de dados (AES-256), e só abrem depois de entrar com email e palavra-passe. Neste aparelho fica uma cópia para trabalhar sem internet: o PIN impede que outra pessoa a abra, e terminar a sessão apaga-a.</div>
+            :<div className="alert alert-info">Esta versão funciona sem servidor, por isso ainda não há contas na nuvem. Os dados ficam só neste aparelho; o PIN impede que outra pessoa abra a app.</div>}
         </div>
       )}
     </div>
   );
 }
 
+// Estado da sincronização (barra de topo, só com servidor). Clicar sincroniza já.
+function SyncBadge(){
+  const store=useStore();const server=useServer();
+  if(!server) return null;
+  const s=store.sync;
+  const hora=s.ultima?new Date(s.ultima).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}):'';
+  const pend=s.pendentes>0?` (${pl(s.pendentes,'alteração por enviar','alterações por enviar')})`:'';
+  const c=s.estado==='sessao'?{ico:'lock',cls:'err',txt:'Entrar de novo',tit:'A sessão terminou. Entre de novo para sincronizar.'}
+    :s.estado==='erro'?{ico:'alert',cls:'err',txt:'Erro',tit:`Erro ao sincronizar: ${s.erro}${pend}`}
+    :s.estado==='offline'?{ico:'cloudOff',cls:'warn',txt:s.pendentes?`${s.pendentes} por enviar`:'Sem ligação',tit:`Sem ligação ao servidor. O que registar fica guardado neste aparelho e é enviado quando a ligação voltar${pend}.`}
+    :s.estado==='a_sincronizar'||s.pendentes>0?{ico:'refresh',cls:'busy',txt:'A guardar',tit:`A sincronizar${pend}`}
+    :{ico:'cloudCheck',cls:'ok',txt:'Guardado',tit:hora?`Tudo guardado na sua conta (${hora})`:'Tudo guardado na sua conta'};
+  const click=()=>{
+    if(s.estado==='sessao'){server.sessaoPerdida();return;}
+    store.syncAgora().then(ok=>toast(ok?'Tudo guardado na sua conta':'Sem ligação: os dados ficam guardados neste aparelho',ok?'ok':'info'));
+  };
+  return <button type="button" className={`btn btn-secondary btn-sm icon-btn sync-badge ${c.cls}`} title={c.tit} aria-label={c.tit} onClick={click}><Icon name={c.ico} size={17}/><span className="sync-label">{c.txt}</span></button>;
+}
+
 function DashboardLayout({children,page,setPage,onLogout,title,onSearch}){
   const store=useStore();
+  const server=useServer();
   const {profile,prefs}=store;
   const unread=unreadNotices(store);
   const [menuOpen,setMenuOpen]=useState(false);
@@ -7250,13 +7842,14 @@ function DashboardLayout({children,page,setPage,onLogout,title,onSearch}){
           <button className="menu-toggle" aria-label="Abrir menu" aria-expanded={menuOpen} onClick={()=>setMenuOpen(o=>!o)}><Icon name="menu" size={20}/></button>
           <div className="topbar-title">{title}</div>
           <div className="topbar-actions">
+            <SyncBadge/>
             {prefs.pin&&<button className="btn btn-secondary btn-sm icon-btn" title="Bloquear" aria-label="Bloquear a app" onClick={()=>window.dispatchEvent(new Event('aim-lock'))}><Icon name="lock" size={17}/></button>}
             <button className="btn btn-secondary btn-sm bell-btn icon-btn" title="Avisos" aria-label={`Avisos: ${unread} por ver`} onClick={()=>setPage('notices')}><Icon name="notices" size={17}/>{unread>0&&<span className="bell-count">{unread}</span>}</button>
             <button className="btn btn-secondary btn-sm search-btn" onClick={onSearch} aria-label="Pesquisa rápida"><Icon name="search" size={16}/><span className="search-label">Pesquisar</span><kbd>{isMac()?'⌘':'Ctrl'} K</kbd></button>
             <div className="acct" ref={acctRef}>
               <button type="button" className="avatar acct-btn" aria-haspopup="menu" aria-expanded={acct} aria-label="Menu da conta" onClick={()=>setAcct(a=>!a)}>{ini}</button>
               {acct&&<div className="acct-menu" role="menu">
-                <div className="acct-head"><span className="avatar" style={{width:40,height:40,background:'linear-gradient(135deg,#4361EE,#6D4CE0)'}}>{ini}</span><div style={{minWidth:0}}><div className="acct-name">{profile.name}</div><div className="acct-role">{[profile.role,profile.license].filter(Boolean).join(' · ')}</div></div></div>
+                <div className="acct-head"><span className="avatar" style={{width:40,height:40,background:'linear-gradient(135deg,#4361EE,#6D4CE0)'}}>{ini}</span><div style={{minWidth:0}}><div className="acct-name">{profile.name}</div><div className="acct-role">{[profile.role,profile.license].filter(Boolean).join(' · ')}</div>{server&&server.user&&<div className="acct-role">{server.user.email}</div>}</div></div>
                 <button role="menuitem" onClick={()=>{setAcct(false);setPage('settings');}}><Icon name="settings" size={16}/> Definições e perfil</button>
                 <button role="menuitem" onClick={()=>{setAcct(false);onSearch&&onSearch();}}><Icon name="search" size={16}/> Pesquisa rápida <kbd>{isMac()?'⌘':'Ctrl'} K</kbd></button>
                 {prefs.pin&&<button role="menuitem" onClick={()=>{setAcct(false);window.dispatchEvent(new Event('aim-lock'));}}><Icon name="lock" size={16}/> Bloquear agora</button>}
@@ -7280,9 +7873,12 @@ function DashboardLayout({children,page,setPage,onLogout,title,onSearch}){
 }
 
 function AppInner(){
-  const {patients,prefs}=useStore();
-  const [screen,setScreen]=useState(()=>(location.hash==='#teste'?'test':prefs.pin?'dashboard':'landing'));
-  const [locked,setLocked]=useState(()=>!!prefs.pin);
+  const store=useStore();
+  const {patients,prefs}=store;
+  const server=useServer();
+  // Com servidor só se chega aqui depois de entrar na conta: abre logo o painel
+  const [screen,setScreen]=useState(()=>(location.hash==='#teste'?'test':server||prefs.pin?'dashboard':'landing'));
+  const [locked,setLocked]=useState(()=>!!prefs.pin&&!(server&&server.recemEntrado));
   const [cmdk,setCmdk]=useState(false);
   useEffect(()=>{
     const k=e=>{const t=e.target;const typing=t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable);
@@ -7307,12 +7903,14 @@ function AppInner(){
   const openPatient=(id,tab)=>{setSelectedPatientId(id);setProfileTab(t=>({tab:typeof tab==='string'?tab:'overview',n:t.n+1}));setPage('patient-profile');};
   useEffect(()=>{window.scrollTo(0,0);},[page]);
   const titles={dashboard:'Dashboard',modules:'Módulos','module-detail':selectedModule?.name||'Módulo',patients:'Clientes','patient-profile':selectedPatient?.name||'Cliente','new-patient':'Novo Cliente',calendar:'Calendário',forum:'Fórum Clínico',settings:'Definições',library:'Biblioteca',groups:'Grupos',today:'Hoje',notices:'Avisos',pis:'Planos Individuais',scales:'Escalas'};
-  if(screen==='landing') return <LandingPage onEnter={()=>setScreen('auth')} onTest={()=>{setScreen('test');window.scrollTo(0,0);}}/>;
-  if(screen==='test') return <MovementTest onExit={()=>{if(location.hash==='#teste')history.replaceState(null,'',location.pathname);setScreen('landing');}} onEnter={()=>setScreen('auth')}/>;
+  const enter=()=>setScreen(server?'dashboard':'auth');
+  if(screen==='landing') return <LandingPage onEnter={enter} onTest={()=>{setScreen('test');window.scrollTo(0,0);}}/>;
+  if(screen==='test') return <MovementTest onExit={()=>{if(location.hash==='#teste')history.replaceState(null,'',location.pathname);setScreen(server?'dashboard':'landing');}} onEnter={enter}/>;
   if(screen==='auth') return <AuthPage onLogin={()=>setScreen('dashboard')}/>;
+  if(server&&store.sync.inicial) return <FirstSyncScreen/>;
   if(locked&&prefs.pin) return <LockScreen onUnlock={()=>{last.current=Date.now();setLocked(false);}}/>;
   return(
-    <DashboardLayout page={page} setPage={setPage} onLogout={()=>setScreen('landing')} title={titles[page]||'Age in Move'} onSearch={()=>setCmdk(true)}>
+    <DashboardLayout page={page} setPage={setPage} onLogout={server?()=>store.terminarSessao():()=>setScreen('landing')} title={titles[page]||'Age in Move'} onSearch={()=>setCmdk(true)}>
       {cmdk&&<CommandPalette onClose={()=>setCmdk(false)} setPage={setPage} openPatient={openPatient} openModule={m=>{setSelectedModule(m);setPage('module-detail');}}/>}
       {page==='dashboard'&&<DashboardHome setPage={setPage} openPatient={openPatient}/>}
       {page==='modules'&&<ModulesPage setPage={setPage} setSelectedModule={setSelectedModule}/>}
@@ -7333,10 +7931,167 @@ function AppInner(){
   );
 }
 
+function BootScreen({hint,children}){
+  return(
+    <div className="boot">
+      <img className="boot-logo" src="icons/icon-192.png" alt="" width="84" height="84"/>
+      <div className="boot-name">Age in Move</div>
+      <div className="boot-slogan">idade em movimento</div>
+      {children||<><div className="boot-bar"><span></span></div><div className="boot-hint" role="status">{hint||'A preparar a sua plataforma…'}</div></>}
+    </div>
+  );
+}
+// Servidor instalado mas ainda sem base de dados ligada
+function SetupNeeded(){
+  return(
+    <div className="boot-card">
+      <h2>Falta ligar a base de dados</h2>
+      <p>A plataforma já está no alojamento, mas o servidor ainda não foi configurado.</p>
+      <p>Se é o responsável pela instalação, abra o instalador e siga o guia <strong>HOSTINGER.md</strong>.</p>
+      <a className="btn btn-primary" href="api/instalar.php">Abrir o instalador</a>
+    </div>
+  );
+}
+// Primeira vez neste aparelho: descarrega os dados da conta antes de mostrar a app
+function FirstSyncScreen(){
+  const store=useStore();const s=store.sync;
+  if(s.estado!=='offline'&&s.estado!=='erro') return <BootScreen hint={s.recebidos?`A descarregar os seus dados… ${pl(s.recebidos,'registo','registos')}`:'A descarregar os seus dados…'}/>;
+  return(
+    <BootScreen>
+      <div className="boot-card">
+        <h2>{s.estado==='offline'?'Sem ligação':'Não foi possível descarregar'}</h2>
+        <p>Na primeira vez em cada aparelho é preciso internet para descarregar os dados da sua conta.</p>
+        {s.erro&&<p className="boot-note">{s.erro}</p>}
+        <button className="btn btn-primary" onClick={()=>store.syncAgora()}>Tentar de novo</button>
+        <button className="btn btn-secondary" onClick={()=>store.terminarSessao()}>Sair</button>
+      </div>
+    </BootScreen>
+  );
+}
+// Havia dados neste browser de antes de haver conta (modo só no aparelho): perguntar o que fazer
+function LegacyChoice({user,resumo,onChoose,onSair}){
+  const [n,setN]=useState(null);      // registos que a conta já tem (null: a verificar · -1: não foi possível)
+  const ver=()=>{setN(null);apiCall('estado.php',null,{get:true}).then(j=>setN(Math.max(0,+j.registos||0))).catch(()=>setN(-1));};
+  useEffect(ver,[]);
+  const partes=[[resumo.patients,'cliente','clientes'],[resumo.sessions,'sessão','sessões'],[resumo.assessments,'avaliação','avaliações'],[resumo.events,'evento','eventos'],[resumo.groups,'grupo','grupos']].filter(x=>x[0]>0).map(x=>pl(x[0],x[1],x[2]));
+  const baixar=()=>{downloadJSON({app:'age-in-move',version:1,exportedAt:new Date().toISOString(),data:legacyData()},`age-in-move-dados-deste-browser-${todayISO()}.json`);toast('Cópia descarregada');};
+  return(
+    <BootScreen>
+      <div className="boot-card">
+        <h2>Dados neste browser</h2>
+        <p>Este browser tem dados de antes de haver conta: <strong>{partes.join(', ')||'alguns registos'}</strong>{resumo.demo?' — parecem ser os dados de demonstração':''}.</p>
+        {n===null&&<p><span className="spinner dark"/> A verificar a sua conta…</p>}
+        {n===-1&&<><div className="alert alert-warning">Não foi possível verificar a conta.</div><button className="btn btn-secondary" onClick={ver}>Tentar de novo</button></>}
+        {n===0&&<>
+          <p>A sua conta (<strong>{user.email}</strong>) ainda não tem dados. O que quer fazer?</p>
+          {resumo.demo?<>
+            <button className="btn btn-primary" onClick={()=>onChoose('descartar')}>Começar com a conta vazia</button>
+            <button className="btn btn-secondary" onClick={()=>onChoose('enviar')}>Enviar estes dados para a conta</button>
+          </>:<>
+            <button className="btn btn-primary" onClick={()=>onChoose('enviar')}>Enviar estes dados para a minha conta</button>
+            <button className="btn btn-secondary" onClick={()=>onChoose('descartar')}>Começar com a conta vazia</button>
+          </>}
+          <p className="boot-note">Começar com a conta vazia apaga os dados deste browser. Pode descarregar uma cópia antes.</p>
+        </>}
+        {n>0&&<>
+          <p>A sua conta já tem dados ({pl(n,'registo','registos')}). Para não os misturar, a app passa a usar os da conta e apaga os deste browser. Se quiser guardá-los, descarregue primeiro uma cópia.</p>
+          <button className="btn btn-primary" onClick={()=>onChoose('descartar')}>Usar os dados da conta</button>
+        </>}
+        <button className="btn btn-secondary" onClick={baixar}><Icon name="download" size={16}/> Descarregar uma cópia (JSON)</button>
+        <div style={{textAlign:'center',marginTop:12}}><button type="button" className="link-btn muted" onClick={onSair}>Sair</button></div>
+      </div>
+    </BootScreen>
+  );
+}
+// Páginas públicas com servidor e sem sessão: página inicial, teste e entrada
+function PublicArea({inicio}){
+  const server=useServer();
+  // Depois de a sessão terminar sozinha, abre logo a entrada (com o aviso)
+  const [screen,setScreen]=useState(()=>inicio||(location.hash==='#teste'?'test':(()=>{try{return sessionStorage.getItem('aim_aviso')?'auth':'landing';}catch(e){return 'landing';}})()));
+  useEffect(()=>{if(inicio)setScreen(inicio);},[inicio]);
+  if(screen==='test') return <MovementTest onExit={()=>{if(location.hash==='#teste')history.replaceState(null,'',location.pathname);setScreen('landing');}} onEnter={()=>setScreen('auth')}/>;
+  if(screen==='auth') return <AuthPage onLogin={u=>server.entrar(u)} onBack={()=>setScreen('landing')}/>;
+  return <LandingPage onEnter={()=>setScreen('auth')} onTest={()=>{setScreen('test');window.scrollTo(0,0);}}/>;
+}
+
 function App(){
   const fam=(location.hash||'').match(/^#familia=([A-Za-z0-9_-]+)$/);
   if(fam) return <FamilyView payload={fam[1]}/>;
-  return <StoreProvider><AppInner/><ToastHost/></StoreProvider>;
+  return <AppGate/>;
+}
+// Arranque: sem servidor funciona como sempre (dados só no browser); com servidor pede a conta
+function AppGate(){
+  const [srv,setSrv]=useState(undefined);        // undefined: a verificar · null: sem servidor · objeto: com servidor
+  const [conta,setConta]=useState(null);         // conta pronta neste aparelho: {user, cache, meta, idb}
+  const [escolha,setEscolha]=useState(null);     // dados de antes da conta neste browser
+  const [perdida,setPerdida]=useState(false);    // a sessão terminou com alterações por enviar
+  const [retoma,setRetoma]=useState(0);
+  const [pendLocais,setPendLocais]=useState(null);
+  const [recem,setRecem]=useState(false);        // entrou agora com a palavra-passe (não pede o PIN logo a seguir)
+  const [inicio,setInicio]=useState(null);
+  const [repor,setRepor]=useState(()=>{const m=(location.hash||'').match(/^#repor=([a-f0-9]{64})$/);return m?m[1]:null;});
+  // Usa a cópia do aparelho se for da mesma conta; se for de outra, apaga-a primeiro
+  const prepararConta=async(u,dev)=>{
+    if(!u) return;
+    if(!dev) dev=await loadDevice();
+    const meta=dev.x.meta;
+    if(meta&&meta.uid===u.id){
+      const cache={};STORE_KEYS.forEach(k=>{if(dev.x['c:'+k]!==undefined)cache[k]=dev.x['c:'+k];});
+      setPendLocais(null);setConta({user:u,cache,meta:{...meta,h:meta.h||{},cursor:+meta.cursor||0,user:u},idb:dev.ok});return;
+    }
+    if(meta){
+      if(meta.pendentes>0&&!confirm(`Este aparelho tem alterações por enviar da conta ${(meta.user&&meta.user.email)||'anterior'}. Se entrar com outra conta, perdem-se.\n\nContinuar?`)){
+        try{await apiCall('conta.php',{acao:'sair'});}catch(e){}
+        return;
+      }
+      await wipeLocalData();
+    }else{
+      const r=legacySummary();
+      if(r.total>0){setEscolha({user:u,resumo:r,idb:dev.ok});return;}
+    }
+    setPendLocais(null);setConta({user:u,cache:{},meta:novaMeta(u),idb:dev.ok});
+  };
+  useEffect(()=>{
+    (async()=>{
+      const r=await detectServer();
+      if(!r){SERVER_MODE=false;setSrv(null);return;}
+      SERVER_MODE=true;
+      const dev=await loadDevice();
+      const meta=dev.x.meta;
+      let u=r.utilizador;
+      if(!u&&!r.online&&meta&&meta.user) u=meta.user;        // sem ligação: continua com a última conta deste aparelho
+      if(!u&&r.online&&meta){
+        // Sessão terminada: se não há nada por enviar, não deixa dados de saúde no aparelho
+        if(!(meta.pendentes>0)&&!meta.legado){await wipeLocalData();dev.x={};}
+        else setPendLocais({n:meta.pendentes||0,email:meta.user&&meta.user.email});
+      }
+      if(u&&!repor) await prepararConta(u,dev);
+      setSrv(r);
+    })();
+  },[]);
+  // Link de reposição aberto com a app já aberta neste separador (só muda o # do endereço)
+  useEffect(()=>{
+    const f=()=>{const m=(location.hash||'').match(/^#repor=([a-f0-9]{64})$/);if(m)setRepor(m[1]);};
+    window.addEventListener('hashchange',f);return()=>window.removeEventListener('hashchange',f);
+  },[]);
+  if(srv===undefined) return <BootScreen/>;
+  if(srv===null) return <StoreProvider srv={null}><AppInner/><ToastHost/></StoreProvider>;
+  if(!srv.configurado) return <BootScreen><SetupNeeded/></BootScreen>;
+  const server={online:srv.online,registo:srv.registo,versao:srv.versao,user:conta?conta.user:null,pendentesLocais:pendLocais,recemEntrado:recem,
+    entrar:u=>{setRecem(true);return prepararConta(u);},sessaoPerdida:()=>setPerdida(true)};
+  let body;
+  if(repor) body=<ResetPasswordPage token={repor} onDone={async u=>{setRepor(null);setRecem(true);await prepararConta(u);}} onCancel={()=>{try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}setRepor(null);setInicio('auth');}}/>;
+  else if(escolha) body=<LegacyChoice {...escolha} onChoose={modo=>{
+      const {user,idb}=escolha;setEscolha(null);
+      if(modo==='enviar') setConta({user,cache:legacyData(),meta:{...novaMeta(user),inicial:false,legado:true},idb});
+      else{clearLegacy();setConta({user,cache:{},meta:novaMeta(user),idb});}
+    }} onSair={async()=>{try{await apiCall('conta.php',{acao:'sair'});}catch(e){}setEscolha(null);}}/>;
+  else if(conta) body=(
+    <StoreProvider key={conta.user.id} srv={{...conta,retoma,onSessionLost:()=>setPerdida(true)}}>
+      {perdida?<SessionLostScreen onOk={()=>{setRecem(true);setPerdida(false);setRetoma(n=>n+1);}}/>:<AppInner/>}
+    </StoreProvider>);
+  else body=<PublicArea inicio={inicio}/>;
+  return <ServerContext.Provider value={server}>{body}<ToastHost/></ServerContext.Provider>;
 }
 
 // Instalação como app (ecrã principal) e funcionamento offline — só quando servida por http(s)

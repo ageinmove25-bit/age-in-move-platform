@@ -13,3 +13,7 @@ backups/auto-*
 patients-real.json
 clinical-data/
 exports/real/
+
+# Configuração do servidor (credenciais da base de dados e chave de cifra) — NUNCA commitar
+api/config.php
+aim-config.php
