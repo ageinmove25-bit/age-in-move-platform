@@ -12,6 +12,7 @@ Plataforma clínica integrada de **exercício físico** e **estimulação cognit
 - ☀️ **Hoje / registo diário** — clientes por local em fotografia, registo rápido com participação e observações
 - 🔔 **Avisos** — ocorrências, alertas e comunicações com "tomar conhecimento"
 - 🔒 **PIN de entrada** com bloqueio automático
+- 🔎 **Pesquisa rápida** (Ctrl/⌘ K) — clientes, exercícios, páginas e ações; no iPhone, barra de navegação em baixo
 - 🗂 **Plano Individual** — áreas de intervenção, objetivos, revisão e PDF
 - ❤️ **Ficha do cliente** — sinais vitais, medicação, alergias, zonas de dor, ausências e contactos com a família
 - 🩺 **Escalas validadas** — MMSE (ajustado à escolaridade), MoCA, GDS-15, Barthel, TUG, Berg, Tinetti, SPPB, levantar-sentar 30 s, Zarit, Katz, Lawton & Brody, Morse — preenchidas item a item com total, interpretação e PDF da escala; escalas próprias com "Criar escala"

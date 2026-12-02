@@ -1,5 +1,34 @@
 # Changelog — Age in Move Platform
 
+## [2.3.0] — 2026-11-28
+
+### Design premium
+- Nova tipografia: **Plus Jakarta Sans** na app e **Fraunces** em itálico no slogan
+- Menu lateral em degradé azul-noite com item ativo em degradé azul-violeta e **ícones de linha** desenhados para a marca (em vez de emojis)
+- Barra de topo translúcida, cartões com sombras suaves em camadas e elevação ao passar o rato
+- Botões, campos, listas, separadores (sublinhado em degradé), etiquetas e tabelas redesenhados
+- Modais com fundo desfocado e entrada suave; no telemóvel abrem como folha de baixo para cima
+- Página de entrada e ecrã do PIN com fundos em degradé e vidro fosco
+- Respeita a opção do sistema "reduzir movimento"
+- **Painel de boas-vindas** no Dashboard em azul-noite com aurora, saudação com o nome em itálico e 4 indicadores (clientes, sessões, plano de hoje, avisos)
+- **Cabeçalho com capa** na ficha do cliente: fotografia grande, diagnóstico e local
+- **Entrada em dois painéis**: mensagem da marca à esquerda e formulário à direita
+- Ícones de linha em pastilhas com degradé nos cartões, contadores e sinais vitais; números tabulares
+
+### Acabamento ao pormenor e dinâmica
+- **Pesquisa rápida** (Ctrl/⌘ K ou a tecla /): clientes, módulos, exercícios, páginas e ações num só sítio, navegável com o teclado
+- **Menu da conta** no avatar (Definições, pesquisa, bloquear, sair)
+- **No iPhone:** barra de navegação em baixo (Início, Hoje, Clientes, Avisos, Mais) e lista de clientes em cartões
+- **Confirmações** discretas sempre que se guarda (sessão, avaliação, sinais vitais, plano, comunicação…)
+- **Números que contam até ao valor**, entrada das páginas em cascata, barras que crescem e anel de progresso do plano de hoje
+- **Gráfico de evolução** com curva suave, área em degradé e linha que se desenha; último registo destacado
+- **Ecrã de arranque** com a marca em vez da página em branco enquanto a app carrega
+- **PIN** com relógio e data, vibração ao tocar e abanar quando o PIN está errado
+- **Interruptores** nas Definições e caixas de seleção desenhadas
+- **Estados vazios** desenhados (sem clientes, sem avaliações, sem plano, avisos todos vistos…)
+- **Sem emojis na interface:** ícones de linha próprios em botões, módulos, percursos, avisos, página pública e preçário
+- Contador de atividades por fazer no "Hoje" do menu
+
 ## [2.2.0] — 2026-11-28
 
 Dinâmicas inspiradas no dia a dia de um software de gestão de lares, adaptadas ao trabalho de um profissional de movimento e estimulação cognitiva.
