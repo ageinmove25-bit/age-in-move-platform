@@ -1,7 +1,7 @@
 // Service worker da versão independente (ageinmove.pt/treino/): a app abre sem rede.
 // Na instalação guarda a página e os ficheiros que ela usa; depois: páginas com rede
 // primeiro (para receber atualizações) e ficheiros estáticos a partir da cache.
-const CACHE = "treino-standalone-v5";
+const CACHE = "treino-standalone-v6";
 const SHELL = [
   "./",
   "./index.html",
