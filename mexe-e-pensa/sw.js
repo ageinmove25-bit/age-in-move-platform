@@ -1,6 +1,6 @@
 // Service worker do Mexe & Pensa: a app abre e funciona sem rede depois da
 // primeira visita (incluindo o modelo de deteção e o motor wasm).
-const CACHE = "mexe-e-pensa-v2";
+const CACHE = "mexe-e-pensa-v4";
 const SHELL = [
   "./",
   "./manifest.webmanifest",
